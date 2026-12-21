@@ -28,6 +28,10 @@ npm run dev            # http://localhost:5173
 npm run build          # build statique dans dist/
 ```
 
+Le dépôt contient un workflow (`.github/workflows/deploy-pages.yml`) qui publie
+le site sur **GitHub Pages** à chaque push sur `main`. Il faut activer Pages
+(*Settings → Pages → Source : GitHub Actions*) et créer le secret `MAPTILER_KEY`.
+
 Le build (`dist/`) est un site statique : il peut être déposé sur n'importe quel
 hébergement (GitHub Pages, Netlify, serveur de l'OCCE…). La navigation utilise
 des URL en `#/…`, aucune configuration serveur n'est nécessaire.
