@@ -1,0 +1,670 @@
+[
+  {
+    "id": "ajaccio",
+    "name": "Ajaccio",
+    "nameCo": "Aiacciu",
+    "coords": [
+      8.7386,
+      41.9192
+    ],
+    "order": 1,
+    "authorSchool": "École de Ajaccio (contenu d'exemple)",
+    "sample": true,
+    "documents": [
+      {
+        "id": "histoire",
+        "kind": "histoire",
+        "title": "Une ville fondée par les Génois",
+        "lang": "fr",
+        "paragraphs": [
+          "La ville d'Ajaccio a été fondée en 1492 par les Génois, qui dirigeaient alors la Corse. Ils ont construit une citadelle pour protéger le port.",
+          "Napoléon Bonaparte est né à Ajaccio le 15 août 1769. Sa maison natale, la Maison Bonaparte, est aujourd'hui un musée.",
+          "Ajaccio est aujourd'hui la préfecture de la Corse-du-Sud."
+        ]
+      },
+      {
+        "id": "geographie",
+        "kind": "geographie",
+        "title": "Au bord du golfe",
+        "lang": "fr",
+        "paragraphs": [
+          "Ajaccio est située sur la côte ouest de la Corse, au fond d'un grand golfe : le golfe d'Ajaccio.",
+          "Au bout de la route des Sanguinaires, on aperçoit un petit archipel d'îles rouges au coucher du soleil : les îles Sanguinaires.",
+          "C'est la ville la plus peuplée de Corse."
+        ]
+      },
+      {
+        "id": "ecole",
+        "kind": "ecole",
+        "title": "Notre école à Ajaccio",
+        "lang": "fr",
+        "paragraphs": [
+          "Ce document sera écrit par les élèves de l'école auteur de Ajaccio.",
+          "Ils y présenteront leur école : le nombre de classes et d'élèves, les bâtiments, la cour, la cantine, les projets de l'année, ce qu'ils aiment apprendre…",
+          "Ajoutez des photos ou des dessins réalisés en classe !"
+        ]
+      },
+      {
+        "id": "particularite",
+        "kind": "particularite",
+        "title": "La Maison Bonaparte",
+        "lang": "fr",
+        "paragraphs": [
+          "Au cœur de la vieille ville se trouve la maison où est né Napoléon Bonaparte.",
+          "On peut y visiter les pièces où vivait la famille Bonaparte et découvrir des objets de l'époque."
+        ]
+      },
+      {
+        "id": "lingua",
+        "kind": "langue-corse",
+        "title": "Aiacciu, in lingua corsa",
+        "lang": "co",
+        "paragraphs": [
+          "Écoute le document enregistré par les élèves, puis lis le texte."
+        ],
+        "media": {
+          "type": "audio",
+          "transcript": "Aiacciu hè u capilocu di a Corsica di u Sudu. A cità hè nant'à u golfu. Napulione Bonaparte hè natu quì in u 1769.",
+          "translation": "Ajaccio est le chef-lieu de la Corse-du-Sud. La ville est sur le golfe. Napoléon Bonaparte est né ici en 1769."
+        }
+      }
+    ],
+    "quiz": [
+      {
+        "question": "En quelle année Ajaccio a-t-elle été fondée ?",
+        "choices": [
+          "1492",
+          "1769",
+          "1815",
+          "1962"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "Quel personnage célèbre est né à Ajaccio ?",
+        "choices": [
+          "Pascal Paoli",
+          "Napoléon Bonaparte",
+          "Sampiero Corso",
+          "Christophe Colomb"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Comment s'appellent les îles au large d'Ajaccio ?",
+        "choices": [
+          "Les îles Lavezzi",
+          "Les îles Cerbicale",
+          "Les îles Sanguinaires",
+          "Les îles de Lérins"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "Comment dit-on « Ajaccio » en langue corse ?",
+        "choices": [
+          "Aiacciu",
+          "Bunifaziu",
+          "Sartè",
+          "Carghjese"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "cargese",
+    "name": "Cargèse",
+    "nameCo": "Carghjese",
+    "coords": [
+      8.596,
+      42.1347
+    ],
+    "order": 2,
+    "authorSchool": "École de Cargèse (contenu d'exemple)",
+    "sample": true,
+    "documents": [
+      {
+        "id": "histoire",
+        "kind": "histoire",
+        "title": "Le village des Grecs",
+        "lang": "fr",
+        "paragraphs": [
+          "En 1676, des familles grecques venues du Magne, dans le Péloponnèse, ont quitté leur pays et se sont installées en Corse, d'abord à Paomia.",
+          "Un siècle plus tard, leurs descendants ont fondé le village de Cargèse. Aujourd'hui encore, des traditions grecques y sont conservées."
+        ]
+      },
+      {
+        "id": "geographie",
+        "kind": "geographie",
+        "title": "Entre mer et maquis",
+        "lang": "fr",
+        "paragraphs": [
+          "Cargèse est perché sur un promontoire qui domine la mer, sur la côte ouest de la Corse, au nord d'Ajaccio.",
+          "Le village fait face au golfe de Sagone et possède de belles plages."
+        ]
+      },
+      {
+        "id": "ecole",
+        "kind": "ecole",
+        "title": "Notre école à Cargèse",
+        "lang": "fr",
+        "paragraphs": [
+          "Ce document sera écrit par les élèves de l'école auteur de Cargèse.",
+          "Ils y présenteront leur école : le nombre de classes et d'élèves, les bâtiments, la cour, la cantine, les projets de l'année, ce qu'ils aiment apprendre…",
+          "Ajoutez des photos ou des dessins réalisés en classe !"
+        ]
+      },
+      {
+        "id": "particularite",
+        "kind": "particularite",
+        "title": "Deux églises face à face",
+        "lang": "fr",
+        "paragraphs": [
+          "À Cargèse, deux églises se font face : l'église latine et l'église grecque, où la messe est célébrée selon le rite byzantin.",
+          "Elles symbolisent l'amitié entre les familles corses et les familles d'origine grecque du village."
+        ]
+      },
+      {
+        "id": "lingua",
+        "kind": "langue-corse",
+        "title": "Carghjese, in lingua corsa",
+        "lang": "co",
+        "paragraphs": [
+          "Écoute le document enregistré par les élèves, puis lis le texte."
+        ],
+        "media": {
+          "type": "audio",
+          "transcript": "Carghjese hè un paese à u bordu di u mare. Ci sò duie chjese : una latina è una greca.",
+          "translation": "Cargèse est un village au bord de la mer. Il y a deux églises : une latine et une grecque."
+        }
+      }
+    ],
+    "quiz": [
+      {
+        "question": "D'où venaient les familles qui se sont installées à Paomia en 1676 ?",
+        "choices": [
+          "D'Italie",
+          "De Grèce",
+          "D'Espagne",
+          "De Sardaigne"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Quel golfe fait face à Cargèse ?",
+        "choices": [
+          "Le golfe de Porto",
+          "Le golfe d'Ajaccio",
+          "Le golfe de Sagone",
+          "Le golfe de Valinco"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "Combien d'églises se font face à Cargèse ?",
+        "choices": [
+          "Une",
+          "Deux",
+          "Trois",
+          "Quatre"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Que veut dire « duie chjese » ?",
+        "choices": [
+          "Deux maisons",
+          "Deux églises",
+          "Deux plages",
+          "Deux bateaux"
+        ],
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "bastelica",
+    "name": "Bastelica",
+    "nameCo": "Bastelica",
+    "coords": [
+      9.0497,
+      42.0017
+    ],
+    "order": 3,
+    "authorSchool": "École de Bastelica (contenu d'exemple)",
+    "sample": true,
+    "documents": [
+      {
+        "id": "histoire",
+        "kind": "histoire",
+        "title": "Le village de Sampiero Corso",
+        "lang": "fr",
+        "paragraphs": [
+          "Sampiero Corso est né à Bastelica en 1498. Il fut un grand chef militaire qui combattit pour libérer la Corse de la domination génoise.",
+          "Une statue de Sampiero Corso se dresse devant l'église du village."
+        ]
+      },
+      {
+        "id": "geographie",
+        "kind": "geographie",
+        "title": "Un village de montagne",
+        "lang": "fr",
+        "paragraphs": [
+          "Bastelica est un village de montagne situé dans l'intérieur de la Corse-du-Sud, à environ 800 mètres d'altitude.",
+          "Au-dessus du village, le plateau d'Ese accueille une petite station de ski en hiver."
+        ]
+      },
+      {
+        "id": "ecole",
+        "kind": "ecole",
+        "title": "Notre école à Bastelica",
+        "lang": "fr",
+        "paragraphs": [
+          "Ce document sera écrit par les élèves de l'école auteur de Bastelica.",
+          "Ils y présenteront leur école : le nombre de classes et d'élèves, les bâtiments, la cour, la cantine, les projets de l'année, ce qu'ils aiment apprendre…",
+          "Ajoutez des photos ou des dessins réalisés en classe !"
+        ]
+      },
+      {
+        "id": "particularite",
+        "kind": "particularite",
+        "title": "La charcuterie de montagne",
+        "lang": "fr",
+        "paragraphs": [
+          "Bastelica est réputé pour sa charcuterie : lonzu, coppa, figatellu…",
+          "Les cochons élevés en liberté dans la montagne se nourrissent notamment de châtaignes et de glands."
+        ]
+      },
+      {
+        "id": "lingua",
+        "kind": "langue-corse",
+        "title": "Bastelica, in lingua corsa",
+        "lang": "co",
+        "paragraphs": [
+          "Écoute le document enregistré par les élèves, puis lis le texte."
+        ],
+        "media": {
+          "type": "audio",
+          "transcript": "Bastelica hè un paese di muntagna. Sampieru Corsu hè natu quì.",
+          "translation": "Bastelica est un village de montagne. Sampiero Corso est né ici."
+        }
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Quel personnage historique est né à Bastelica ?",
+        "choices": [
+          "Sampiero Corso",
+          "Napoléon Bonaparte",
+          "Pascal Paoli",
+          "Théodore de Neuhoff"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "Contre qui Sampiero Corso a-t-il combattu ?",
+        "choices": [
+          "Les Romains",
+          "Les Génois",
+          "Les Anglais",
+          "Les Pisans"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Qu'y a-t-il sur le plateau d'Ese ?",
+        "choices": [
+          "Un port",
+          "Un aéroport",
+          "Une station de ski",
+          "Un château"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "Que veut dire « paese di muntagna » ?",
+        "choices": [
+          "Ville au bord de la mer",
+          "Village de montagne",
+          "Pays lointain",
+          "Maison en pierre"
+        ],
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "sartene",
+    "name": "Sartène",
+    "nameCo": "Sartè",
+    "coords": [
+      8.9747,
+      41.6211
+    ],
+    "order": 4,
+    "authorSchool": "École de Sartène (contenu d'exemple)",
+    "sample": true,
+    "documents": [
+      {
+        "id": "histoire",
+        "kind": "histoire",
+        "title": "Des menhirs à la ville de granit",
+        "lang": "fr",
+        "paragraphs": [
+          "Sur le territoire de Sartène, au plateau de Cauria, se dressent des menhirs et un dolmen construits il y a plusieurs milliers d'années, comme l'alignement de Stantari.",
+          "La vieille ville, construite en granit, a longtemps été protégée par des remparts. L'écrivain Prosper Mérimée l'a appelée « la plus corse des villes corses »."
+        ]
+      },
+      {
+        "id": "geographie",
+        "kind": "geographie",
+        "title": "Au-dessus de la vallée du Rizzanese",
+        "lang": "fr",
+        "paragraphs": [
+          "Sartène est bâtie sur une colline, au-dessus de la vallée du Rizzanese, dans le sud-ouest de la Corse.",
+          "C'est l'une des communes les plus étendues de France métropolitaine."
+        ]
+      },
+      {
+        "id": "ecole",
+        "kind": "ecole",
+        "title": "Notre école à Sartène",
+        "lang": "fr",
+        "paragraphs": [
+          "Ce document sera écrit par les élèves de l'école auteur de Sartène.",
+          "Ils y présenteront leur école : le nombre de classes et d'élèves, les bâtiments, la cour, la cantine, les projets de l'année, ce qu'ils aiment apprendre…",
+          "Ajoutez des photos ou des dessins réalisés en classe !"
+        ]
+      },
+      {
+        "id": "particularite",
+        "kind": "particularite",
+        "title": "La procession du Catenacciu",
+        "lang": "fr",
+        "paragraphs": [
+          "Chaque année, le soir du Vendredi saint, a lieu la procession du Catenacciu.",
+          "Un pénitent vêtu de rouge, le visage caché, porte une lourde croix et traîne une chaîne à ses pieds dans les ruelles de la ville."
+        ]
+      },
+      {
+        "id": "lingua",
+        "kind": "langue-corse",
+        "title": "Sartè, in lingua corsa",
+        "lang": "co",
+        "paragraphs": [
+          "Écoute le document enregistré par les élèves, puis lis le texte."
+        ],
+        "media": {
+          "type": "audio",
+          "transcript": "Sartè hè una cità di granitu. U venneri santu, ci hè a prucessione di u Catenacciu.",
+          "translation": "Sartène est une ville de granit. Le Vendredi saint, il y a la procession du Catenacciu."
+        }
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Comment s'appelle la procession du Vendredi saint à Sartène ?",
+        "choices": [
+          "Le Catenacciu",
+          "La Granitola",
+          "Le Carnaval",
+          "La Santa"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "Avec quelle pierre est construite la vieille ville ?",
+        "choices": [
+          "Le marbre",
+          "Le calcaire",
+          "Le granit",
+          "La brique"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "Que trouve-t-on au plateau de Cauria ?",
+        "choices": [
+          "Une plage",
+          "Des menhirs",
+          "Un lac",
+          "Une forêt de pins"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Comment dit-on « Sartène » en langue corse ?",
+        "choices": [
+          "Sartè",
+          "Zonza",
+          "Aiacciu",
+          "Bastelica"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "zonza",
+    "name": "Zonza",
+    "nameCo": "Zonza",
+    "coords": [
+      9.1714,
+      41.7494
+    ],
+    "order": 5,
+    "authorSchool": "École de Zonza (contenu d'exemple)",
+    "sample": true,
+    "documents": [
+      {
+        "id": "histoire",
+        "kind": "histoire",
+        "title": "Un village de l'Alta Rocca",
+        "lang": "fr",
+        "paragraphs": [
+          "Zonza est l'un des villages de l'Alta Rocca, une région de montagne habitée depuis la Préhistoire.",
+          "Autrefois, les bergers y vivaient en hiver et montaient leurs troupeaux vers les pâturages de montagne en été : c'est la transhumance."
+        ]
+      },
+      {
+        "id": "geographie",
+        "kind": "geographie",
+        "title": "Au pied de Bavella",
+        "lang": "fr",
+        "paragraphs": [
+          "Zonza est entouré de grandes forêts de pins laricio et de chênes.",
+          "Non loin du village, le col de Bavella offre une vue sur les aiguilles de Bavella, de hautes montagnes de granit aux formes découpées."
+        ]
+      },
+      {
+        "id": "ecole",
+        "kind": "ecole",
+        "title": "Notre école à Zonza",
+        "lang": "fr",
+        "paragraphs": [
+          "Ce document sera écrit par les élèves de l'école auteur de Zonza.",
+          "Ils y présenteront leur école : le nombre de classes et d'élèves, les bâtiments, la cour, la cantine, les projets de l'année, ce qu'ils aiment apprendre…",
+          "Ajoutez des photos ou des dessins réalisés en classe !"
+        ]
+      },
+      {
+        "id": "particularite",
+        "kind": "particularite",
+        "title": "Les aiguilles de Bavella",
+        "lang": "fr",
+        "paragraphs": [
+          "Les aiguilles de Bavella attirent randonneurs et grimpeurs du monde entier.",
+          "Le célèbre sentier de grande randonnée GR20 passe tout près."
+        ]
+      },
+      {
+        "id": "lingua",
+        "kind": "langue-corse",
+        "title": "Zonza, in lingua corsa",
+        "lang": "co",
+        "paragraphs": [
+          "Écoute le document enregistré par les élèves, puis lis le texte."
+        ],
+        "media": {
+          "type": "audio",
+          "transcript": "Zonza hè in l'Alta Rocca. E guglie di Bavedda sò vicine.",
+          "translation": "Zonza est dans l'Alta Rocca. Les aiguilles de Bavella sont proches."
+        }
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Dans quelle région se trouve Zonza ?",
+        "choices": [
+          "La Balagne",
+          "L'Alta Rocca",
+          "Le Cap Corse",
+          "La Castagniccia"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Comment s'appelle le déplacement des troupeaux vers la montagne en été ?",
+        "choices": [
+          "La migration",
+          "La transhumance",
+          "La moisson",
+          "La vendange"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Quel arbre forme de grandes forêts autour de Zonza ?",
+        "choices": [
+          "Le palmier",
+          "Le pin laricio",
+          "Le bouleau",
+          "Le baobab"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Comment dit-on « Bavella » en langue corse ?",
+        "choices": [
+          "Bavedda",
+          "Bunifaziu",
+          "Carghjese",
+          "Sartè"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "bonifacio",
+    "name": "Bonifacio",
+    "nameCo": "Bunifaziu",
+    "coords": [
+      9.1595,
+      41.3874
+    ],
+    "order": 6,
+    "authorSchool": "École de Bonifacio (contenu d'exemple)",
+    "sample": true,
+    "documents": [
+      {
+        "id": "histoire",
+        "kind": "histoire",
+        "title": "La citadelle sur la falaise",
+        "lang": "fr",
+        "paragraphs": [
+          "Bonifacio est une ville fortifiée construite au sommet de hautes falaises. Elle a été longtemps contrôlée par Gênes.",
+          "Selon la légende, l'escalier du roi d'Aragon, taillé dans la falaise, aurait été creusé en une seule nuit par les soldats du roi d'Aragon pendant le siège de la ville en 1420."
+        ]
+      },
+      {
+        "id": "geographie",
+        "kind": "geographie",
+        "title": "Tout au sud de la Corse",
+        "lang": "fr",
+        "paragraphs": [
+          "Bonifacio est la commune la plus au sud de la France métropolitaine.",
+          "Elle est bâtie sur des falaises de calcaire blanc qui dominent la mer. Les Bouches de Bonifacio, un détroit d'une douzaine de kilomètres, la séparent de la Sardaigne."
+        ]
+      },
+      {
+        "id": "ecole",
+        "kind": "ecole",
+        "title": "Notre école à Bonifacio",
+        "lang": "fr",
+        "paragraphs": [
+          "Ce document sera écrit par les élèves de l'école auteur de Bonifacio.",
+          "Ils y présenteront leur école : le nombre de classes et d'élèves, les bâtiments, la cour, la cantine, les projets de l'année, ce qu'ils aiment apprendre…",
+          "Ajoutez des photos ou des dessins réalisés en classe !"
+        ]
+      },
+      {
+        "id": "particularite",
+        "kind": "particularite",
+        "title": "L'escalier du roi d'Aragon",
+        "lang": "fr",
+        "paragraphs": [
+          "L'escalier du roi d'Aragon compte environ 187 marches taillées dans la falaise.",
+          "Il descend de la vieille ville jusqu'au niveau de la mer."
+        ]
+      },
+      {
+        "id": "lingua",
+        "kind": "langue-corse",
+        "title": "Bunifaziu, in lingua corsa",
+        "lang": "co",
+        "paragraphs": [
+          "Écoute le document enregistré par les élèves, puis lis le texte."
+        ],
+        "media": {
+          "type": "audio",
+          "transcript": "Bunifaziu hè nant'à una scogliera bianca. Da quì si vede a Sardegna.",
+          "translation": "Bonifacio est sur une falaise blanche. D'ici, on voit la Sardaigne."
+        }
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Quelle île voit-on depuis Bonifacio ?",
+        "choices": [
+          "La Sicile",
+          "La Sardaigne",
+          "L'île d'Elbe",
+          "Malte"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "De quelle couleur sont les falaises de Bonifacio ?",
+        "choices": [
+          "Rouges",
+          "Noires",
+          "Blanches",
+          "Vertes"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "Combien de marches compte environ l'escalier du roi d'Aragon ?",
+        "choices": [
+          "12",
+          "87",
+          "187",
+          "1 000"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "Comment dit-on « Bonifacio » en langue corse ?",
+        "choices": [
+          "Bunifaziu",
+          "Aiacciu",
+          "Zonza",
+          "Sartè"
+        ],
+        "answer": 0
+      }
+    ]
+  }
+]
