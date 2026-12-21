@@ -1,29 +1,105 @@
-Ajaccio, le 10 octobre 2016
+# U giru di e scole – Le tour de Corse des écoles (OCCE 2A)
 
-Chers collègues, coopérateurs,
+Jeu sérieux participatif et coopératif de découverte de la Corse, d'après le
+[cahier des charges](docs/cahier-des-charges.md) de l'OCCE de Corse-du-Sud.
 
-L'information qui suit sera relayée dans Info-coop 2A, mais mérite un courrier explicatif complet.
-L'OCCE de Corse du sud, associé au projet d'une école, se propose de créer un « jeu sérieux » participatif et coopératif de découverte de la Corse et
-d'apprentissage dans le cadre des programmes.
-Le principe en est le suivant :
-Les élèves et enseignants des écoles volontaires (nous les nommerons « école auteur ») créent 5 documents sur leur village, leur quartier.
-- un document portant sur l'histoire du village, du quartier
-- un document portant sur la géographie
-- un document portant sur l'école
-- un document portant sur une particularité (une personne, un lieu, une anecdote) - Un document audio ou audio visuel en langue Corse.
-- Un QCM portant sur la prise de connaissance de ces documents.
-Les écrits devront être agrémentés de photos ou de dessins. Un au moins des écrits devra être en langue Corse. Des documents supplémentaires seront possibles.
-L'ensemble de ces documents devra être imaginé par les enfants dans les classes.
-Ensuite, les écoles, auteur ou non, pourront s'inscrire en « école lectrice ».
-Nous nous chargerons de la mise en page si nécessaire afin de créer un espace sur une carte de Corse pour cette école. Ces documents seront mis en ligne et seront à disposition d'école « lectrices »
-Une école lectrice s'inscrira et lors de son inscription obtiendra un login et un mot de passe
-qui permettront d'accéder à une carte de Corse, avec un bouton actif sur un village qui disposera d'un espace documentaire complet.
-L'école lectrice devra consulter l'ensemble des documents pour activer le QCM
-correspondant. Ce QCM sera auto-correctif et renverra le nombre de bonnes réponses et se réinitialisera. Quand toutes les réponses seront exactes, l'école lectrice verra sur sa carte un nouveau village accessible, jusqu'à épuisement de tous les villages.
-Un tableau de bord accompagnant la progression des écoles pourra être imaginé pour
-permettre à chacun de savoir qui a réussi quelle épreuve, voire de le joindre pour demander ou proposer de l'aide.
-On peut espérer que ce « jeu sérieux » s'enrichira sur plusieurs années. Différentes ouvertures
-sont possibles : Augmentation du nombre d'écoles, diversification des documents, intégration de
-langues étrangères s'ajoutant à la langue régionale, introduction de séquences dynamiques audiovisuelles, voire de défis proposés par les enfants.
-Nous savons que dans de nombreuses écoles ces documents existent déjà en partie. A vous de les réactualiser et d'en rédiger coopérativement de nouveaux en classe !
-Pour plus de renseignements, n'hésitez pas à nous joindre ! Martin Wenz
+Application web monopage (SPA) : **Vite + React + TypeScript**, carte
+**MapLibre GL** avec les fonds de carte **MapTiler**.
+
+## Le jeu
+
+1. Une école s'inscrit comme **école lectrice** et reçoit un identifiant et un mot de passe.
+2. Elle arrive sur une **carte de Corse** avec des punaises : une seule est active au départ.
+3. En cliquant sur la punaise, elle ouvre l'**espace documentaire** du village
+   (histoire, géographie, école, particularité, document audio/vidéo en langue corse).
+4. Quand **tous les documents ont été consultés**, le **QCM** s'active.
+5. Le QCM est **auto-correctif** : il donne le nombre de bonnes réponses puis se réinitialise.
+6. Quand toutes les réponses sont justes, le **village suivant** se débloque, jusqu'à épuisement des villages.
+7. Le **tableau de bord** montre qui a réussi quelle épreuve, avec un lien pour contacter chaque école.
+
+Compte de démonstration : identifiant `demo`, mot de passe `demo`.
+
+## Démarrer
+
+```bash
+npm install
+cp .env.example .env   # puis renseigner VITE_MAPTILER_KEY
+npm run dev            # http://localhost:5173
+npm run build          # build statique dans dist/
+```
+
+Le build (`dist/`) est un site statique : il peut être déposé sur n'importe quel
+hébergement (GitHub Pages, Netlify, serveur de l'OCCE…). La navigation utilise
+des URL en `#/…`, aucune configuration serveur n'est nécessaire.
+
+> La clé MapTiler est visible dans le navigateur (c'est normal pour une clé de
+> carte). Pensez à la restreindre aux domaines autorisés dans
+> *MapTiler Cloud → Account → Keys → Allowed HTTP origins*.
+
+## Ajouter ou modifier un village
+
+Tout le contenu est dans [`public/data/villages.json`](public/data/villages.json)
+(aucune recompilation nécessaire). Les photos, dessins et enregistrements vont
+dans `public/media/<village>/`.
+
+```jsonc
+{
+  "id": "ajaccio",                 // identifiant unique, sans espace
+  "name": "Ajaccio",
+  "nameCo": "Aiacciu",             // nom en langue corse
+  "coords": [8.7386, 41.9192],     // [longitude, latitude]
+  "order": 1,                      // ordre de déblocage sur la carte
+  "authorSchool": "École … d'Ajaccio",
+  "documents": [
+    {
+      "id": "histoire",
+      "kind": "histoire",          // histoire | geographie | ecole | particularite | langue-corse | autre
+      "title": "…",
+      "lang": "fr",                // "co" pour un écrit en langue corse
+      "paragraphs": ["…", "…"],
+      "images": [{ "src": "media/ajaccio/citadelle.jpg", "caption": "Dessin de Lisa, CM1" }],
+      "media": { "type": "audio", "src": "media/ajaccio/lingua.mp3", "transcript": "…", "translation": "…" }
+    }
+  ],
+  "quiz": [
+    { "question": "…", "choices": ["A", "B", "C", "D"], "answer": 0 }  // answer = index de la bonne réponse
+  ]
+}
+```
+
+Les six villages fournis (Ajaccio, Cargèse, Bastelica, Sartène, Zonza,
+Bonifacio) sont des **contenus d'exemple** (`"sample": true`) à remplacer par les
+productions des écoles auteurs. Les textes en langue corse sont à faire relire
+par un enseignant de LCC.
+
+## Architecture
+
+```
+src/
+  lib/types.ts        modèle de données (village, document, QCM, école, progression)
+  lib/api.ts          accès aux données + règles du jeu (déblocage, QCM)
+  lib/game.tsx        état global React (école connectée, villages, progression)
+  components/         carte (CorsicaMap), QCM, lecteur de document, en-tête
+  pages/              connexion, inscription, carte, village, tableau de bord, le jeu
+public/data/          contenu des villages
+```
+
+### ⚠️ Limite actuelle : pas de serveur
+
+Pour l'instant, les comptes et la progression sont enregistrés dans le
+**navigateur** (`localStorage`). Conséquences :
+
+- le tableau de bord ne montre que les écoles inscrites **sur ce navigateur** ;
+- les mots de passe sont hachés mais la sécurité n'est pas celle d'un vrai serveur.
+
+Pour une mise en service réelle entre écoles, il faut brancher un backend
+(Supabase, Firebase, ou une petite API) : toutes les fonctions de
+`src/lib/api.ts` sont déjà asynchrones, il suffit de les réimplémenter sans
+toucher aux écrans.
+
+## Pistes d'évolution (cahier des charges)
+
+- espace « école auteur » pour déposer ses documents en ligne ;
+- autres langues que le corse et le français ;
+- séquences audiovisuelles, défis proposés par les enfants ;
+- plusieurs années / saisons de jeu.

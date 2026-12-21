@@ -1,0 +1,55 @@
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import * as api from './api'
+import type { Progress, School, Village } from './types'
+
+interface GameState {
+  ready: boolean
+  school: School | null
+  villages: Village[]
+  progress: Progress
+  login: (l: string, p: string) => Promise<boolean>
+  logout: () => void
+  setProgress: (p: Progress) => void
+}
+
+const Ctx = createContext<GameState | null>(null)
+
+export function GameProvider({ children }: { children: ReactNode }) {
+  const [ready, setReady] = useState(false)
+  const [school, setSchool] = useState<School | null>(null)
+  const [villages, setVillages] = useState<Village[]>([])
+  const [progress, setProgress] = useState<Progress>(api.emptyProgress())
+
+  useEffect(() => {
+    Promise.all([api.getVillages(), api.currentSchool()]).then(async ([v, s]) => {
+      setVillages(v)
+      setSchool(s)
+      if (s) setProgress(await api.getProgress(s.login))
+      setReady(true)
+    })
+  }, [])
+
+  const login = useCallback(async (l: string, p: string) => {
+    const s = await api.login(l, p)
+    if (!s) return false
+    setSchool(s)
+    setProgress(await api.getProgress(s.login))
+    return true
+  }, [])
+
+  const logout = useCallback(() => {
+    api.logout()
+    setSchool(null)
+    setProgress(api.emptyProgress())
+  }, [])
+
+  return (
+    <Ctx.Provider value={{ ready, school, villages, progress, login, logout, setProgress }}>{children}</Ctx.Provider>
+  )
+}
+
+export function useGame() {
+  const c = useContext(Ctx)
+  if (!c) throw new Error('useGame hors GameProvider')
+  return c
+}

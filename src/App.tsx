@@ -1,0 +1,37 @@
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import type { ReactNode } from 'react'
+import { GameProvider, useGame } from './lib/game'
+import Header from './components/Header'
+import LoginPage from './pages/LoginPage'
+import RegisterPage from './pages/RegisterPage'
+import MapPage from './pages/MapPage'
+import VillagePage from './pages/VillagePage'
+import DashboardPage from './pages/DashboardPage'
+import AboutPage from './pages/AboutPage'
+
+function Protected({ children }: { children: ReactNode }) {
+  const { ready, school } = useGame()
+  const loc = useLocation()
+  if (!ready) return <div className="loading">Chargement…</div>
+  if (!school) return <Navigate to="/connexion" state={{ from: loc.pathname }} replace />
+  return <>{children}</>
+}
+
+export default function App() {
+  return (
+    <GameProvider>
+      <Header />
+      <main>
+        <Routes>
+          <Route path="/" element={<Protected><MapPage /></Protected>} />
+          <Route path="/village/:id" element={<Protected><VillagePage /></Protected>} />
+          <Route path="/tableau-de-bord" element={<Protected><DashboardPage /></Protected>} />
+          <Route path="/connexion" element={<LoginPage />} />
+          <Route path="/inscription" element={<RegisterPage />} />
+          <Route path="/a-propos" element={<AboutPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+    </GameProvider>
+  )
+}
