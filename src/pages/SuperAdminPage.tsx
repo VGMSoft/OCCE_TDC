@@ -28,6 +28,8 @@ export default function SuperAdminPage() {
       setErr((e as Error).message)
     }
     setBusy(false)
+    // le résultat s'affiche en haut, le formulaire est en bas
+    window.scrollTo({ top: 0 })
   }
 
   const resetPassword = (a: School) => {
