@@ -10,16 +10,17 @@ import MapPage from './pages/MapPage'
 import VillagePage from './pages/VillagePage'
 import MyVillagePage from './pages/MyVillagePage'
 import AdminPage from './pages/AdminPage'
+import SuperAdminPage from './pages/SuperAdminPage'
 import DashboardPage from './pages/DashboardPage'
 import AboutPage from './pages/AboutPage'
 
-function Protected({ children, admin }: { children: ReactNode; admin?: boolean }) {
+function Protected({ children, admin, superAdmin }: { children: ReactNode; admin?: boolean; superAdmin?: boolean }) {
   const { ready, error, school } = useGame()
   const loc = useLocation()
   if (error) return <div className="loading error" role="alert">{error}</div>
   if (!ready) return <div className="loading">Chargement…</div>
   if (!school) return <Navigate to="/connexion" state={{ from: loc.pathname }} replace />
-  if (admin && !school.admin) return <Navigate to="/" replace />
+  if ((admin && !school.admin) || (superAdmin && !school.superAdmin)) return <Navigate to="/" replace />
   return <>{children}</>
 }
 
@@ -33,6 +34,7 @@ export default function App() {
           <Route path="/village/:id" element={<Protected><VillagePage /></Protected>} />
           <Route path="/ma-fiche" element={<Protected><MyVillagePage /></Protected>} />
           <Route path="/admin" element={<Protected admin><AdminPage /></Protected>} />
+          <Route path="/super-admin" element={<Protected superAdmin><SuperAdminPage /></Protected>} />
           <Route path="/tableau-de-bord" element={<Protected><DashboardPage /></Protected>} />
           <Route path="/connexion" element={<LoginPage />} />
           <Route path="/mot-de-passe-oublie" element={<ForgotPasswordPage />} />

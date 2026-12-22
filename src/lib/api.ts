@@ -16,7 +16,8 @@ export { canSetPassword, linkExpired, requestPasswordReset, setNewPassword } fro
 const K_SCHOOLS = 'occe-tdc:schools'
 const K_VILLAGES = 'occe-tdc:villages'
 const K_SESSION = 'occe-tdc:session'
-/** Identifiant et mot de passe provisoires de l'OCCE, en mode navigateur uniquement. */
+/** Identifiants provisoires de l'OCCE (mot de passe identique), en mode navigateur uniquement. */
+const SUPER_ADMIN = 'super_admin'
 const ADMIN = 'admin_occe'
 const kProgress = (login: string) => `occe-tdc:progress:${login}`
 
@@ -120,31 +121,22 @@ export async function saveVillage(villageId: string, content: VillageContent): P
 /** Comptes fournis en mode navigateur : la démonstration et l'administration (provisoire). */
 async function ensureBuiltInAccounts() {
   const schools = read<School[]>(K_SCHOOLS, [])
-  const has = (login: string) => schools.some((s) => s.login === login)
-  if (has('demo') && has(ADMIN)) return
-  if (!has(ADMIN))
+  const builtIn: Pick<School, 'login' | 'name' | 'teacher' | 'demo' | 'admin' | 'superAdmin'>[] = [
+    { login: SUPER_ADMIN, name: 'Super administrateur', teacher: '', admin: true, superAdmin: true },
+    { login: ADMIN, name: 'OCCE 2A', teacher: '', admin: true },
+    { login: 'demo', name: 'École de démonstration', teacher: 'Compte de test', demo: true },
+  ]
+  const missing = builtIn.filter((b) => !schools.some((s) => s.login === b.login))
+  if (!missing.length) return
+  for (const account of missing)
     schools.push({
-      login: ADMIN,
-      name: 'OCCE 2A',
+      ...account,
       commune: 'Ajaccio',
-      teacher: '',
       email: '',
       role: 'lectrice',
-      passwordHash: await sha256(`${ADMIN}:${ADMIN}`),
+      passwordHash: await sha256(`${account.login}:${account.login}`),
       createdAt: new Date().toISOString(),
-      admin: true,
     })
-  if (!has('demo')) schools.push({
-    login: 'demo',
-    name: 'École de démonstration',
-    commune: 'Ajaccio',
-    teacher: 'Compte de test',
-    email: '',
-    role: 'lectrice',
-    passwordHash: await sha256('demo:demo'),
-    createdAt: new Date().toISOString(),
-    demo: true,
-  })
   write(K_SCHOOLS, schools)
 }
 
@@ -289,12 +281,50 @@ export async function setSchoolRights(target: School, { role, active }: { role: 
   )
 }
 
-/** Mode navigateur seulement (pas d'e-mail possible) : l'OCCE crée un nouveau mot de passe et le transmet. */
+async function requireSuperAdmin() {
+  if (!(await currentSchool())?.superAdmin) throw new Error('Réservé au super administrateur.')
+}
+
+/** Comptes administrateurs de l'OCCE, sans les super administrateurs. */
+export async function getAdmins(): Promise<School[]> {
+  await requireSuperAdmin()
+  const all = (await allSchools()).map((r) => r.school)
+  return all.filter((s) => s.admin && !s.superAdmin).sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+}
+
+export async function createAdmin(name: string, email: string): Promise<Credentials> {
+  await requireSuperAdmin()
+  const account = { name, email, commune: 'OCCE', teacher: name, role: 'lectrice' as const }
+  if (REMOTE) {
+    const created = await registerSchool({ ...account, place: null })
+    await remote.makeAdmin(created.login)
+    return created
+  }
+  const schools = read<School[]>(K_SCHOOLS, [])
+  const base = `admin_${slug(name)}`
+  let login = base
+  for (let i = 2; schools.some((s) => s.login === login); i++) login = `${base}${i}`
+  const password = randomPassword()
+  const passwordHash = await sha256(`${login}:${password}`)
+  write(K_SCHOOLS, [...schools, { ...account, email: email.trim(), login, passwordHash, admin: true, createdAt: new Date().toISOString() }])
+  return { login, password }
+}
+
+export async function setAdminActive(target: School, active: boolean): Promise<void> {
+  await requireSuperAdmin()
+  if (REMOTE) return remote.setAdminActive(target.login, active)
+  write(K_SCHOOLS, read<School[]>(K_SCHOOLS, []).map((s) => (s.login === target.login && s.admin && !s.superAdmin ? { ...s, active } : s)))
+}
+
+/**
+ * Mode navigateur seulement (pas d'e-mail possible) : crée un nouveau mot de passe à transmettre.
+ * Celui d'un administrateur ne peut être changé que par le super administrateur.
+ */
 export async function createPassword(target: School): Promise<Credentials> {
-  await requireAdmin()
+  await (target.admin ? requireSuperAdmin() : requireAdmin())
   const password = randomPassword()
   const passwordHash = await sha256(`${target.login}:${password}`)
-  write(K_SCHOOLS, read<School[]>(K_SCHOOLS, []).map((s) => (s.login === target.login && !s.admin ? { ...s, passwordHash } : s)))
+  write(K_SCHOOLS, read<School[]>(K_SCHOOLS, []).map((s) => (s.login === target.login && !!s.admin === !!target.admin ? { ...s, passwordHash } : s)))
   return { login: target.login, password }
 }
 

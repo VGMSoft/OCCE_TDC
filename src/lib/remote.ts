@@ -2,7 +2,7 @@
 import * as sb from './supabase'
 import { REQUIRED_DOCS, type Commune, type Progress, type School, type Village, type VillageContent } from './types'
 
-interface SchoolRow { id: string; name: string; commune: string; commune_code: string | null; teacher: string; email: string; role: School['role']; created_at: string; admin: boolean; active: boolean; role_locked: boolean }
+interface SchoolRow { id: string; name: string; commune: string; commune_code: string | null; teacher: string; email: string; role: School['role']; created_at: string; admin: boolean; active: boolean; role_locked: boolean; super_admin: boolean }
 interface VillageRow {
   id: string; owner: string; position: number; name: string; name_co: string; lng: number; lat: number
   commune_code: string | null; author_school: string; documents: Village['documents']; quiz: Village['quiz']; approved: boolean
@@ -12,7 +12,7 @@ type ProgressRow = Progress & { school: string }
 const toSchool = (r: SchoolRow): School => ({
   login: r.id, name: r.name, commune: r.commune, communeCode: r.commune_code ?? undefined,
   teacher: r.teacher, email: r.email, role: r.role, createdAt: r.created_at,
-  admin: r.admin, active: r.active, roleLocked: r.role_locked,
+  admin: r.admin, superAdmin: r.super_admin, active: r.active, roleLocked: r.role_locked,
 })
 
 const toVillage = (r: VillageRow): Village => ({
@@ -47,6 +47,17 @@ export const setSchoolRights = async (school_id: string, new_role: School['role'
 
 export const setVillageApproved = async (village_id: string, value: boolean) => {
   await sb.rpc('admin_set_approved', { village_id, value })
+}
+
+export const setAdminActive = async (account_id: string, new_active: boolean) => {
+  await sb.rpc('super_set_admin', { account_id, new_active })
+}
+
+/** Donne les droits d'administrateur au compte qui vient d'être créé avec cet e-mail. */
+export async function makeAdmin(email: string): Promise<void> {
+  const [row] = await sb.select<SchoolRow>('schools', eq('email', email))
+  if (!row) throw new Error('Le compte créé est introuvable.')
+  await setAdminActive(row.id, true)
 }
 
 const storedFiles = (docs: Village['documents']) =>

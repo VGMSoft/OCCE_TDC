@@ -19,7 +19,8 @@ Le site fonctionne dans l'un de ces deux modes, choisi au moment du build :
 | Identifiant de connexion | tiré du nom de la commune | e-mail de l'école |
 | Compte `demo` / `demo` | oui | non |
 | « Seule l'école modifie sa fiche » | contrôlé par l'application (contournable) | contrôlé par la base |
-| Compte de l'OCCE | `admin_occe` / `admin_occe` (provisoire) | un compte désigné dans la base |
+| Administrateur de l'OCCE | `admin_occe` / `admin_occe` (provisoire) | comptes créés par le super admin |
+| Super administrateur | `super_admin` / `super_admin` (provisoire) | un compte désigné dans la base |
 | Validation des fiches par l'OCCE | non | oui |
 | Enregistrement audio | 1 Mo maximum | 10 Mo maximum |
 
@@ -82,7 +83,7 @@ des URL en `#/…`, aucune configuration serveur n'est nécessaire.
 
 ## Administration (OCCE)
 
-La page **Administration** (`#/admin`) est réservée au compte de l'OCCE. Elle liste les écoles
+La page **Administration** (`#/admin`) est réservée aux comptes de l'OCCE. Elle liste les écoles
 inscrites, avec recherche et filtres, et permet de :
 
 - changer les **droits** d'une école (lectrice ou auteur). Une école dont l'OCCE a retiré le
@@ -94,8 +95,14 @@ inscrites, avec recherche et filtres, et permet de :
 
 La fiche d'une école inactive ou redevenue lectrice est masquée, mais conservée.
 
-> Le mot de passe provisoire `admin_occe` est public (il est dans ce dépôt). Il n'existe qu'en
-> mode navigateur, où il ne donne accès qu'aux données de l'appareil.
+### Super administrateur
+
+Il a tous les droits d'un administrateur et dispose en plus de la page **Super admin**
+(`#/super-admin`) pour gérer les comptes administrateurs : en créer, les activer ou les
+désactiver, changer leur mot de passe. Un administrateur n'a pas accès à cette page.
+
+> Les mots de passe provisoires `admin_occe` et `super_admin` sont publics (ils sont dans ce
+> dépôt). Ils n'existent qu'en mode navigateur, où ils ne donnent accès qu'aux données de l'appareil.
 
 ## Ajouter ou modifier un village fourni avec le site
 
@@ -146,9 +153,9 @@ src/
   lib/files.ts        préparation des photos et des enregistrements
   lib/useMediaUrl.ts  adresse affichable d'un média
   components/         carte (CorsicaMap), choix de commune, QCM, documents, éditeurs, en-tête
-  pages/              connexion, inscription, carte, village, ma fiche, tableau de bord, administration, mot de passe, le jeu
+  pages/              connexion, inscription, carte, village, ma fiche, tableau de bord, administration, super admin, mot de passe, le jeu
 public/data/          contenu des villages fournis avec le site
-supabase/             base du mode partagé : schema.sql (tables, droits, fichiers), admin.sql (OCCE)
+supabase/             base du mode partagé : schema.sql (tables, droits, fichiers), admin.sql et super-admin.sql (OCCE)
 ```
 
 ## Serveur partagé (Supabase)
@@ -157,15 +164,17 @@ Pour passer du mode navigateur au mode partagé :
 
 1. Créer un projet sur [supabase.com](https://supabase.com), dans une région de l'Union européenne.
 2. **SQL Editor** : coller et exécuter [`supabase/schema.sql`](supabase/schema.sql),
-   puis [`supabase/admin.sql`](supabase/admin.sql) (une seule fois chacun).
+   puis [`supabase/admin.sql`](supabase/admin.sql), puis
+   [`supabase/super-admin.sql`](supabase/super-admin.sql) (une seule fois chacun, dans cet ordre).
 3. **Authentication → Sign In / Providers → Email** : désactiver *Confirm email*, ou bien
    configurer un serveur SMTP. Le service d'e-mail intégré de Supabase n'écrit qu'aux
    membres du projet : sans l'un des deux, les écoles ne peuvent pas s'inscrire.
 4. Copier l'adresse du projet et la clé **publishable** (jamais la clé secrète) dans `.env`,
    et dans GitHub → *Settings → Secrets and variables → Actions → Variables* :
    `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY`.
-5. Relancer le déploiement. Pour créer le compte de l'OCCE, l'inscrire sur le site comme une
-   école lectrice, puis cocher `admin` sur sa ligne dans *Table Editor → schools*.
+5. Relancer le déploiement. Pour créer le super administrateur, l'inscrire sur le site comme une
+   école lectrice, puis cocher `admin` et `super_admin` sur sa ligne
+   dans *Table Editor → schools*. Il crée ensuite les autres administrateurs depuis le site.
 6. Vérifier avec deux écoles de test sur deux appareils.
 
 **Valider une fiche** : l'inscription étant ouverte à tous, une nouvelle fiche n'est

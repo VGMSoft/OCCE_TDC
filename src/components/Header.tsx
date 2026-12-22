@@ -21,6 +21,7 @@ export default function Header() {
           <>
             <NavLink to="/" end>Carte</NavLink>
             {school.admin && <NavLink to="/admin">Administration</NavLink>}
+            {school.superAdmin && <NavLink to="/super-admin">Super admin</NavLink>}
             {!school.demo && !school.admin && <NavLink to="/ma-fiche">Ma fiche</NavLink>}
             <NavLink to="/tableau-de-bord">Tableau de bord</NavLink>
             <NavLink to="/a-propos">Le jeu</NavLink>

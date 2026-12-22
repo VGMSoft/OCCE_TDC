@@ -73,6 +73,8 @@ export interface School {
   demo?: boolean
   /** Compte de l'OCCE, qui gère les écoles. */
   admin?: boolean
+  /** Gère en plus les comptes administrateurs (`admin` est alors vrai aussi). */
+  superAdmin?: boolean
   /** Faux si l'OCCE a désactivé le compte. */
   active?: boolean
   /** Vrai si l'OCCE a fixé le rôle : l'école ne peut plus redevenir auteur seule. */
