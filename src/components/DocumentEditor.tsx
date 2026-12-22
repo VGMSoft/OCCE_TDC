@@ -1,20 +1,23 @@
 import { useState } from 'react'
 import { docFilled } from '../lib/api'
-import { MAX_AUDIO_MB, storeAudio, storeImage } from '../lib/files'
+import { ATTACHMENTS, MAX_FILE_MB, storeAttachments, storeAudio } from '../lib/files'
 import { STORED } from '../lib/supabase'
 import FilePicker from './FilePicker'
 import Media from './Media'
+import PdfLink from './PdfLink'
 import { DOC_LABELS, type VillageDocument } from '../lib/types'
 
 interface Props {
   doc: VillageDocument
   onChange: (update: (d: VillageDocument) => VillageDocument) => void
   onRemove?: () => void
+  /** Affiche le document déplié à son arrivée. */
+  isNew?: boolean
 }
 
-export default function DocumentEditor({ doc, onChange, onRemove }: Props) {
-  // un document qu'on vient d'ajouter s'affiche déplié
-  const [startOpen] = useState(() => doc.kind === 'autre' && !docFilled(doc))
+export default function DocumentEditor({ doc, onChange, onRemove, isNew }: Props) {
+  // valeur de départ seulement : l'enregistrement ne doit pas replier le bloc
+  const [startOpen] = useState(isNew)
   const meta = DOC_LABELS[doc.kind]
   const media = doc.media ?? { type: 'audio' as const }
   const patch = (p: Partial<VillageDocument>) => onChange((d) => ({ ...d, ...p }))
@@ -37,17 +40,24 @@ export default function DocumentEditor({ doc, onChange, onRemove }: Props) {
           <textarea rows={6} value={doc.paragraphs.join('\n')} onChange={(e) => patch({ paragraphs: e.target.value ? e.target.value.split('\n') : [] })} />
         </label>
 
-        <FilePicker
-          label="📷 Ajouter des photos ou des dessins"
-          accept="image/*"
-          multiple
-          onPick={async (files) => {
-            for (const f of files) {
-              const src = await storeImage(f)
-              onChange((d) => ({ ...d, images: [...(d.images ?? []), { src, caption: '' }] }))
-            }
-          }}
-        />
+        <div>
+          <FilePicker
+            label="📎 Ajouter des photos ou un PDF"
+            accept={ATTACHMENTS}
+            multiple
+            onPick={async (picked) => {
+              const { images, files } = await storeAttachments(picked)
+              onChange((d) => ({ ...d, images: [...(d.images ?? []), ...images], files: [...(d.files ?? []), ...files] }))
+            }}
+          />
+          <p className="hint">Photos ou dessins, PDF de {MAX_FILE_MB} Mo maximum.</p>
+        </div>
+        {doc.files?.map((f, i) => (
+          <div className="editor-file" key={i}>
+            <PdfLink src={f.src} name={f.name} />
+            <button type="button" className="link" onClick={() => patch({ files: doc.files!.filter((_, j) => j !== i) })}>Retirer</button>
+          </div>
+        ))}
         {doc.images?.map((img, i) => (
           <div className="editor-img" key={i}>
             <Media kind="image" src={img.src} />
@@ -80,7 +90,7 @@ export default function DocumentEditor({ doc, onChange, onRemove }: Props) {
                 {media.type === 'audio' && (
                   <div>
                     <FilePicker label="🎙️ Choisir un enregistrement" onPick={async ([f]) => patchMedia({ src: await storeAudio(f) })} />
-                    <p className="hint">Fichier audio (.m4a, .mp3, .wav…), {MAX_AUDIO_MB} Mo maximum.</p>
+                    <p className="hint">Fichier audio (.m4a, .mp3, .wav…), {MAX_FILE_MB} Mo maximum.</p>
                   </div>
                 )}
                 <label>

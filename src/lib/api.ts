@@ -364,7 +364,12 @@ export async function recordAttempt(login: string, villageId: string, attempt: Q
 /* ------------------------------------------------------------- règles du jeu */
 
 export const docFilled = (d: VillageDocument): boolean =>
-  !!d.title.trim() && (d.paragraphs.length > 0 || !!d.media?.src || !!d.media?.transcript)
+  !!d.title.trim() &&
+  (d.paragraphs.length > 0 ||
+    !!d.files?.length ||
+    // une photo seule suffit pour un document supplémentaire, pas pour les 5 documents attendus
+    (d.kind === 'autre' && !!d.images?.length) ||
+    !!d.media?.src || !!d.media?.transcript)
 
 /** Ce qu'il manque à une fiche pour entrer dans le jeu (liste vide = fiche complète). */
 export function missingParts(v: Pick<Village, 'documents' | 'quiz'>): string[] {

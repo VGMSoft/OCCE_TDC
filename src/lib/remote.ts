@@ -61,7 +61,7 @@ export async function makeAdmin(email: string): Promise<void> {
 }
 
 const storedFiles = (docs: Village['documents']) =>
-  docs.flatMap((d) => [...(d.images ?? []).map((i) => i.src), d.media?.src]).filter((s): s is string => !!s?.startsWith(sb.STORED))
+  docs.flatMap((d) => [...(d.images ?? []).map((i) => i.src), ...(d.files ?? []).map((f) => f.src), d.media?.src]).filter((s): s is string => !!s?.startsWith(sb.STORED))
 
 export async function saveVillage(id: string, c: VillageContent): Promise<void> {
   const [before] = await sb.select<VillageRow>('villages', eq('id', id))

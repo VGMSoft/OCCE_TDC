@@ -1,4 +1,5 @@
 import Media from './Media'
+import PdfLink from './PdfLink'
 import { DOC_LABELS, type VillageDocument } from '../lib/types'
 
 export default function DocumentView({ doc }: { doc: VillageDocument }) {
@@ -17,8 +18,9 @@ export default function DocumentView({ doc }: { doc: VillageDocument }) {
           ))}
         </div>
       ) : (
-        <div className="img-placeholder">🖍️ Photos et dessins des élèves à venir</div>
+        !doc.files?.length && <div className="img-placeholder">🖍️ Photos et dessins des élèves à venir</div>
       )}
+      {doc.files?.map((f, i) => <PdfLink key={i} src={f.src} name={f.name} />)}
       {doc.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
       {doc.media && (
         <div className="media">

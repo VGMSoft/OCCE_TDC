@@ -118,7 +118,7 @@ create policy "modifier sa progression" on public.progress
 -- Chaque école dépose dans un dossier qui porte son identifiant.
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('fiches', 'fiches', false, 10485760, array['image/jpeg', 'audio/*']);
+values ('fiches', 'fiches', false, 10485760, array['image/jpeg', 'application/pdf', 'audio/*']);
 
 create policy "lire les médias des fiches validées, ou les siens" on storage.objects
   for select to authenticated using (

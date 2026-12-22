@@ -202,3 +202,7 @@ button.link { background: none; border: 0; color: var(--mer); cursor: pointer; f
 .form .file-btn input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; font-size: 1rem; cursor: pointer; }
 .file-btn:focus-within { outline: 3px solid var(--mer); outline-offset: 2px; }
 .file-btn.busy { opacity: .6; }
+
+.pdf-link { display: inline-block; margin: .3rem 0; font-weight: 600; overflow-wrap: anywhere; }
+.editor-file { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
+button.link.inline { display: inline; font-size: inherit; text-decoration: underline; }

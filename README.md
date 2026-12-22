@@ -22,7 +22,7 @@ Le site fonctionne dans l'un de ces deux modes, choisi au moment du build :
 | Administrateur de l'OCCE | `admin_occe` / `admin_occe` (provisoire) | comptes créés par le super admin |
 | Super administrateur | `super_admin` / `super_admin` (provisoire) | un compte désigné dans la base |
 | Validation des fiches par l'OCCE | non | oui |
-| Enregistrement audio | 1 Mo maximum | 10 Mo maximum |
+| PDF et enregistrement audio | 1 Mo maximum | 10 Mo maximum |
 
 ## Le jeu
 
@@ -74,6 +74,7 @@ des URL en `#/…`, aucune configuration serveur n'est nécessaire.
 - La page **Ma fiche** (`#/ma-fiche`) permet à l'école de remplir ses documents, ses
   photos, son enregistrement et son QCM. Seul le compte de l'école peut la modifier.
 - Le nom et la position peuvent être ajustés, par exemple pour un hameau ou un quartier.
+- « + Ajouter un document » ouvre le choix de fichiers (photos ou PDF) ; un fichier Word est à exporter en PDF.
 - Les photos sont réduites automatiquement ; une vidéo s'ajoute par l'adresse d'un fichier en ligne.
 - Une école lectrice peut devenir auteur depuis cette même page.
 - Tant que les 5 documents et le QCM ne sont pas complets, la punaise est
@@ -185,7 +186,7 @@ la page Administration. Les modifications suivantes sont visibles sans nouvelle 
 fournis avec le site, dans `public/`, sont publics). Une école connectée voit le nom, le
 référent et l'e-mail des autres écoles (pour l'entraide), leur progression et les fiches
 validées. Seul le compte propriétaire peut modifier une fiche : c'est la base qui le
-contrôle. Les photos et les sons sont dans un espace privé.
+contrôle. Les photos, les PDF et les sons sont dans un espace privé.
 
 **Mot de passe oublié** : l'école demande un lien par e-mail depuis la page de connexion
 (ou l'OCCE le lui envoie depuis Administration), puis choisit un nouveau mot de passe. Deux

@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import CommunePicker from '../components/CommunePicker'
 import DocumentEditor from '../components/DocumentEditor'
+import FilePicker from '../components/FilePicker'
 import QuizEditor from '../components/QuizEditor'
 import { canEdit, createMyVillage, missingParts, saveVillage } from '../lib/api'
+import { ATTACHMENTS, storeAttachments } from '../lib/files'
 import { useGame } from '../lib/game'
 import type { Commune, QuizQuestion, Village, VillageContent, VillageDocument } from '../lib/types'
 
@@ -85,6 +87,11 @@ function VillageEditor({ village }: { village: Village }) {
   }
   const setDoc = (id: string) => (fn: (d: VillageDocument) => VillageDocument) =>
     update((x) => ({ ...x, documents: x.documents.map((d) => (d.id === id ? fn(d) : d)) }))
+  const addDocument = (content: Partial<VillageDocument>) =>
+    update((x) => ({
+      ...x,
+      documents: [...x.documents, { id: `autre-${Date.now()}`, kind: 'autre', title: '', lang: 'fr', paragraphs: [], ...content }],
+    }))
   const missing = missingParts(clean(f))
 
   return (
@@ -131,17 +138,26 @@ function VillageEditor({ village }: { village: Village }) {
           <DocumentEditor
             key={d.id}
             doc={d}
+            isNew={!village.documents.some((o) => o.id === d.id)}
             onChange={setDoc(d.id)}
             onRemove={d.kind === 'autre' ? () => update((x) => ({ ...x, documents: x.documents.filter((o) => o.id !== d.id) })) : undefined}
           />
         ))}
-        <button
-          type="button"
-          className="btn secondary"
-          onClick={() => update((x) => ({ ...x, documents: [...x.documents, { id: `autre-${Date.now()}`, kind: 'autre', title: '', lang: 'fr', paragraphs: [] }] }))}
-        >
-          + Ajouter un document
-        </button>
+        <div className="form">
+          <FilePicker
+            label="+ Ajouter un document"
+            accept={ATTACHMENTS}
+            multiple
+            onPick={async (picked) => {
+              const added = await storeAttachments(picked)
+              addDocument({ ...added, title: added.files[0]?.name ?? '' })
+            }}
+          />
+          <p className="hint">
+            Choisissez des photos ou un PDF, ou bien{' '}
+            <button type="button" className="link inline" onClick={() => addDocument({})}>écrivez un texte sans fichier</button>.
+          </p>
+        </div>
 
         <h2>📝 Le QCM</h2>
         <QuizEditor questions={f.quiz} onChange={(quiz) => update((x) => ({ ...x, quiz }))} />

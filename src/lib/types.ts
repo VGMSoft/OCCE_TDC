@@ -11,6 +11,8 @@ export interface VillageDocument {
   paragraphs: string[]
   /** Photos ou dessins (chemins relatifs à /public, ex. "media/ajaccio/port.jpg"). */
   images?: { src: string; caption?: string }[]
+  /** PDF déposés par l'école. */
+  files?: { src: string; name: string }[]
   /** Document audio ou vidéo (obligatoire pour le document en langue corse). */
   media?: { type: 'audio' | 'video'; src?: string; transcript?: string; translation?: string }
 }
