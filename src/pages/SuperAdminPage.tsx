@@ -96,6 +96,7 @@ export default function SuperAdminPage() {
               label={`Actions pour ${a.name}`}
               disabled={busy}
               actions={[
+                { label: REMOTE ? 'Envoyer un lien de mot de passe' : 'Nouveau mot de passe', onSelect: () => resetPassword(a) },
                 { label: "Modifier l'e-mail", onSelect: () => setEditing({ login: a.login, email: a.email }) },
                 { label: 'Supprimer le compte', danger: true, onSelect: () => remove(a) },
               ]}
@@ -105,9 +106,6 @@ export default function SuperAdminPage() {
                 <input type="checkbox" checked={a.active !== false} disabled={busy} onChange={(e) => { const active = e.target.checked; run(() => setAdminActive(a, active)) }} />
                 Compte actif
               </label>
-              <button className="link" disabled={busy} onClick={() => resetPassword(a)}>
-                🔑 {REMOTE ? 'Envoyer un lien de mot de passe' : 'Nouveau mot de passe'}
-              </button>
             </div>
           </li>
         ))}

@@ -100,7 +100,7 @@ La fiche d'une école inactive ou redevenue lectrice est masquée, mais conserv�
 
 Il a tous les droits d'un administrateur et dispose en plus de la page **Super admin**
 (`#/super-admin`) pour gérer les comptes administrateurs : en créer, les activer ou les
-désactiver, changer leur mot de passe et, par le menu « … », modifier leur e-mail ou supprimer
+désactiver et, par le menu « … », changer leur mot de passe, modifier leur e-mail ou supprimer
 leur compte définitivement. Un administrateur n'a pas accès à cette page.
 
 > Les mots de passe provisoires `admin_occe` et `super_admin` sont publics (ils sont dans ce
