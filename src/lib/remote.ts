@@ -53,6 +53,18 @@ export const setAdminActive = async (account_id: string, new_active: boolean) =>
   await sb.rpc('super_set_admin', { account_id, new_active })
 }
 
+export async function setAdminEmail(account_id: string, new_email: string): Promise<void> {
+  try {
+    await sb.rpc('super_set_admin_email', { account_id, new_email })
+  } catch (e) {
+    // 23505 : valeur déjà présente (contrainte d'unicité)
+    if ((e as sb.ApiError).code === '23505') throw new Error('Un autre compte utilise déjà cette adresse e-mail.')
+    throw e
+  }
+}
+
+export const deleteAdmin = async (account_id: string) => { await sb.rpc('super_delete_admin', { account_id }) }
+
 /** Donne les droits d'administrateur au compte qui vient d'être créé avec cet e-mail. */
 export async function makeAdmin(email: string): Promise<void> {
   const [row] = await sb.select<SchoolRow>('schools', eq('email', email))

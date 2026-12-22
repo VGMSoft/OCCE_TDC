@@ -25,5 +25,36 @@ begin
 end;
 $$;
 
-revoke execute on function public.is_super_admin, public.super_set_admin from public, anon;
-grant execute on function public.is_super_admin, public.super_set_admin to authenticated;
+-- Change l'e-mail d'un administrateur, qui est aussi son identifiant de connexion.
+create function public.super_set_admin_email(account_id uuid, new_email text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  clean text := lower(trim(new_email));
+begin
+  if not public.is_super_admin() then raise exception 'Réservé au super administrateur'; end if;
+  if clean !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' then raise exception 'Adresse e-mail invalide'; end if;
+  update public.schools set email = clean where id = account_id and admin and not super_admin;
+  if not found then raise exception 'Compte introuvable'; end if;
+  update auth.users set email = clean, updated_at = now() where id = account_id;
+  update auth.identities
+  set identity_data = identity_data || jsonb_build_object('email', clean), updated_at = now()
+  where user_id = account_id and provider = 'email';
+end;
+$$;
+
+-- Supprime définitivement un compte administrateur (l'école et la progression suivent en cascade).
+create function public.super_delete_admin(account_id uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_super_admin() then raise exception 'Réservé au super administrateur'; end if;
+  if not exists (select 1 from public.schools where id = account_id and admin and not super_admin) then
+    raise exception 'Compte introuvable';
+  end if;
+  delete from auth.users where id = account_id;
+end;
+$$;
+
+revoke execute on function public.is_super_admin, public.super_set_admin, public.super_set_admin_email,
+  public.super_delete_admin from public, anon;
+grant execute on function public.is_super_admin, public.super_set_admin, public.super_set_admin_email,
+  public.super_delete_admin to authenticated;

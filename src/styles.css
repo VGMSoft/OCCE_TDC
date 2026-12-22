@@ -214,3 +214,17 @@ button.remove:hover, button.remove:focus-visible { background: #fdecee; }
 .editor-doc-wrap > .remove { position: absolute; top: .45rem; right: .6rem; z-index: 1; }
 .editor-doc[open] + .remove { display: none; }
 .editor-doc-wrap.removable summary { padding-right: 2.5rem; }
+
+/* menu « … » d'un administrateur */
+.with-menu li { position: relative; }
+.with-menu li > div:first-child { padding-right: 2.5rem; }
+.with-menu .admin-actions { padding-right: 2.5rem; }
+.menu { position: absolute; top: .5rem; right: .5rem; }
+.menu-btn { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--granit); cursor: pointer; }
+.menu-btn:hover, .menu-btn[aria-expanded='true'] { background: var(--mer-clair); }
+.menu-list { position: absolute; top: 100%; right: 0; z-index: 5; min-width: 200px; padding: .3rem; background: #fff; border-radius: 10px; box-shadow: 0 4px 18px rgba(0,0,0,.2); }
+.menu-list button { display: block; width: 100%; padding: .7rem .8rem; border: 0; border-radius: 7px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.menu-list button:hover, .menu-list button:focus { background: var(--mer-clair); }
+.menu-list .danger { color: #b00020; }
+.email-form { margin: .6rem 0; }
+.email-form > div { display: flex; align-items: center; gap: 1rem; }

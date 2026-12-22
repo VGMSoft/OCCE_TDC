@@ -15,6 +15,8 @@ export { canSetPassword, linkExpired, requestPasswordReset, setNewPassword } fro
 
 const K_SCHOOLS = 'occe-tdc:schools'
 const K_VILLAGES = 'occe-tdc:villages'
+/** Comptes fournis que le super administrateur a supprimés : à ne pas recréer. */
+const K_REMOVED = 'occe-tdc:removed-accounts'
 const K_SESSION = 'occe-tdc:session'
 /** Identifiants provisoires de l'OCCE (mot de passe identique), en mode navigateur uniquement. */
 const SUPER_ADMIN = 'super_admin'
@@ -126,7 +128,8 @@ async function ensureBuiltInAccounts() {
     { login: ADMIN, name: 'OCCE 2A', teacher: '', admin: true },
     { login: 'demo', name: 'École de démonstration', teacher: 'Compte de test', demo: true },
   ]
-  const missing = builtIn.filter((b) => !schools.some((s) => s.login === b.login))
+  const removed = read<string[]>(K_REMOVED, [])
+  const missing = builtIn.filter((b) => !removed.includes(b.login) && !schools.some((s) => s.login === b.login))
   if (!missing.length) return
   for (const account of missing)
     schools.push({
@@ -314,6 +317,25 @@ export async function setAdminActive(target: School, active: boolean): Promise<v
   await requireSuperAdmin()
   if (REMOTE) return remote.setAdminActive(target.login, active)
   write(K_SCHOOLS, read<School[]>(K_SCHOOLS, []).map((s) => (s.login === target.login && s.admin && !s.superAdmin ? { ...s, active } : s)))
+}
+
+export async function setAdminEmail(target: School, email: string): Promise<void> {
+  await requireSuperAdmin()
+  if (REMOTE) return remote.setAdminEmail(target.login, email)
+  write(
+    K_SCHOOLS,
+    read<School[]>(K_SCHOOLS, []).map((s) => (s.login === target.login && s.admin && !s.superAdmin ? { ...s, email: email.trim() } : s)),
+  )
+}
+
+export async function deleteAdmin(target: School): Promise<void> {
+  await requireSuperAdmin()
+  if (REMOTE) return remote.deleteAdmin(target.login)
+  const schools = read<School[]>(K_SCHOOLS, [])
+  if (!schools.some((s) => s.login === target.login && s.admin && !s.superAdmin)) throw new Error('Compte introuvable.')
+  if (target.login === ADMIN) write(K_REMOVED, [ADMIN])
+  write(K_SCHOOLS, schools.filter((s) => s.login !== target.login))
+  localStorage.removeItem(kProgress(target.login))
 }
 
 /**
