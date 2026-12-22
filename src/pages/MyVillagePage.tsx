@@ -80,7 +80,8 @@ function VillageEditor({ village }: { village: Village }) {
     quiz: village.quiz.map(toForm),
   }))
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
-  const update = (fn: (f: VillageContent) => VillageContent) => { setMsg(null); setF(fn) }
+  const [dirty, setDirty] = useState(false)
+  const update = (fn: (f: VillageContent) => VillageContent) => { setMsg(null); setDirty(true); setF(fn) }
   const setCoord = (i: 0 | 1) => (e: React.ChangeEvent<HTMLInputElement>) => {
     const n = e.target.valueAsNumber
     if (!Number.isNaN(n)) update((x) => ({ ...x, coords: i ? [x.coords[0], n] : [n, x.coords[1]] }))
@@ -116,6 +117,7 @@ function VillageEditor({ village }: { village: Village }) {
           try {
             await saveVillage(village.id, clean(f))
             await refresh()
+            setDirty(false)
             setMsg({ ok: true, text: 'Fiche enregistrée.' })
           } catch (x) {
             setMsg({ ok: false, text: (x as Error).message })
@@ -165,6 +167,7 @@ function VillageEditor({ village }: { village: Village }) {
         <div className="save-bar">
           <button className="btn big">Enregistrer la fiche</button>
           <Link to={`/village/${village.id}`}>Aperçu de la version enregistrée</Link>
+          {dirty && !msg && <span className="hint">⚠️ Modifications non enregistrées</span>}
           {msg && <span role="status" className={msg.ok ? 'saved' : 'error'}>{msg.text}</span>}
         </div>
       </form>

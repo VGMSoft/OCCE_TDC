@@ -5,6 +5,7 @@ import { STORED } from '../lib/supabase'
 import FilePicker from './FilePicker'
 import Media from './Media'
 import PdfLink from './PdfLink'
+import TrashButton from './TrashButton'
 import { DOC_LABELS, type VillageDocument } from '../lib/types'
 
 interface Props {
@@ -23,96 +24,106 @@ export default function DocumentEditor({ doc, onChange, onRemove, isNew }: Props
   const patch = (p: Partial<VillageDocument>) => onChange((d) => ({ ...d, ...p }))
   const patchMedia = (p: Partial<typeof media>) => onChange((d) => ({ ...d, media: { type: 'audio', ...d.media, ...p } }))
 
+  const remove = () => {
+    const empty = !doc.title.trim() && !doc.paragraphs.length && !doc.images?.length && !doc.files?.length
+    if (empty || window.confirm(`Supprimer ${doc.title.trim() ? `« ${doc.title.trim()} »` : 'ce document'} et ses fichiers ?`)) onRemove?.()
+  }
+
   return (
-    <details className="card editor-doc" open={startOpen}>
-      <summary>{docFilled(doc) ? '✅' : '⬜'} {meta.icon} {meta.label}{doc.title && ` – ${doc.title}`}</summary>
-      <div className="form">
-        <label>Titre<input value={doc.title} onChange={(e) => patch({ title: e.target.value })} /></label>
-        <label>
-          Langue du texte
-          <select value={doc.lang} onChange={(e) => patch({ lang: e.target.value })}>
-            <option value="fr">Français</option>
-            <option value="co">Corse</option>
-          </select>
-        </label>
-        <label>
-          Texte (une ligne par paragraphe)
-          <textarea rows={6} value={doc.paragraphs.join('\n')} onChange={(e) => patch({ paragraphs: e.target.value ? e.target.value.split('\n') : [] })} />
-        </label>
+    <div className={`editor-doc-wrap ${onRemove ? 'removable' : ''}`}>
+      {/* hors du <summary> : un bouton n'y est pas utilisable au clavier ni par un lecteur d'écran */}
+      {onRemove && (
+        <TrashButton label={`Supprimer le document ${doc.title}`} onClick={remove} />
+      )}
+      <details className="card editor-doc" open={startOpen}>
+        <summary>{docFilled(doc) ? '✅' : '⬜'} {meta.icon} {meta.label}{doc.title && ` – ${doc.title}`}</summary>
+        <div className="form">
+          <label>Titre<input value={doc.title} onChange={(e) => patch({ title: e.target.value })} /></label>
+          <label>
+            Langue du texte
+            <select value={doc.lang} onChange={(e) => patch({ lang: e.target.value })}>
+              <option value="fr">Français</option>
+              <option value="co">Corse</option>
+            </select>
+          </label>
+          <label>
+            Texte (une ligne par paragraphe)
+            <textarea rows={6} value={doc.paragraphs.join('\n')} onChange={(e) => patch({ paragraphs: e.target.value ? e.target.value.split('\n') : [] })} />
+          </label>
 
-        <div>
-          <FilePicker
-            label="📎 Ajouter des photos ou un PDF"
-            accept={ATTACHMENTS}
-            multiple
-            onPick={async (picked) => {
-              const { images, files } = await storeAttachments(picked)
-              onChange((d) => ({ ...d, images: [...(d.images ?? []), ...images], files: [...(d.files ?? []), ...files] }))
-            }}
-          />
-          <p className="hint">Photos ou dessins, PDF de {MAX_FILE_MB} Mo maximum.</p>
-        </div>
-        {doc.files?.map((f, i) => (
-          <div className="editor-file" key={i}>
-            <PdfLink src={f.src} name={f.name} />
-            <button type="button" className="link" onClick={() => patch({ files: doc.files!.filter((_, j) => j !== i) })}>Retirer</button>
-          </div>
-        ))}
-        {doc.images?.map((img, i) => (
-          <div className="editor-img" key={i}>
-            <Media kind="image" src={img.src} />
-            <input
-              aria-label={`Légende de l'image ${i + 1}`}
-              placeholder="Légende (ex. Dessin de Lisa, CM1)"
-              value={img.caption ?? ''}
-              onChange={(e) => patch({ images: doc.images!.map((m, j) => (j === i ? { ...m, caption: e.target.value } : m)) })}
+          <div>
+            <FilePicker
+              label="📎 Ajouter des photos ou un PDF"
+              accept={ATTACHMENTS}
+              multiple
+              onPick={async (picked) => {
+                const { images, files } = await storeAttachments(picked)
+                onChange((d) => ({ ...d, images: [...(d.images ?? []), ...images], files: [...(d.files ?? []), ...files] }))
+              }}
             />
-            <button type="button" className="link" onClick={() => patch({ images: doc.images!.filter((_, j) => j !== i) })}>Retirer</button>
+            <p className="hint">Photos ou dessins, PDF de {MAX_FILE_MB} Mo maximum.</p>
           </div>
-        ))}
+          {doc.files?.map((f, i) => (
+            <div className="editor-file" key={i}>
+              <PdfLink src={f.src} name={f.name} />
+              <TrashButton label={`Retirer ${f.name}`} onClick={() => patch({ files: doc.files!.filter((_, j) => j !== i) })} />
+            </div>
+          ))}
+          {doc.images?.map((img, i) => (
+            <div className="editor-img" key={i}>
+              <Media kind="image" src={img.src} />
+              <input
+                aria-label={`Légende de l'image ${i + 1}`}
+                placeholder="Légende (ex. Dessin de Lisa, CM1)"
+                value={img.caption ?? ''}
+                onChange={(e) => patch({ images: doc.images!.map((m, j) => (j === i ? { ...m, caption: e.target.value } : m)) })}
+              />
+              <TrashButton label={`Retirer l'image ${i + 1}`} onClick={() => patch({ images: doc.images!.filter((_, j) => j !== i) })} />
+            </div>
+          ))}
 
-        {doc.kind === 'langue-corse' && (
-          <>
-            <label>
-              Type d'enregistrement
-              <select value={media.type} onChange={(e) => patchMedia({ type: e.target.value as 'audio' | 'video', src: undefined })}>
-                <option value="audio">Audio</option>
-                <option value="video">Vidéo</option>
-              </select>
-            </label>
-            {media.src && (media.src.startsWith('data:') || media.src.startsWith(STORED)) ? (
-              <div>
-                <Media kind="audio" src={media.src} />
-                <button type="button" className="link" onClick={() => patchMedia({ src: undefined })}>Retirer l'enregistrement</button>
-              </div>
-            ) : (
-              <>
-                {media.type === 'audio' && (
-                  <div>
-                    <FilePicker label="🎙️ Choisir un enregistrement" onPick={async ([f]) => patchMedia({ src: await storeAudio(f) })} />
-                    <p className="hint">Fichier audio (.m4a, .mp3, .wav…), {MAX_FILE_MB} Mo maximum.</p>
-                  </div>
-                )}
-                <label>
-                  Adresse du fichier {media.type === 'video' ? 'vidéo (.mp4)' : 'audio (.mp3)'} en ligne
-                  <input
-                    type="url"
-                    pattern="https?://.*"
-                    placeholder="https://…"
-                    value={media.src ?? ''}
-                    onChange={(e) => patchMedia({ src: e.target.value || undefined })}
-                    // déplie le bloc, sinon l'erreur de saisie resterait invisible
-                    onInvalid={(e) => { e.currentTarget.closest('details')!.open = true }}
-                  />
-                </label>
-              </>
-            )}
-            <label>Texte de l'enregistrement en corse<textarea rows={3} lang="co" value={media.transcript ?? ''} onChange={(e) => patchMedia({ transcript: e.target.value })} /></label>
-            <label>Traduction en français<textarea rows={3} value={media.translation ?? ''} onChange={(e) => patchMedia({ translation: e.target.value })} /></label>
-          </>
-        )}
-        {onRemove && <button type="button" className="link" onClick={onRemove}>Supprimer ce document</button>}
-      </div>
-    </details>
+          {doc.kind === 'langue-corse' && (
+            <>
+              <label>
+                Type d'enregistrement
+                <select value={media.type} onChange={(e) => patchMedia({ type: e.target.value as 'audio' | 'video', src: undefined })}>
+                  <option value="audio">Audio</option>
+                  <option value="video">Vidéo</option>
+                </select>
+              </label>
+              {media.src && (media.src.startsWith('data:') || media.src.startsWith(STORED)) ? (
+                <div>
+                  <Media kind="audio" src={media.src} />
+                  <TrashButton label="Retirer l’enregistrement" onClick={() => patchMedia({ src: undefined })} />
+                </div>
+              ) : (
+                <>
+                  {media.type === 'audio' && (
+                    <div>
+                      <FilePicker label="🎙️ Choisir un enregistrement" onPick={async ([f]) => patchMedia({ src: await storeAudio(f) })} />
+                      <p className="hint">Fichier audio (.m4a, .mp3, .wav…), {MAX_FILE_MB} Mo maximum.</p>
+                    </div>
+                  )}
+                  <label>
+                    Adresse du fichier {media.type === 'video' ? 'vidéo (.mp4)' : 'audio (.mp3)'} en ligne
+                    <input
+                      type="url"
+                      pattern="https?://.*"
+                      placeholder="https://…"
+                      value={media.src ?? ''}
+                      onChange={(e) => patchMedia({ src: e.target.value || undefined })}
+                      // déplie le bloc, sinon l'erreur de saisie resterait invisible
+                      onInvalid={(e) => { e.currentTarget.closest('details')!.open = true }}
+                    />
+                  </label>
+                </>
+              )}
+              <label>Texte de l'enregistrement en corse<textarea rows={3} lang="co" value={media.transcript ?? ''} onChange={(e) => patchMedia({ transcript: e.target.value })} /></label>
+              <label>Traduction en français<textarea rows={3} value={media.translation ?? ''} onChange={(e) => patchMedia({ translation: e.target.value })} /></label>
+            </>
+          )}
+        </div>
+      </details>
+    </div>
   )
 }
