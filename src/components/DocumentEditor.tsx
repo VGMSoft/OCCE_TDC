@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { docFilled } from '../lib/api'
 import { MAX_AUDIO_MB, storeAudio, storeImage } from '../lib/files'
 import { STORED } from '../lib/supabase'
+import FilePicker from './FilePicker'
 import Media from './Media'
 import { DOC_LABELS, type VillageDocument } from '../lib/types'
 
@@ -12,26 +13,15 @@ interface Props {
 }
 
 export default function DocumentEditor({ doc, onChange, onRemove }: Props) {
-  const [err, setErr] = useState('')
+  // un document qu'on vient d'ajouter s'affiche déplié
+  const [startOpen] = useState(() => doc.kind === 'autre' && !docFilled(doc))
   const meta = DOC_LABELS[doc.kind]
   const media = doc.media ?? { type: 'audio' as const }
   const patch = (p: Partial<VillageDocument>) => onChange((d) => ({ ...d, ...p }))
   const patchMedia = (p: Partial<typeof media>) => onChange((d) => ({ ...d, media: { type: 'audio', ...d.media, ...p } }))
 
-  /** Traite les fichiers choisis puis vide le champ, pour pouvoir redéposer le même. */
-  const onFiles = (handle: (files: File[]) => Promise<void>) => async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const input = e.target
-    setErr('')
-    try {
-      await handle([...(input.files ?? [])])
-    } catch (x) {
-      setErr((x as Error).message)
-    }
-    input.value = ''
-  }
-
   return (
-    <details className="card editor-doc">
+    <details className="card editor-doc" open={startOpen}>
       <summary>{docFilled(doc) ? '✅' : '⬜'} {meta.icon} {meta.label}{doc.title && ` – ${doc.title}`}</summary>
       <div className="form">
         <label>Titre<input value={doc.title} onChange={(e) => patch({ title: e.target.value })} /></label>
@@ -47,20 +37,17 @@ export default function DocumentEditor({ doc, onChange, onRemove }: Props) {
           <textarea rows={6} value={doc.paragraphs.join('\n')} onChange={(e) => patch({ paragraphs: e.target.value ? e.target.value.split('\n') : [] })} />
         </label>
 
-        <label>
-          Ajouter des photos ou des dessins
-          <input
-            type="file"
-            accept="image/*"
-            multiple
-            onChange={onFiles(async (files) => {
-              for (const f of files) {
-                const src = await storeImage(f)
-                onChange((d) => ({ ...d, images: [...(d.images ?? []), { src, caption: '' }] }))
-              }
-            })}
-          />
-        </label>
+        <FilePicker
+          label="📷 Ajouter des photos ou des dessins"
+          accept="image/*"
+          multiple
+          onPick={async (files) => {
+            for (const f of files) {
+              const src = await storeImage(f)
+              onChange((d) => ({ ...d, images: [...(d.images ?? []), { src, caption: '' }] }))
+            }
+          }}
+        />
         {doc.images?.map((img, i) => (
           <div className="editor-img" key={i}>
             <Media kind="image" src={img.src} />
@@ -91,10 +78,10 @@ export default function DocumentEditor({ doc, onChange, onRemove }: Props) {
             ) : (
               <>
                 {media.type === 'audio' && (
-                  <label>
-                    Déposer un enregistrement ({MAX_AUDIO_MB} Mo maximum)
-                    <input type="file" accept="audio/*" onChange={onFiles(async ([f]) => { if (f) patchMedia({ src: await storeAudio(f) }) })} />
-                  </label>
+                  <div>
+                    <FilePicker label="🎙️ Choisir un enregistrement" onPick={async ([f]) => patchMedia({ src: await storeAudio(f) })} />
+                    <p className="hint">Fichier audio (.m4a, .mp3, .wav…), {MAX_AUDIO_MB} Mo maximum.</p>
+                  </div>
                 )}
                 <label>
                   Adresse du fichier {media.type === 'video' ? 'vidéo (.mp4)' : 'audio (.mp3)'} en ligne
@@ -114,7 +101,6 @@ export default function DocumentEditor({ doc, onChange, onRemove }: Props) {
             <label>Traduction en français<textarea rows={3} value={media.translation ?? ''} onChange={(e) => patchMedia({ translation: e.target.value })} /></label>
           </>
         )}
-        {err && <p className="error" role="alert">{err}</p>}
         {onRemove && <button type="button" className="link" onClick={onRemove}>Supprimer ce document</button>}
       </div>
     </details>

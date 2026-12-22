@@ -12,9 +12,9 @@ const readAsDataUrl = (file: Blob) =>
     r.readAsDataURL(file)
   })
 
-/** Réduit une photo et renvoie son adresse. */
 const store = (file: Blob) => (REMOTE ? upload(file) : readAsDataUrl(file))
 
+/** Réduit une photo et renvoie son adresse. */
 export async function storeImage(file: File): Promise<string> {
   const img = new Image()
   img.src = await readAsDataUrl(file)
@@ -35,8 +35,23 @@ export async function storeImage(file: File): Promise<string> {
   return store(blob)
 }
 
+const AUDIO_TYPES: Record<string, string> = {
+  m4a: 'audio/mp4', mp4: 'audio/mp4', aac: 'audio/aac', mp3: 'audio/mpeg', wav: 'audio/wav',
+  ogg: 'audio/ogg', oga: 'audio/ogg', opus: 'audio/ogg', webm: 'audio/webm', flac: 'audio/flac',
+}
+
+/**
+ * Le type est vérifié ici et non par le sélecteur : avec accept="audio/*", Safari
+ * sur iPhone propose des vidéos et grise les fichiers audio
+ * (https://bugs.webkit.org/show_bug.cgi?id=242110).
+ */
 export async function storeAudio(file: File): Promise<string> {
+  const ext = file.name.split('.').pop()?.toLowerCase() ?? ''
+  const isVideo = file.type.startsWith('video/') && ext !== 'm4a'
+  const type = isVideo ? '' : (AUDIO_TYPES[ext] ?? (file.type.startsWith('audio/') ? file.type : ''))
+  if (!type) throw new Error("Ce fichier n'est pas un enregistrement audio : choisissez un fichier .m4a, .mp3 ou .wav.")
   if (file.size > MAX_AUDIO_MB * 1_000_000)
     throw new Error(`L'enregistrement dépasse ${MAX_AUDIO_MB} Mo : raccourcissez-le ou indiquez plutôt l'adresse du fichier en ligne.`)
-  return store(file)
+  // selon l'appareil, le type annoncé est absent ou inhabituel : on fixe le bon
+  return store(new Blob([file], { type }))
 }
