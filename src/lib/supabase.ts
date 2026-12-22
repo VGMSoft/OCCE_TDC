@@ -123,6 +123,66 @@ export function signOut() {
   if (s) call('/auth/v1/logout?scope=local', { method: 'POST' }, s.access_token).catch(() => {})
 }
 
+/* -------------------------------------------------------- mot de passe oublié */
+
+/** Jeton reçu par e-mail : gardé en mémoire seulement, il ne sert qu'à changer le mot de passe. */
+let recoveryToken: string | null = null
+let expiredLink = false
+
+export const canSetPassword = () => !!recoveryToken
+export const linkExpired = () => expiredLink
+
+/**
+ * Les liens envoyés par e-mail ramènent au site avec leur résultat après le `#`,
+ * là où le routeur attend une page. À appeler avant le premier affichage.
+ */
+export function readEmailLink() {
+  if (!REMOTE) return
+  const h = new URLSearchParams(window.location.hash.slice(1))
+  let page = ''
+  if (h.has('error') || h.has('error_code')) {
+    expiredLink = true
+    page = '/mot-de-passe-oublie'
+  } else if (h.has('access_token')) {
+    if (h.get('type') === 'recovery') recoveryToken = h.get('access_token')
+    page = recoveryToken ? '/nouveau-mot-de-passe' : '/connexion'
+  }
+  // efface aussi le jeton de l'adresse et de l'historique
+  if (page) window.history.replaceState(null, '', `#${page}`)
+}
+
+export async function requestPasswordReset(email: string): Promise<void> {
+  const back = encodeURIComponent(window.location.origin + window.location.pathname)
+  try {
+    await call(`/auth/v1/recover?redirect_to=${back}`, { method: 'POST', body: JSON.stringify({ email: email.trim().toLowerCase() }) })
+    expiredLink = false
+  } catch (e) {
+    const { code } = e as ApiError
+    if (code.startsWith('over_')) throw new Error('Trop de demandes : réessayez plus tard.')
+    if (code === 'email_address_not_authorized') throw new Error("L'envoi d'e-mails n'est pas encore configuré. Contactez l'OCCE.")
+    throw e
+  }
+}
+
+/** Enregistre le nouveau mot de passe et renvoie l'e-mail du compte. */
+export async function setNewPassword(password: string): Promise<string> {
+  const token = recoveryToken
+  if (!token) throw new Error("Ce lien n'est plus valable : demandez-en un nouveau.")
+  try {
+    const user = await call<{ email: string }>('/auth/v1/user', { method: 'PUT', body: JSON.stringify({ password }) }, token)
+    recoveryToken = null
+    // déconnecte tous les appareils qui utilisaient l'ancien mot de passe
+    await call('/auth/v1/logout?scope=global', { method: 'POST' }, token).catch(() => {})
+    return user.email
+  } catch (e) {
+    const { code, status } = e as ApiError
+    if (code === 'same_password') throw new Error("Choisissez un mot de passe différent de l'ancien.")
+    if (code === 'weak_password') throw new Error('Ce mot de passe est trop simple : choisissez-en un plus long.')
+    if (status === 401 || status === 403) throw new Error("Ce lien n'est plus valable : demandez-en un nouveau.")
+    throw e
+  }
+}
+
 /* ------------------------------------------------------------------- tables */
 
 export const select = <T,>(table: string, query = 'select=*') => authed<T[]>(`/rest/v1/${table}?${query}`)

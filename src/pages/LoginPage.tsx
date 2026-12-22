@@ -6,7 +6,7 @@ import { useGame } from '../lib/game'
 export default function LoginPage() {
   const { login } = useGame()
   const nav = useNavigate()
-  const loc = useLocation() as { state?: { from?: string; login?: string } }
+  const loc = useLocation() as { state?: { from?: string; login?: string; message?: string } }
   const [l, setL] = useState(loc.state?.login ?? '')
   const [p, setP] = useState('')
   const [err, setErr] = useState('')
@@ -14,6 +14,7 @@ export default function LoginPage() {
   return (
     <div className="page narrow">
       <h1>Connexion de l'école</h1>
+      {loc.state?.message && <p className="card success" role="status">{loc.state.message}</p>}
       <form
         className="form card"
         onSubmit={async (e) => {
@@ -33,6 +34,7 @@ export default function LoginPage() {
         {err && <p className="error">{err}</p>}
         <button className="btn big">Entrer sur la carte</button>
       </form>
+      <p><Link to="/mot-de-passe-oublie">Mot de passe oublié ?</Link></p>
       <p>Pas encore inscrit ? <Link to="/inscription">Inscrire mon école comme « école lectrice »</Link></p>
       {!REMOTE && <p className="muted">Pour essayer : identifiant <code>demo</code>, mot de passe <code>demo</code>.</p>}
     </div>

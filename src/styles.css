@@ -191,3 +191,8 @@ button.link { background: none; border: 0; color: var(--mer); cursor: pointer; f
 .admin-actions input { width: 1.2rem; height: 1.2rem; }
 .admin-actions select { width: 100%; padding: .5rem; border: 1px solid #ccd; border-radius: 8px; font: inherit; font-weight: 400; }
 @media (max-width: 700px) { .admin-list li { grid-template-columns: 1fr; } }
+
+/* case à cocher dans un formulaire */
+.form label.check { display: flex; align-items: center; gap: .5rem; font-weight: 400; }
+.form label.check input { width: 1.2rem; height: 1.2rem; flex: none; }
+.admin-actions .link { text-align: left; }

@@ -11,6 +11,7 @@ import * as remote from './remote'
 import { REMOTE, signIn, signOut, signUp } from './supabase'
 
 export { REMOTE }
+export { canSetPassword, linkExpired, requestPasswordReset, setNewPassword } from './supabase'
 
 const K_SCHOOLS = 'occe-tdc:schools'
 const K_VILLAGES = 'occe-tdc:villages'
@@ -286,6 +287,15 @@ export async function setSchoolRights(target: School, { role, active }: { role: 
       s.login === target.login && !s.admin ? { ...s, role, active, roleLocked: s.roleLocked || s.role !== role } : s,
     ),
   )
+}
+
+/** Mode navigateur seulement (pas d'e-mail possible) : l'OCCE crée un nouveau mot de passe et le transmet. */
+export async function createPassword(target: School): Promise<Credentials> {
+  await requireAdmin()
+  const password = randomPassword()
+  const passwordHash = await sha256(`${target.login}:${password}`)
+  write(K_SCHOOLS, read<School[]>(K_SCHOOLS, []).map((s) => (s.login === target.login && !s.admin ? { ...s, passwordHash } : s)))
+  return { login: target.login, password }
 }
 
 /** Mode partagé seulement : en mode navigateur, les fiches ne sont pas soumises à validation. */

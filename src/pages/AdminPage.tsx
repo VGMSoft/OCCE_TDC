@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { REMOTE, getAdminRows, missingParts, setSchoolRights, setVillageApproved, type AdminRow } from '../lib/api'
+import { REMOTE, createPassword, getAdminRows, missingParts, requestPasswordReset, setSchoolRights, setVillageApproved, type AdminRow } from '../lib/api'
 import { useGame } from '../lib/game'
 import type { School } from '../lib/types'
 
@@ -27,6 +27,8 @@ export default function AdminPage() {
   const [search, setSearch] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
+  /** Résultat de la dernière demande de mot de passe, affiché sur la carte de l'école. */
+  const [note, setNote] = useState<{ login: string; text: string } | null>(null)
 
   const load = useCallback(async () => setRows(await getAdminRows()), [])
   useEffect(() => { load().catch((e: Error) => setErr(e.message)) }, [load])
@@ -42,6 +44,23 @@ export default function AdminPage() {
       setErr((e as Error).message)
     }
     setBusy(false)
+  }
+
+  const resetPassword = (s: School) => {
+    const question = REMOTE
+      ? `Envoyer un lien de changement de mot de passe à ${s.email} ?`
+      : `Créer un nouveau mot de passe pour ${s.name} ? L'ancien ne fonctionnera plus.`
+    if (!window.confirm(question)) return
+    setNote(null)
+    run(async () => {
+      if (REMOTE) {
+        await requestPasswordReset(s.email)
+        setNote({ login: s.login, text: `Lien envoyé à ${s.email}.` })
+      } else {
+        const c = await createPassword(s)
+        setNote({ login: s.login, text: `À transmettre à l'école (affiché une seule fois) – identifiant : ${c.login}, mot de passe : ${c.password}` })
+      }
+    })
   }
 
   if (!rows) return <div className="page"><h1>Administration OCCE</h1>{err ? <p className="error" role="alert">{err}</p> : <p>Chargement…</p>}</div>
@@ -91,6 +110,7 @@ export default function AdminPage() {
                     {' · '}<Link to={`/village/${village.id}`}>Voir la fiche</Link>
                   </p>
                 )}
+                {note?.login === s.login && <p className="notice" role="status">🔑 {note.text}</p>}
               </div>
               <div className="admin-actions">
                 <label>
@@ -109,6 +129,11 @@ export default function AdminPage() {
                     <input type="checkbox" checked={!!village.approved} disabled={busy} onChange={(e) => { const ok = e.target.checked; run(() => setVillageApproved(village.id, ok)) }} />
                     Fiche validée
                   </label>
+                )}
+                {!s.demo && (
+                  <button className="link" disabled={busy} onClick={() => resetPassword(s)}>
+                    🔑 {REMOTE ? 'Envoyer un lien de mot de passe' : 'Nouveau mot de passe'}
+                  </button>
                 )}
               </div>
             </li>

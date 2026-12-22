@@ -4,6 +4,9 @@ import { HashRouter } from 'react-router-dom'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import './styles.css'
 import App from './App'
+import { readEmailLink } from './lib/supabase'
+
+readEmailLink()
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 import { GameProvider, useGame } from './lib/game'
 import Header from './components/Header'
 import LoginPage from './pages/LoginPage'
+import ForgotPasswordPage from './pages/ForgotPasswordPage'
+import NewPasswordPage from './pages/NewPasswordPage'
 import RegisterPage from './pages/RegisterPage'
 import MapPage from './pages/MapPage'
 import VillagePage from './pages/VillagePage'
@@ -33,6 +35,8 @@ export default function App() {
           <Route path="/admin" element={<Protected admin><AdminPage /></Protected>} />
           <Route path="/tableau-de-bord" element={<Protected><DashboardPage /></Protected>} />
           <Route path="/connexion" element={<LoginPage />} />
+          <Route path="/mot-de-passe-oublie" element={<ForgotPasswordPage />} />
+          <Route path="/nouveau-mot-de-passe" element={<NewPasswordPage />} />
           <Route path="/inscription" element={<RegisterPage />} />
           <Route path="/a-propos" element={<AboutPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

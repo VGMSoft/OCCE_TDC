@@ -88,7 +88,9 @@ inscrites, avec recherche et filtres, et permet de :
 - changer les **droits** d'une école (lectrice ou auteur). Une école dont l'OCCE a retiré le
   droit auteur ne peut pas le reprendre seule ;
 - rendre un compte **actif ou inactif** : un compte inactif ne peut plus se connecter ;
-- relire une fiche et la **valider** (mode partagé).
+- relire une fiche et la **valider** (mode partagé) ;
+- dépanner un **mot de passe oublié** : envoi d'un lien par e-mail (mode partagé) ou création
+  d'un nouveau mot de passe à transmettre à l'école (mode navigateur).
 
 La fiche d'une école inactive ou redevenue lectrice est masquée, mais conservée.
 
@@ -144,7 +146,7 @@ src/
   lib/files.ts        préparation des photos et des enregistrements
   lib/useMediaUrl.ts  adresse affichable d'un média
   components/         carte (CorsicaMap), choix de commune, QCM, documents, éditeurs, en-tête
-  pages/              connexion, inscription, carte, village, ma fiche, tableau de bord, administration, le jeu
+  pages/              connexion, inscription, carte, village, ma fiche, tableau de bord, administration, mot de passe, le jeu
 public/data/          contenu des villages fournis avec le site
 supabase/             base du mode partagé : schema.sql (tables, droits, fichiers), admin.sql (OCCE)
 ```
@@ -176,14 +178,19 @@ référent et l'e-mail des autres écoles (pour l'entraide), leur progression et
 validées. Seul le compte propriétaire peut modifier une fiche : c'est la base qui le
 contrôle. Les photos et les sons sont dans un espace privé.
 
-**Mot de passe perdu** : l'OCCE en attribue un nouveau depuis Supabase ; il n'y a pas
-encore de page « mot de passe oublié ».
+**Mot de passe oublié** : l'école demande un lien par e-mail depuis la page de connexion
+(ou l'OCCE le lui envoie depuis Administration), puis choisit un nouveau mot de passe. Deux
+réglages sont **indispensables** dans Supabase :
+
+- *Authentication → URL Configuration* : mettre l'adresse du site
+  (`https://vgmsoft.github.io/OCCE_TDC/`) dans *Site URL* et dans *Redirect URLs* ;
+- *Authentication → SMTP* : configurer un serveur d'envoi. Sans lui, Supabase n'écrit qu'aux
+  membres du projet et les écoles ne reçoivent rien.
 
 Les comptes et fiches déjà créés dans un navigateur ne sont pas transférés.
 
 ## Pistes d'évolution
 
-- page « mot de passe oublié » (mode partagé) ;
 - autres langues que le corse et le français ;
 - séquences audiovisuelles, défis proposés par les enfants ;
 - plusieurs années / saisons de jeu.
