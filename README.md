@@ -178,6 +178,66 @@ Pour passer du mode navigateur au mode partagé :
    dans *Table Editor → schools*. Il crée ensuite les autres administrateurs depuis le site.
 6. Vérifier avec deux écoles de test sur deux appareils.
 
+### Schéma de la base
+
+```mermaid
+erDiagram
+  AUTH_USERS ||--o| SCHOOLS : "compte"
+  SCHOOLS ||--o| VILLAGES : "fiche"
+  SCHOOLS ||--o| PROGRESS : "progression"
+  VILLAGES ||..o{ FICHIERS : "dossier"
+  AUTH_USERS["auth.users (Supabase)"] {
+    uuid id PK
+    text email
+  }
+  SCHOOLS["schools"] {
+    uuid id PK, FK
+    text name
+    text commune
+    text commune_code "code Insee"
+    text teacher
+    text email
+    text role "lectrice ou auteur"
+    timestamptz created_at
+    boolean active
+    boolean role_locked "rôle fixé par l'OCCE"
+    boolean admin
+    boolean super_admin
+  }
+  VILLAGES["villages"] {
+    text id PK
+    uuid owner FK, UK "une fiche par école"
+    integer position "ordre dans le jeu"
+    text name
+    text name_co "nom en corse"
+    float lng
+    float lat
+    text commune_code
+    text author_school
+    jsonb documents
+    jsonb quiz
+    boolean approved "validée par l'OCCE"
+  }
+  PROGRESS["progress"] {
+    uuid school PK, FK
+    jsonb consulted "documents lus"
+    jsonb completed "villages réussis"
+    jsonb attempts "essais au QCM"
+  }
+  FICHIERS["stockage : fiches"] {
+    text dossier_ecole
+    text fichier
+  }
+```
+
+- `schools` contient une ligne par compte, administrateurs compris.
+- Le stockage `fiches` (photos, PDF, sons) n'est pas une table : chaque école y a un dossier
+  qui porte son identifiant.
+- Supprimer un compte efface son école, sa fiche et sa progression, mais **pas ses fichiers** :
+  ils sont à supprimer dans *Storage → fiches*.
+
+### Règles d'accès et entretien
+
 **Valider une fiche** : l'inscription étant ouverte à tous, une nouvelle fiche n'est
 visible que de son école. L'OCCE la relit puis coche « Fiche validée » dans
 la page Administration. Les modifications suivantes sont visibles sans nouvelle validation.
