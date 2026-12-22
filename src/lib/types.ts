@@ -49,6 +49,8 @@ export interface Village {
   ownerLogin?: string
   /** Code Insee de la commune. */
   communeCode?: string
+  /** Faux tant que l'OCCE n'a pas validé la fiche (version avec serveur). */
+  approved?: boolean
   documents: VillageDocument[]
   quiz: QuizQuestion[]
 }
@@ -65,7 +67,8 @@ export interface School {
   teacher: string
   email: string
   role: 'lectrice' | 'auteur'
-  passwordHash: string
+  /** Seulement dans la version sans serveur. */
+  passwordHash?: string
   createdAt: string
   demo?: boolean
 }
@@ -93,3 +96,12 @@ export const DOC_LABELS: Record<DocKind, { label: string; icon: string }> = {
   'langue-corse': { label: 'In lingua corsa', icon: '🎧' },
   autre: { label: 'Document', icon: '📄' },
 }
+
+/** Les 5 documents attendus dans chaque fiche. */
+export const REQUIRED_DOCS: Pick<VillageDocument, 'id' | 'kind' | 'lang'>[] = [
+  { id: 'histoire', kind: 'histoire', lang: 'fr' },
+  { id: 'geographie', kind: 'geographie', lang: 'fr' },
+  { id: 'ecole', kind: 'ecole', lang: 'fr' },
+  { id: 'particularite', kind: 'particularite', lang: 'fr' },
+  { id: 'lingua', kind: 'langue-corse', lang: 'co' },
+]

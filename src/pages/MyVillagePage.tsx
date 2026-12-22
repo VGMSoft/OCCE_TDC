@@ -94,6 +94,8 @@ function VillageEditor({ village }: { village: Village }) {
           Fiche en préparation : elle entrera dans le jeu une fois complète. Il manque :
           <ul>{missing.map((m) => <li key={m}>{m}</li>)}</ul>
         </div>
+      ) : village.approved === false ? (
+        <p className="notice">✅ Tout est rempli. Une fois enregistrée, la fiche sera visible des autres écoles dès que l'OCCE l'aura validée.</p>
       ) : (
         <p className="card success">✅ Tout est rempli : une fois enregistrée, la fiche est jouable.</p>
       )}

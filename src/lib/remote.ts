@@ -1,0 +1,69 @@
+/** Version « serveur » des fonctions de api.ts. Les droits sont appliqués par la base (supabase/schema.sql). */
+import * as sb from './supabase'
+import { REQUIRED_DOCS, type Commune, type Progress, type School, type Village, type VillageContent } from './types'
+
+interface SchoolRow { id: string; name: string; commune: string; commune_code: string | null; teacher: string; email: string; role: School['role']; created_at: string }
+interface VillageRow {
+  id: string; owner: string; position: number; name: string; name_co: string; lng: number; lat: number
+  commune_code: string | null; author_school: string; documents: Village['documents']; quiz: Village['quiz']; approved: boolean
+}
+type ProgressRow = Progress & { school: string }
+
+const toSchool = (r: SchoolRow): School => ({
+  login: r.id, name: r.name, commune: r.commune, communeCode: r.commune_code ?? undefined,
+  teacher: r.teacher, email: r.email, role: r.role, createdAt: r.created_at,
+})
+
+const toVillage = (r: VillageRow): Village => ({
+  id: r.id, name: r.name, nameCo: r.name_co, coords: [r.lng, r.lat], order: r.position,
+  authorSchool: r.author_school, ownerLogin: r.owner, communeCode: r.commune_code ?? undefined, approved: r.approved,
+  documents: [
+    // une fiche neuve est vide en base : on propose les 5 documents attendus
+    ...REQUIRED_DOCS.filter((d) => !r.documents.some((x) => x.id === d.id)).map((d) => ({ ...d, title: '', paragraphs: [] })),
+    ...r.documents,
+  ],
+  quiz: r.quiz,
+})
+
+const eq = (column: string, value: string) => `${column}=eq.${encodeURIComponent(value)}`
+
+export async function currentSchool(): Promise<School | null> {
+  const s = await sb.getSession()
+  if (!s) return null
+  const [row] = await sb.select<SchoolRow>('schools', eq('id', s.userId))
+  return row ? toSchool(row) : null
+}
+
+export async function getVillages(): Promise<Village[]> {
+  return (await sb.getSession()) ? (await sb.select<VillageRow>('villages')).map(toVillage) : []
+}
+
+export const createMyVillage = async (place: Commune) => { await sb.rpc('create_my_village', { place }) }
+
+const storedFiles = (docs: Village['documents']) =>
+  docs.flatMap((d) => [...(d.images ?? []).map((i) => i.src), d.media?.src]).filter((s): s is string => !!s?.startsWith(sb.STORED))
+
+export async function saveVillage(id: string, c: VillageContent): Promise<void> {
+  const [before] = await sb.select<VillageRow>('villages', eq('id', id))
+  const rows = await sb.update<VillageRow>('villages', eq('id', id), {
+    name: c.name, name_co: c.nameCo, lng: c.coords[0], lat: c.coords[1], documents: c.documents, quiz: c.quiz,
+  })
+  if (!rows.length) throw new Error("Seul le compte de l'école peut modifier cette fiche.")
+  // une photo retirée de la fiche est aussi effacée du serveur
+  const kept = new Set(storedFiles(c.documents))
+  const gone = storedFiles(before?.documents ?? []).filter((f) => !kept.has(f))
+  if (gone.length) await sb.removeFiles(gone).catch(() => { throw new Error("Fiche enregistrée, mais un fichier retiré n'a pas pu être effacé du serveur.") })
+}
+
+export async function getProgress(school: string): Promise<Progress | null> {
+  return (await sb.select<ProgressRow>('progress', eq('school', school)))[0] ?? null
+}
+
+export const saveProgress = async (school: string, { consulted, completed, attempts }: Progress) => {
+  await sb.upsert('progress', { school, consulted, completed, attempts })
+}
+
+export async function getBoard(): Promise<{ school: School; progress: Progress | null }[]> {
+  const [schools, progress] = await Promise.all([sb.select<SchoolRow>('schools'), sb.select<ProgressRow>('progress')])
+  return schools.map((s) => ({ school: toSchool(s), progress: progress.find((p) => p.school === s.id) ?? null }))
+}

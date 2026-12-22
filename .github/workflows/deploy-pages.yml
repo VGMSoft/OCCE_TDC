@@ -28,6 +28,9 @@ jobs:
         env:
           # Clé MapTiler : secret du dépôt (Settings → Secrets and variables → Actions)
           VITE_MAPTILER_KEY: ${{ secrets.MAPTILER_KEY }}
+          # Serveur partagé (onglet Variables) ; absent = version sans serveur
+          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

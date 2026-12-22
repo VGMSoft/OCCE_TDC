@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { REMOTE } from '../lib/api'
 import { useGame } from '../lib/game'
 
 export default function LoginPage() {
@@ -18,17 +19,21 @@ export default function LoginPage() {
         onSubmit={async (e) => {
           e.preventDefault()
           setErr('')
-          if (await login(l, p)) nav(loc.state?.from ?? '/', { replace: true })
-          else setErr('Identifiant ou mot de passe incorrect.')
+          try {
+            if (await login(l, p)) nav(loc.state?.from ?? '/', { replace: true })
+            else setErr('Identifiant ou mot de passe incorrect.')
+          } catch (x) {
+            setErr((x as Error).message)
+          }
         }}
       >
-        <label>Identifiant<input value={l} onChange={(e) => setL(e.target.value)} autoComplete="username" required /></label>
+        <label>{REMOTE ? "E-mail de l'école" : 'Identifiant'}<input value={l} onChange={(e) => setL(e.target.value)} autoComplete="username" required /></label>
         <label>Mot de passe<input type="password" value={p} onChange={(e) => setP(e.target.value)} autoComplete="current-password" required /></label>
         {err && <p className="error">{err}</p>}
         <button className="btn big">Entrer sur la carte</button>
       </form>
       <p>Pas encore inscrit ? <Link to="/inscription">Inscrire mon école comme « école lectrice »</Link></p>
-      <p className="muted">Pour essayer : identifiant <code>demo</code>, mot de passe <code>demo</code>.</p>
+      {!REMOTE && <p className="muted">Pour essayer : identifiant <code>demo</code>, mot de passe <code>demo</code>.</p>}
     </div>
   )
 }

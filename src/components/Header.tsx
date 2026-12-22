@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from 'react-router-dom'
-import { isPlayable } from '../lib/api'
+import { REMOTE, isPlayable } from '../lib/api'
 import { useGame } from '../lib/game'
 
 export default function Header() {
@@ -23,7 +23,7 @@ export default function Header() {
             {!school.demo && <NavLink to="/ma-fiche">Ma fiche</NavLink>}
             <NavLink to="/tableau-de-bord">Tableau de bord</NavLink>
             <NavLink to="/a-propos">Le jeu</NavLink>
-            <span className="who" title={`Identifiant : ${school.login}`}>
+            <span className="who" title={`Identifiant : ${REMOTE ? school.email : school.login}`}>
               🏫 {school.name} · <b>{done}/{playable.length}</b> villages
             </span>
             <button className="btn ghost" onClick={() => { logout(); nav('/connexion') }}>Déconnexion</button>

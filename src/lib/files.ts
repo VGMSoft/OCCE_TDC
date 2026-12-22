@@ -1,7 +1,8 @@
-/** Conversion des fichiers déposés en data URL (pas de serveur pour les héberger). */
+/** Préparation des fichiers déposés : envoyés au serveur, ou en data URL s'il n'y en a pas. */
+import { REMOTE, upload } from './supabase'
 
 const MAX_SIDE = 1000
-const MAX_AUDIO = 1_000_000
+export const MAX_AUDIO_MB = REMOTE ? 10 : 1
 
 const readAsDataUrl = (file: Blob) =>
   new Promise<string>((resolve, reject) => {
@@ -11,8 +12,10 @@ const readAsDataUrl = (file: Blob) =>
     r.readAsDataURL(file)
   })
 
-/** Réduit une photo pour qu'elle tienne dans le stockage du navigateur. */
-export async function imageToDataUrl(file: File): Promise<string> {
+/** Réduit une photo et renvoie son adresse. */
+const store = (file: Blob) => (REMOTE ? upload(file) : readAsDataUrl(file))
+
+export async function storeImage(file: File): Promise<string> {
   const img = new Image()
   img.src = await readAsDataUrl(file)
   await img.decode().catch(() => {
@@ -27,11 +30,13 @@ export async function imageToDataUrl(file: File): Promise<string> {
   ctx.fillStyle = '#fff'
   ctx.fillRect(0, 0, canvas.width, canvas.height)
   ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-  return canvas.toDataURL('image/jpeg', 0.75)
+  const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/jpeg', 0.75))
+  if (!blob) throw new Error("Cette image n'a pas pu être préparée.")
+  return store(blob)
 }
 
-export async function audioToDataUrl(file: File): Promise<string> {
-  if (file.size > MAX_AUDIO)
-    throw new Error("L'enregistrement dépasse 1 Mo : raccourcissez-le ou indiquez plutôt l'adresse du fichier en ligne.")
-  return readAsDataUrl(file)
+export async function storeAudio(file: File): Promise<string> {
+  if (file.size > MAX_AUDIO_MB * 1_000_000)
+    throw new Error(`L'enregistrement dépasse ${MAX_AUDIO_MB} Mo : raccourcissez-le ou indiquez plutôt l'adresse du fichier en ligne.`)
+  return store(file)
 }

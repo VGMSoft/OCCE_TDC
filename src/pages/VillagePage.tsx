@@ -4,7 +4,7 @@ import DocumentView from '../components/DocumentView'
 import Quiz from '../components/Quiz'
 import { allConsulted, canEdit, docFilled, isPlayable, markConsulted, recordAttempt, unlockedIds } from '../lib/api'
 import { useGame } from '../lib/game'
-import { DOC_LABELS } from '../lib/types'
+import { DOC_LABELS, type Progress } from '../lib/types'
 
 export default function VillagePage() {
   const { id } = useParams()
@@ -13,6 +13,7 @@ export default function VillagePage() {
   // une fiche en préparation n'affiche que les documents déjà remplis
   const village = found?.ownerLogin ? { ...found, documents: found.documents.filter(docFilled) } : found
   const unlocked = useMemo(() => unlockedIds(villages, progress), [villages, progress])
+  const [err, setErr] = useState('')
   const [openDoc, setOpenDoc] = useState<string | null>(null)
 
   if (!village) return <div className="page"><p>Village introuvable.</p><Link to="/">← Retour à la carte</Link></div>
@@ -42,9 +43,19 @@ export default function VillagePage() {
   const next = villages.find((v) => unlocked.has(v.id) && !progress.completed[v.id])
   const doc = village.documents.find((d) => d.id === openDoc)
 
+  /** La lecture continue même si l'enregistrement de la progression échoue. */
+  const save = async (p: Promise<Progress>) => {
+    try {
+      setProgress(await p)
+      setErr('')
+    } catch (e) {
+      setErr(`Votre progression n'a pas été enregistrée. ${(e as Error).message}`)
+    }
+  }
+
   const open = async (docId: string) => {
     setOpenDoc(docId)
-    if (school && !seen.has(docId)) setProgress(await markConsulted(school.login, village.id, docId))
+    if (school && !seen.has(docId)) await save(markConsulted(school.login, village.id, docId))
     requestAnimationFrame(() => document.getElementById('reader')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
   }
 
@@ -56,7 +67,7 @@ export default function VillagePage() {
         <p className="muted">Documents réalisés par : {village.authorSchool}</p>
         {mine && (
           <p className="notice">
-            {playable ? 'Votre fiche est complète : les autres écoles peuvent la découvrir.' : 'Aperçu : votre fiche est encore en préparation.'}{' '}
+            {playable ? 'Votre fiche est complète : les autres écoles peuvent la découvrir.' : village.approved === false ? "Aperçu : votre fiche sera visible des autres écoles une fois complète et validée par l'OCCE." : 'Aperçu : votre fiche est encore en préparation.'}{' '}
             <Link to="/ma-fiche">✏️ Modifier la fiche</Link>
           </p>
         )}
@@ -87,6 +98,8 @@ export default function VillagePage() {
         <div id="reader">{doc && <DocumentView doc={doc} />}</div>
       </section>
 
+      {err && <p className="error" role="alert">{err}</p>}
+
       <section className="quiz-section">
         <h2>📝 QCM {done && <span className="badge">✅ réussi</span>}</h2>
         {!playable ? (
@@ -102,7 +115,7 @@ export default function VillagePage() {
               key={village.id}
               questions={village.quiz}
               onSubmit={async (score, total) => {
-                if (school) setProgress(await recordAttempt(school.login, village.id, { date: new Date().toISOString(), score, total }))
+                if (school) await save(recordAttempt(school.login, village.id, { date: new Date().toISOString(), score, total }))
               }}
             />
             {done && next && (

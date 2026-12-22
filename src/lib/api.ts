@@ -1,14 +1,16 @@
 /**
  * Couche d'accès aux données.
  *
- * ⚠️ Version autonome : les comptes et la progression sont stockés dans le
- * localStorage du navigateur. Toutes les fonctions sont asynchrones pour qu'on
- * puisse les remplacer par des appels à un vrai serveur (Firebase, Supabase,
- * API PHP de l'OCCE…) sans toucher aux écrans. Tant que ce n'est pas fait, le
- * tableau de bord ne montre que les écoles inscrites sur ce navigateur.
+ * Si Supabase est configuré (REMOTE), tout passe par remote.ts. Sinon, version
+ * autonome pour les essais : comptes, fiches et progression restent dans le
+ * localStorage de ce navigateur.
  */
 import type { Commune, Progress, QuizAttempt, School, Village, VillageContent, VillageDocument } from './types'
-import { DOC_LABELS } from './types'
+import { DOC_LABELS, REQUIRED_DOCS } from './types'
+import * as remote from './remote'
+import { REMOTE, signIn, signOut, signUp } from './supabase'
+
+export { REMOTE }
 
 const K_SCHOOLS = 'occe-tdc:schools'
 const K_VILLAGES = 'occe-tdc:villages'
@@ -48,16 +50,9 @@ export async function getVillages(): Promise<Village[]> {
       if (!r.ok) throw new Error('Impossible de charger les villages')
       return r.json() as Promise<Village[]>
     })
-  return [...(await staticVillages), ...read<Village[]>(K_VILLAGES, [])].sort((a, b) => a.order - b.order)
+  const schoolVillages = REMOTE ? await remote.getVillages() : read<Village[]>(K_VILLAGES, [])
+  return [...(await staticVillages), ...schoolVillages].sort((a, b) => a.order - b.order)
 }
-
-const REQUIRED_DOCS: Pick<VillageDocument, 'id' | 'kind' | 'lang'>[] = [
-  { id: 'histoire', kind: 'histoire', lang: 'fr' },
-  { id: 'geographie', kind: 'geographie', lang: 'fr' },
-  { id: 'ecole', kind: 'ecole', lang: 'fr' },
-  { id: 'particularite', kind: 'particularite', lang: 'fr' },
-  { id: 'lingua', kind: 'langue-corse', lang: 'co' },
-]
 
 /** Crée la fiche vide du village d'une école, placée sur la carte. */
 async function addVillage(school: School, commune: Commune) {
@@ -80,6 +75,7 @@ async function addVillage(school: School, commune: Commune) {
 
 /** L'école connectée devient « école auteur » et son village est ajouté à la carte. */
 export async function createMyVillage(commune: Commune): Promise<void> {
+  if (REMOTE) return remote.createMyVillage(commune)
   const school = await currentSchool()
   if (!school || school.demo) throw new Error('Connectez-vous avec le compte de votre école.')
   await addVillage(school, commune)
@@ -97,6 +93,7 @@ export const canEdit = (village: Village, school: School | null): boolean =>
 
 /** Enregistre la fiche. Refusé si le compte connecté n'est pas celui de l'école propriétaire. */
 export async function saveVillage(villageId: string, content: VillageContent): Promise<void> {
+  if (REMOTE) return remote.saveVillage(villageId, content)
   const school = await currentSchool()
   const villages = read<Village[]>(K_VILLAGES, [])
   const i = villages.findIndex((v) => v.id === villageId)
@@ -126,9 +123,11 @@ async function ensureDemoSchool() {
   write(K_SCHOOLS, schools)
 }
 
-export async function listSchools(): Promise<Omit<School, 'passwordHash'>[]> {
+/** Toutes les écoles et leur progression, pour le tableau de bord. */
+export async function getBoard(): Promise<{ school: School; progress: Progress }[]> {
+  if (REMOTE) return (await remote.getBoard()).map((r) => ({ ...r, progress: r.progress ?? emptyProgress() }))
   await ensureDemoSchool()
-  return read<School[]>(K_SCHOOLS, []).map(({ passwordHash: _ph, ...s }) => s)
+  return Promise.all(read<School[]>(K_SCHOOLS, []).map(async (school) => ({ school, progress: await getProgress(school.login) })))
 }
 
 const slug = (s: string) =>
@@ -142,8 +141,9 @@ const slug = (s: string) =>
 function randomPassword(): string {
   // mots simples + chiffres : facile à noter pour une classe
   const words = ['maquis', 'castagna', 'muvra', 'granitu', 'mare', 'monte', 'filetta', 'altu', 'ventu', 'sole']
-  const n = crypto.getRandomValues(new Uint32Array(3))
-  return `${words[n[0] % words.length]}-${words[n[1] % words.length]}-${(n[2] % 900) + 100}`
+  const n = crypto.getRandomValues(new Uint32Array(4))
+  const word = (i: number) => words[n[i] % words.length]
+  return `${word(0)}-${word(1)}-${word(2)}-${(n[3] % 9000) + 1000}`
 }
 
 export interface RegisterInput {
@@ -156,8 +156,21 @@ export interface RegisterInput {
   place: Commune | null
 }
 
+export interface Credentials {
+  login: string
+  password: string
+  /** L'école doit cliquer sur le lien reçu par e-mail avant de se connecter. */
+  confirmEmail?: boolean
+}
+
 /** Inscrit une école et lui attribue un identifiant et un mot de passe. */
-export async function registerSchool({ place, ...input }: RegisterInput): Promise<{ login: string; password: string }> {
+export async function registerSchool({ place, ...input }: RegisterInput): Promise<Credentials> {
+  if (REMOTE) {
+    const email = input.email.trim().toLowerCase()
+    const password = randomPassword()
+    const { email: _, ...data } = input
+    return { login: email, password, confirmEmail: await signUp(email, password, { ...data, place }) }
+  }
   await ensureDemoSchool()
   const schools = read<School[]>(K_SCHOOLS, [])
   const base = slug(input.commune)
@@ -178,8 +191,9 @@ export async function registerSchool({ place, ...input }: RegisterInput): Promis
 }
 
 export async function login(loginName: string, password: string): Promise<School | null> {
-  await ensureDemoSchool()
   const l = loginName.trim().toLowerCase()
+  if (REMOTE) return (await signIn(l, password)) ? remote.currentSchool() : null
+  await ensureDemoSchool()
   const hash = await sha256(`${l}:${password}`)
   const school = read<School[]>(K_SCHOOLS, []).find((s) => s.login === l && s.passwordHash === hash)
   if (school) write(K_SESSION, school.login)
@@ -187,10 +201,12 @@ export async function login(loginName: string, password: string): Promise<School
 }
 
 export function logout() {
+  if (REMOTE) return signOut()
   localStorage.removeItem(K_SESSION)
 }
 
 export async function currentSchool(): Promise<School | null> {
+  if (REMOTE) return remote.currentSchool()
   const l = read<string | null>(K_SESSION, null)
   if (!l) return null
   return read<School[]>(K_SCHOOLS, []).find((s) => s.login === l) ?? null
@@ -199,7 +215,13 @@ export async function currentSchool(): Promise<School | null> {
 /* --------------------------------------------------------------- progression */
 
 export async function getProgress(login: string): Promise<Progress> {
+  if (REMOTE) return { ...emptyProgress(), ...(await remote.getProgress(login)) }
   return { ...emptyProgress(), ...read<Progress>(kProgress(login), emptyProgress()) }
+}
+
+async function saveProgress(login: string, p: Progress) {
+  if (REMOTE) await remote.saveProgress(login, p)
+  else write(kProgress(login), p)
 }
 
 export async function markConsulted(login: string, villageId: string, docId: string): Promise<Progress> {
@@ -207,7 +229,7 @@ export async function markConsulted(login: string, villageId: string, docId: str
   const list = new Set(p.consulted[villageId] ?? [])
   list.add(docId)
   p.consulted[villageId] = [...list]
-  write(kProgress(login), p)
+  await saveProgress(login, p)
   return p
 }
 
@@ -215,7 +237,7 @@ export async function recordAttempt(login: string, villageId: string, attempt: Q
   const p = await getProgress(login)
   p.attempts[villageId] = [...(p.attempts[villageId] ?? []), attempt]
   if (attempt.score === attempt.total && !p.completed[villageId]) p.completed[villageId] = attempt.date
-  write(kProgress(login), p)
+  await saveProgress(login, p)
   return p
 }
 
@@ -237,7 +259,7 @@ export function missingParts(v: Pick<Village, 'documents' | 'quiz'>): string[] {
 }
 
 /** Une fiche en préparation est visible sur la carte mais ne bloque pas la progression. */
-export const isPlayable = (v: Village): boolean => !v.ownerLogin || missingParts(v).length === 0
+export const isPlayable = (v: Village): boolean => !v.ownerLogin || (v.approved !== false && missingParts(v).length === 0)
 
 /**
  * Villages accessibles : tous les villages réussis + le premier village non

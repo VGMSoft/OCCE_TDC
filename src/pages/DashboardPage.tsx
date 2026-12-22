@@ -1,27 +1,28 @@
 import { useEffect, useState } from 'react'
-import { getProgress, isPlayable, listSchools } from '../lib/api'
+import { getBoard, isPlayable } from '../lib/api'
 import { useGame } from '../lib/game'
 import type { Progress, School } from '../lib/types'
 
-type Row = { school: Omit<School, 'passwordHash'>; progress: Progress }
+type Row = { school: School; progress: Progress }
 
 export default function DashboardPage() {
   const { villages: all, school: me, progress: myProgress } = useGame()
   const villages = all.filter(isPlayable)
   const [rows, setRows] = useState<Row[]>([])
+  const [err, setErr] = useState('')
 
   useEffect(() => {
-    listSchools().then(async (schools) => {
-      const r = await Promise.all(schools.map(async (s) => ({ school: s, progress: await getProgress(s.login) })))
+    getBoard().then((r) => {
       r.sort((a, b) => Object.keys(b.progress.completed).length - Object.keys(a.progress.completed).length)
       setRows(r)
-    })
+    }).catch((e: Error) => setErr(e.message))
   }, [myProgress])
 
   return (
     <div className="page">
       <h1>Tableau de bord des écoles</h1>
       <p>Qui a réussi quelle épreuve ? Contactez une autre école pour demander ou proposer de l'aide !</p>
+      {err && <p className="error" role="alert">{err}</p>}
       <div className="table-wrap">
         <table className="board">
           <thead>

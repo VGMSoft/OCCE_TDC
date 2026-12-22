@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { docFilled } from '../lib/api'
-import { audioToDataUrl, imageToDataUrl } from '../lib/files'
+import { MAX_AUDIO_MB, storeAudio, storeImage } from '../lib/files'
+import { STORED } from '../lib/supabase'
+import Media from './Media'
 import { DOC_LABELS, type VillageDocument } from '../lib/types'
 
 interface Props {
@@ -53,7 +55,7 @@ export default function DocumentEditor({ doc, onChange, onRemove }: Props) {
             multiple
             onChange={onFiles(async (files) => {
               for (const f of files) {
-                const src = await imageToDataUrl(f)
+                const src = await storeImage(f)
                 onChange((d) => ({ ...d, images: [...(d.images ?? []), { src, caption: '' }] }))
               }
             })}
@@ -61,7 +63,7 @@ export default function DocumentEditor({ doc, onChange, onRemove }: Props) {
         </label>
         {doc.images?.map((img, i) => (
           <div className="editor-img" key={i}>
-            <img src={img.src} alt="" />
+            <Media kind="image" src={img.src} />
             <input
               aria-label={`Légende de l'image ${i + 1}`}
               placeholder="Légende (ex. Dessin de Lisa, CM1)"
@@ -81,17 +83,17 @@ export default function DocumentEditor({ doc, onChange, onRemove }: Props) {
                 <option value="video">Vidéo</option>
               </select>
             </label>
-            {media.src?.startsWith('data:') ? (
+            {media.src && (media.src.startsWith('data:') || media.src.startsWith(STORED)) ? (
               <div>
-                <audio controls src={media.src} />
+                <Media kind="audio" src={media.src} />
                 <button type="button" className="link" onClick={() => patchMedia({ src: undefined })}>Retirer l'enregistrement</button>
               </div>
             ) : (
               <>
                 {media.type === 'audio' && (
                   <label>
-                    Déposer un enregistrement (1 Mo maximum)
-                    <input type="file" accept="audio/*" onChange={onFiles(async ([f]) => { if (f) patchMedia({ src: await audioToDataUrl(f) }) })} />
+                    Déposer un enregistrement ({MAX_AUDIO_MB} Mo maximum)
+                    <input type="file" accept="audio/*" onChange={onFiles(async ([f]) => { if (f) patchMedia({ src: await storeAudio(f) }) })} />
                   </label>
                 )}
                 <label>

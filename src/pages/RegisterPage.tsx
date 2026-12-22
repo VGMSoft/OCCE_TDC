@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import CommunePicker from '../components/CommunePicker'
-import { registerSchool, type RegisterInput } from '../lib/api'
+import { registerSchool, type Credentials, type RegisterInput } from '../lib/api'
 import { useGame } from '../lib/game'
 
 export default function RegisterPage() {
@@ -10,7 +10,7 @@ export default function RegisterPage() {
   const [f, setF] = useState<RegisterInput>({ name: '', commune: '', teacher: '', email: '', role: 'lectrice', place: null })
   const [down, setDown] = useState(false)
   const [err, setErr] = useState('')
-  const [creds, setCreds] = useState<{ login: string; password: string } | null>(null)
+  const [creds, setCreds] = useState<Credentials | null>(null)
   const set = (k: 'name' | 'teacher' | 'email' | 'role') => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setF({ ...f, [k]: e.target.value })
 
@@ -23,9 +23,16 @@ export default function RegisterPage() {
           <p>Identifiant : <code>{creds.login}</code></p>
           <p>Mot de passe : <code>{creds.password}</code></p>
         </div>
+        {creds.confirmEmail && <p className="notice">📧 Avant de vous connecter, cliquez sur le lien envoyé à {creds.login}.</p>}
         <button
           className="btn big"
-          onClick={async () => { await login(creds.login, creds.password); nav(f.role === 'auteur' ? '/ma-fiche' : '/') }}
+          onClick={async () => {
+            const from = f.role === 'auteur' ? '/ma-fiche' : '/'
+            // en cas d'échec, la page de connexion permet de réessayer
+            const ok = !creds.confirmEmail && (await login(creds.login, creds.password).catch(() => false))
+            if (ok) nav(from)
+            else nav('/connexion', { state: { from, login: creds.login } })
+          }}
         >
           {f.role === 'auteur' ? 'Remplir la fiche de notre village →' : 'Commencer le jeu →'}
         </button>

@@ -4,6 +4,8 @@ import type { Progress, School, Village } from './types'
 
 interface GameState {
   ready: boolean
+  /** Message si le chargement initial a échoué. */
+  error: string
   school: School | null
   villages: Village[]
   progress: Progress
@@ -18,6 +20,7 @@ const Ctx = createContext<GameState | null>(null)
 
 export function GameProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false)
+  const [error, setError] = useState('')
   const [school, setSchool] = useState<School | null>(null)
   const [villages, setVillages] = useState<Village[]>([])
   const [progress, setProgress] = useState<Progress>(api.emptyProgress())
@@ -28,7 +31,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       setSchool(s)
       if (s) setProgress(await api.getProgress(s.login))
       setReady(true)
-    })
+    }).catch((e: Error) => setError(e.message))
   }, [])
 
   const login = useCallback(async (l: string, p: string) => {
@@ -52,7 +55,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, [])
 
   return (
-    <Ctx.Provider value={{ ready, school, villages, progress, login, logout, setProgress, refresh }}>
+    <Ctx.Provider value={{ ready, error, school, villages, progress, login, logout, setProgress, refresh }}>
       {children}
     </Ctx.Provider>
   )

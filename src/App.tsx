@@ -11,8 +11,9 @@ import DashboardPage from './pages/DashboardPage'
 import AboutPage from './pages/AboutPage'
 
 function Protected({ children }: { children: ReactNode }) {
-  const { ready, school } = useGame()
+  const { ready, error, school } = useGame()
   const loc = useLocation()
+  if (error) return <div className="loading error" role="alert">{error}</div>
   if (!ready) return <div className="loading">Chargement…</div>
   if (!school) return <Navigate to="/connexion" state={{ from: loc.pathname }} replace />
   return <>{children}</>

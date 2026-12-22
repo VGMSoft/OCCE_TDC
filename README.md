@@ -17,7 +17,7 @@ Application web monopage (SPA) : **Vite + React + TypeScript**, carte
 6. Quand toutes les réponses sont justes, le **village suivant** se débloque, jusqu'à épuisement des villages.
 7. Le **tableau de bord** montre qui a réussi quelle épreuve, avec un lien pour contacter chaque école.
 
-Compte de démonstration : identifiant `demo`, mot de passe `demo`.
+Compte de démonstration (version sans serveur) : identifiant `demo`, mot de passe `demo`.
 
 ## Démarrer
 
@@ -92,6 +92,7 @@ par un enseignant de LCC.
 ```
 src/
   lib/types.ts        modèle de données (village, document, QCM, école, progression)
+  lib/supabase.ts     client du serveur partagé ; lib/remote.ts : ses requêtes
   lib/api.ts          accès aux données + règles du jeu (déblocage, QCM)
   lib/game.tsx        état global React (école connectée, villages, progression)
   lib/communes.ts     recherche de commune (geo.api.gouv.fr)
@@ -101,20 +102,34 @@ src/
 public/data/          contenu des villages
 ```
 
-### ⚠️ Limite actuelle : pas de serveur
+## Serveur partagé (Supabase)
 
-Pour l'instant, les comptes et la progression sont enregistrés dans le
-**navigateur** (`localStorage`). Conséquences :
+Sans configuration, tout reste dans le **navigateur** (`localStorage`) : pratique
+pour essayer, mais les écoles ne voient pas les fiches des autres. Pour une mise
+en service réelle :
 
-- les fiches créées dans « Ma fiche » ne sont visibles que **sur ce navigateur** ;
-- la restriction « seule l'école peut modifier » est contrôlée par l'application, pas par un serveur ;
-- le tableau de bord ne montre que les écoles inscrites **sur ce navigateur** ;
-- les mots de passe sont hachés mais la sécurité n'est pas celle d'un vrai serveur.
+1. Créer un projet sur [supabase.com](https://supabase.com), dans une région de l'Union européenne.
+2. **SQL Editor** : coller et exécuter [`supabase/schema.sql`](supabase/schema.sql) (une seule fois).
+3. **Authentication → Sign In / Providers → Email** : désactiver *Confirm email*, ou bien
+   configurer un serveur SMTP. Le service d'e-mail intégré de Supabase n'écrit qu'aux
+   membres du projet : sans l'un des deux, les écoles ne peuvent pas s'inscrire.
+4. Copier l'adresse du projet et la clé **publishable** (jamais la clé secrète) dans `.env`,
+   et dans GitHub → *Settings → Secrets and variables → Actions → Variables* :
+   `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY`.
 
-Pour une mise en service réelle entre écoles, il faut brancher un backend
-(Supabase, Firebase, ou une petite API) : toutes les fonctions de
-`src/lib/api.ts` sont déjà asynchrones, il suffit de les réimplémenter sans
-toucher aux écrans.
+**Valider une fiche** : l'inscription étant ouverte à tous, une nouvelle fiche n'est
+visible que de son école. L'OCCE la relit puis coche `approved` dans
+*Table Editor → villages*. Les modifications suivantes sont visibles sans nouvelle validation.
+
+**Qui voit quoi** : rien n'est lisible sans compte. Une école connectée voit le nom, le
+référent et l'e-mail des autres écoles (pour l'entraide), leur progression et les fiches
+validées. Seul le compte propriétaire peut modifier une fiche : c'est la base qui le
+contrôle. Les photos et les sons sont dans un espace privé.
+
+**Mot de passe perdu** : l'OCCE en attribue un nouveau depuis Supabase ; il n'y a pas
+encore de page « mot de passe oublié ».
+
+Les comptes et fiches déjà créés dans un navigateur ne sont pas transférés.
 
 ## Pistes d'évolution (cahier des charges)
 
