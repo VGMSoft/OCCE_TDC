@@ -173,7 +173,7 @@ button.link { background: none; border: 0; color: var(--mer); cursor: pointer; f
 .editor-choice { display: flex; align-items: center; gap: .6rem; }
 .editor-choice input[type='radio'] { width: 1.2rem; height: 1.2rem; flex: none; }
 .coords { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
-.save-bar { position: sticky; bottom: 0; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; padding: .8rem 0; background: var(--sable); }
+.save-bar { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; padding: .8rem 0; background: var(--sable); }
 .saved { color: var(--maquis); font-weight: 600; }
 
 /* administration */
