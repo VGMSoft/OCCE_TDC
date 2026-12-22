@@ -4,11 +4,28 @@ Jeu sérieux participatif et coopératif de découverte de la Corse, d'après le
 [cahier des charges](docs/cahier-des-charges.md) de l'OCCE de Corse-du-Sud.
 
 Application web monopage (SPA) : **Vite + React + TypeScript**, carte
-**MapLibre GL** avec les fonds de carte **MapTiler**.
+**MapLibre GL** avec les fonds de carte **MapTiler**, serveur partagé facultatif
+avec **Supabase**.
+
+**Site en ligne : <https://vgmsoft.github.io/OCCE_TDC/>**
+
+Le site fonctionne dans l'un de ces deux modes, choisi au moment du build :
+
+| | Mode navigateur (par défaut) | Mode partagé (Supabase) |
+|---|---|---|
+| Activé quand | rien n'est configuré | `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY` sont renseignées |
+| Usage | essais, démonstration | mise en service entre écoles |
+| Comptes, fiches, progression | sur l'appareil utilisé uniquement | communs à toutes les écoles |
+| Identifiant de connexion | tiré du nom de la commune | e-mail de l'école |
+| Compte `demo` / `demo` | oui | non |
+| « Seule l'école modifie sa fiche » | contrôlé par l'application (contournable) | contrôlé par la base |
+| Validation des fiches par l'OCCE | non | oui |
+| Enregistrement audio | 1 Mo maximum | 10 Mo maximum |
 
 ## Le jeu
 
-1. Une école s'inscrit comme **école lectrice** et reçoit un identifiant et un mot de passe.
+1. Une école s'inscrit comme **école lectrice** ou **école auteur** (qui est aussi lectrice) et reçoit
+   un identifiant et un mot de passe, affichés une seule fois.
 2. Elle arrive sur une **carte de Corse** avec des punaises : une seule est active au départ.
 3. En cliquant sur la punaise, elle ouvre l'**espace documentaire** du village
    (histoire, géographie, école, particularité, document audio/vidéo en langue corse).
@@ -16,8 +33,6 @@ Application web monopage (SPA) : **Vite + React + TypeScript**, carte
 5. Le QCM est **auto-correctif** : il donne le nombre de bonnes réponses puis se réinitialise.
 6. Quand toutes les réponses sont justes, le **village suivant** se débloque, jusqu'à épuisement des villages.
 7. Le **tableau de bord** montre qui a réussi quelle épreuve, avec un lien pour contacter chaque école.
-
-Compte de démonstration (version sans serveur) : identifiant `demo`, mot de passe `demo`.
 
 ## Démarrer
 
@@ -31,6 +46,15 @@ npm run build          # build statique dans dist/
 Le dépôt contient un workflow (`.github/workflows/deploy-pages.yml`) qui publie
 le site sur **GitHub Pages** à chaque push sur `main`. Il faut activer Pages
 (*Settings → Pages → Source : GitHub Actions*) et créer le secret `MAPTILER_KEY`.
+
+| Réglage GitHub (*Secrets and variables → Actions*) | Onglet | Rôle |
+|---|---|---|
+| `MAPTILER_KEY` | Secrets | fond de carte |
+| `SUPABASE_URL` | Variables | mode partagé (facultatif) |
+| `SUPABASE_PUBLISHABLE_KEY` | Variables | mode partagé (facultatif) |
+
+Ces valeurs sont lues pendant le build : après un changement, relancer le
+workflow (*Actions → Déploiement GitHub Pages → Run workflow*).
 
 Le build (`dist/`) est un site statique : il peut être déposé sur n'importe quel
 hébergement (GitHub Pages, Netlify, serveur de l'OCCE…). La navigation utilise
@@ -47,14 +71,18 @@ des URL en `#/…`, aucune configuration serveur n'est nécessaire.
   Pour une **école auteur**, le village est ajouté à la carte à la position de la mairie.
 - La page **Ma fiche** (`#/ma-fiche`) permet à l'école de remplir ses documents, ses
   photos, son enregistrement et son QCM. Seul le compte de l'école peut la modifier.
+- Le nom et la position peuvent être ajustés, par exemple pour un hameau ou un quartier.
+- Les photos sont réduites automatiquement ; une vidéo s'ajoute par l'adresse d'un fichier en ligne.
 - Une école lectrice peut devenir auteur depuis cette même page.
 - Tant que les 5 documents et le QCM ne sont pas complets, la punaise est
   « en préparation » et ne bloque pas la progression des autres écoles.
+- Une fiche complète (et validée, en mode partagé) entre dans le jeu, après les villages
+  fournis avec le site et dans l'ordre de création des fiches.
 
 ## Ajouter ou modifier un village fourni avec le site
 
 Le contenu est dans [`public/data/villages.json`](public/data/villages.json)
-(aucune recompilation nécessaire). Les photos, dessins et enregistrements vont
+(pas de code à modifier). Les photos, dessins et enregistrements vont
 dans `public/media/<village>/`.
 
 ```jsonc
@@ -92,21 +120,22 @@ par un enseignant de LCC.
 ```
 src/
   lib/types.ts        modèle de données (village, document, QCM, école, progression)
-  lib/supabase.ts     client du serveur partagé ; lib/remote.ts : ses requêtes
-  lib/api.ts          accès aux données + règles du jeu (déblocage, QCM)
+  lib/api.ts          accès aux données (choix du mode) + règles du jeu (déblocage, QCM)
+  lib/remote.ts       requêtes du mode partagé
+  lib/supabase.ts     client Supabase : session, tables, fichiers
   lib/game.tsx        état global React (école connectée, villages, progression)
   lib/communes.ts     recherche de commune (geo.api.gouv.fr)
-  lib/files.ts        réduction des photos, lecture des enregistrements
+  lib/files.ts        préparation des photos et des enregistrements
+  lib/useMediaUrl.ts  adresse affichable d'un média
   components/         carte (CorsicaMap), choix de commune, QCM, documents, éditeurs, en-tête
   pages/              connexion, inscription, carte, village, ma fiche, tableau de bord, le jeu
-public/data/          contenu des villages
+public/data/          contenu des villages fournis avec le site
+supabase/schema.sql   tables, droits et espace de fichiers du mode partagé
 ```
 
 ## Serveur partagé (Supabase)
 
-Sans configuration, tout reste dans le **navigateur** (`localStorage`) : pratique
-pour essayer, mais les écoles ne voient pas les fiches des autres. Pour une mise
-en service réelle :
+Pour passer du mode navigateur au mode partagé :
 
 1. Créer un projet sur [supabase.com](https://supabase.com), dans une région de l'Union européenne.
 2. **SQL Editor** : coller et exécuter [`supabase/schema.sql`](supabase/schema.sql) (une seule fois).
@@ -116,12 +145,14 @@ en service réelle :
 4. Copier l'adresse du projet et la clé **publishable** (jamais la clé secrète) dans `.env`,
    et dans GitHub → *Settings → Secrets and variables → Actions → Variables* :
    `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY`.
+5. Relancer le déploiement, puis vérifier avec deux écoles de test sur deux appareils.
 
 **Valider une fiche** : l'inscription étant ouverte à tous, une nouvelle fiche n'est
 visible que de son école. L'OCCE la relit puis coche `approved` dans
 *Table Editor → villages*. Les modifications suivantes sont visibles sans nouvelle validation.
 
-**Qui voit quoi** : rien n'est lisible sans compte. Une école connectée voit le nom, le
+**Qui voit quoi** : aucune donnée des écoles n'est lisible sans compte (seuls les villages
+fournis avec le site, dans `public/`, sont publics). Une école connectée voit le nom, le
 référent et l'e-mail des autres écoles (pour l'entraide), leur progression et les fiches
 validées. Seul le compte propriétaire peut modifier une fiche : c'est la base qui le
 contrôle. Les photos et les sons sont dans un espace privé.
@@ -131,8 +162,9 @@ encore de page « mot de passe oublié ».
 
 Les comptes et fiches déjà créés dans un navigateur ne sont pas transférés.
 
-## Pistes d'évolution (cahier des charges)
+## Pistes d'évolution
 
+- page « mot de passe oublié » (mode partagé) ;
 - autres langues que le corse et le français ;
 - séquences audiovisuelles, défis proposés par les enfants ;
 - plusieurs années / saisons de jeu.
