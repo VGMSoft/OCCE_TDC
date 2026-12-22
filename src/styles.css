@@ -207,9 +207,10 @@ button.link { background: none; border: 0; color: var(--mer); cursor: pointer; f
 .editor-file { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
 button.link.inline { display: inline; font-size: inherit; text-decoration: underline; }
 
-/* suppression d'un document ou d'un fichier */
+/* poubelle d'un document ajouté, bloc replié */
 button.remove { flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 8px; background: none; color: #b00020; cursor: pointer; }
 button.remove:hover, button.remove:focus-visible { background: #fdecee; }
 .editor-doc-wrap { position: relative; }
 .editor-doc-wrap > .remove { position: absolute; top: .45rem; right: .6rem; z-index: 1; }
+.editor-doc[open] + .remove { display: none; }
 .editor-doc-wrap.removable summary { padding-right: 2.5rem; }

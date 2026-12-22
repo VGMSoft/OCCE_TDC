@@ -31,10 +31,6 @@ export default function DocumentEditor({ doc, onChange, onRemove, isNew }: Props
 
   return (
     <div className={`editor-doc-wrap ${onRemove ? 'removable' : ''}`}>
-      {/* hors du <summary> : un bouton n'y est pas utilisable au clavier ni par un lecteur d'écran */}
-      {onRemove && (
-        <TrashButton label={`Supprimer le document ${doc.title}`} onClick={remove} />
-      )}
       <details className="card editor-doc" open={startOpen}>
         <summary>{docFilled(doc) ? '✅' : '⬜'} {meta.icon} {meta.label}{doc.title && ` – ${doc.title}`}</summary>
         <div className="form">
@@ -66,7 +62,7 @@ export default function DocumentEditor({ doc, onChange, onRemove, isNew }: Props
           {doc.files?.map((f, i) => (
             <div className="editor-file" key={i}>
               <PdfLink src={f.src} name={f.name} />
-              <TrashButton label={`Retirer ${f.name}`} onClick={() => patch({ files: doc.files!.filter((_, j) => j !== i) })} />
+              <button type="button" className="link" onClick={() => patch({ files: doc.files!.filter((_, j) => j !== i) })}>Retirer</button>
             </div>
           ))}
           {doc.images?.map((img, i) => (
@@ -78,7 +74,7 @@ export default function DocumentEditor({ doc, onChange, onRemove, isNew }: Props
                 value={img.caption ?? ''}
                 onChange={(e) => patch({ images: doc.images!.map((m, j) => (j === i ? { ...m, caption: e.target.value } : m)) })}
               />
-              <TrashButton label={`Retirer l'image ${i + 1}`} onClick={() => patch({ images: doc.images!.filter((_, j) => j !== i) })} />
+              <button type="button" className="link" onClick={() => patch({ images: doc.images!.filter((_, j) => j !== i) })}>Retirer</button>
             </div>
           ))}
 
@@ -94,7 +90,7 @@ export default function DocumentEditor({ doc, onChange, onRemove, isNew }: Props
               {media.src && (media.src.startsWith('data:') || media.src.startsWith(STORED)) ? (
                 <div>
                   <Media kind="audio" src={media.src} />
-                  <TrashButton label="Retirer l’enregistrement" onClick={() => patchMedia({ src: undefined })} />
+                  <button type="button" className="link" onClick={() => patchMedia({ src: undefined })}>Retirer l'enregistrement</button>
                 </div>
               ) : (
                 <>
@@ -122,8 +118,11 @@ export default function DocumentEditor({ doc, onChange, onRemove, isNew }: Props
               <label>Traduction en français<textarea rows={3} value={media.translation ?? ''} onChange={(e) => patchMedia({ translation: e.target.value })} /></label>
             </>
           )}
+          {onRemove && <button type="button" className="link" onClick={remove}>Supprimer ce document</button>}
         </div>
       </details>
+      {/* visible bloc replié (voir le CSS) ; hors du <summary>, où un bouton serait mal géré au clavier */}
+      {onRemove && <TrashButton label={`Supprimer le document ${doc.title}`} onClick={remove} />}
     </div>
   )
 }
