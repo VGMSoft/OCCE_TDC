@@ -1,14 +1,17 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import CommunePicker from '../components/CommunePicker'
 import { registerSchool, type RegisterInput } from '../lib/api'
 import { useGame } from '../lib/game'
 
 export default function RegisterPage() {
   const nav = useNavigate()
   const { login } = useGame()
-  const [f, setF] = useState<RegisterInput>({ name: '', commune: '', teacher: '', email: '', role: 'lectrice' })
+  const [f, setF] = useState<RegisterInput>({ name: '', commune: '', teacher: '', email: '', role: 'lectrice', place: null })
+  const [down, setDown] = useState(false)
+  const [err, setErr] = useState('')
   const [creds, setCreds] = useState<{ login: string; password: string } | null>(null)
-  const set = (k: keyof RegisterInput) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+  const set = (k: 'name' | 'teacher' | 'email' | 'role') => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setF({ ...f, [k]: e.target.value })
 
   if (creds)
@@ -22,9 +25,9 @@ export default function RegisterPage() {
         </div>
         <button
           className="btn big"
-          onClick={async () => { await login(creds.login, creds.password); nav('/') }}
+          onClick={async () => { await login(creds.login, creds.password); nav(f.role === 'auteur' ? '/ma-fiche' : '/') }}
         >
-          Commencer le jeu →
+          {f.role === 'auteur' ? 'Remplir la fiche de notre village →' : 'Commencer le jeu →'}
         </button>
       </div>
     )
@@ -35,10 +38,27 @@ export default function RegisterPage() {
       <p>Toutes les écoles, auteurs ou non, peuvent s'inscrire comme <b>école lectrice</b>. Un identifiant et un mot de passe vous seront attribués.</p>
       <form
         className="form card"
-        onSubmit={async (e) => { e.preventDefault(); setCreds(await registerSchool(f)) }}
+        onSubmit={async (e) => {
+          e.preventDefault()
+          setErr('')
+          // si le service des communes est en panne, on n'empêche pas l'inscription
+          if (!f.place && !down) return setErr('Choisissez votre commune dans la liste proposée.')
+          try {
+            setCreds(await registerSchool(f))
+          } catch (x) {
+            setErr((x as Error).message)
+          }
+        }}
       >
         <label>Nom de l'école<input value={f.name} onChange={set('name')} placeholder="École élémentaire …" required /></label>
-        <label>Commune / quartier<input value={f.commune} onChange={set('commune')} required /></label>
+        <CommunePicker
+          label="Commune"
+          text={f.commune}
+          selected={f.place}
+          onChange={(commune, place) => { setErr(''); setF((x) => ({ ...x, commune, place })) }}
+          onUnavailable={setDown}
+        />
+        {down && <p className="hint">Vous pouvez quand même vous inscrire : la commune sera à confirmer dans « Ma fiche ».</p>}
         <label>Enseignant·e référent·e<input value={f.teacher} onChange={set('teacher')} required /></label>
         <label>E-mail de contact (pour l'entraide)<input type="email" value={f.email} onChange={set('email')} required /></label>
         <label>
@@ -48,6 +68,8 @@ export default function RegisterPage() {
             <option value="auteur">École auteur (et lectrice)</option>
           </select>
         </label>
+        {f.role === 'auteur' && <p className="hint">📍 Votre village sera ajouté à la carte. Seul le compte de votre école pourra modifier sa fiche.</p>}
+        {err && <p className="error" role="alert">{err}</p>}
         <button className="btn big">Obtenir mes codes d'accès</button>
       </form>
     </div>

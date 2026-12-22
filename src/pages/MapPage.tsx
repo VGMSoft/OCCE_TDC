@@ -1,29 +1,31 @@
 import { useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import CorsicaMap, { type PinState } from '../components/CorsicaMap'
-import { unlockedIds } from '../lib/api'
+import { canEdit, isPlayable, unlockedIds } from '../lib/api'
 import { useGame } from '../lib/game'
 import type { Village } from '../lib/types'
 
 export default function MapPage() {
-  const { villages, progress } = useGame()
+  const { villages, progress, school } = useGame()
   const nav = useNavigate()
   const unlocked = useMemo(() => unlockedIds(villages, progress), [villages, progress])
   const stateOf = useCallback(
-    (v: Village): PinState => (progress.completed[v.id] ? 'done' : unlocked.has(v.id) ? 'open' : 'locked'),
+    (v: Village): PinState => (!isPlayable(v) ? 'draft' : progress.completed[v.id] ? 'done' : unlocked.has(v.id) ? 'open' : 'locked'),
     [progress, unlocked],
   )
-  const done = villages.filter((v) => progress.completed[v.id]).length
+  const isMine = useCallback((v: Village) => canEdit(v, school), [school])
+  const playable = villages.filter(isPlayable)
+  const done = playable.filter((v) => progress.completed[v.id]).length
   const current = villages.find((v) => stateOf(v) === 'open')
 
   return (
     <div className="map-page">
       <aside className="side">
         <h1>La carte de Corse</h1>
-        <div className="progress-bar" aria-label={`${done} villages réussis sur ${villages.length}`}>
-          <div style={{ width: `${villages.length ? (done / villages.length) * 100 : 0}%` }} />
+        <div className="progress-bar" aria-label={`${done} villages réussis sur ${playable.length}`}>
+          <div style={{ width: `${playable.length ? (done / playable.length) * 100 : 0}%` }} />
         </div>
-        <p className="muted">{done} / {villages.length} villages réussis</p>
+        <p className="muted">{done} / {playable.length} villages réussis</p>
         {current ? (
           <div className="card highlight">
             <p>Prochaine étape :</p>
@@ -31,7 +33,7 @@ export default function MapPage() {
             <button className="btn" onClick={() => nav(`/village/${current.id}`)}>Découvrir le village →</button>
           </div>
         ) : (
-          villages.length > 0 && (
+          playable.length > 0 && (
             <div className="card success">🏆 Bravo ! Vous avez découvert tous les villages de la carte.</div>
           )
         )}
@@ -40,7 +42,11 @@ export default function MapPage() {
             const s = stateOf(v)
             return (
               <li key={v.id} className={`vl-${s}`}>
-                {s === 'locked' ? (
+                {isMine(v) ? (
+                  <button className="link" onClick={() => nav('/ma-fiche')}>✏️ {v.name} (notre fiche)</button>
+                ) : s === 'draft' ? (
+                  <span>🚧 {v.name} <small>(en préparation)</small></span>
+                ) : s === 'locked' ? (
                   <span>🔒 {v.name}</span>
                 ) : (
                   <button className="link" onClick={() => nav(`/village/${v.id}`)}>
@@ -52,10 +58,10 @@ export default function MapPage() {
           })}
         </ol>
         <p className="legend">
-          <span className="dot open" /> accessible <span className="dot done" /> réussi <span className="dot locked" /> verrouillé
+          <span className="dot open" /> accessible <span className="dot done" /> réussi <span className="dot locked" /> verrouillé <span className="dot draft" /> en préparation
         </p>
       </aside>
-      <CorsicaMap villages={villages} stateOf={stateOf} onOpen={(v) => nav(`/village/${v.id}`)} />
+      <CorsicaMap villages={villages} stateOf={stateOf} isMine={isMine} onOpen={(v) => nav(`/village/${v.id}`)} onEdit={() => nav('/ma-fiche')} />
     </div>
   )
 }

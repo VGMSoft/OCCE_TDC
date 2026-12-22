@@ -40,9 +40,20 @@ des URL en `#/…`, aucune configuration serveur n'est nécessaire.
 > carte). Pensez à la restreindre aux domaines autorisés dans
 > *MapTiler Cloud → Account → Keys → Allowed HTTP origins*.
 
-## Ajouter ou modifier un village
+## La fiche d'une école auteur
 
-Tout le contenu est dans [`public/data/villages.json`](public/data/villages.json)
+- À l'inscription, la commune est vérifiée dans le référentiel officiel
+  ([geo.api.gouv.fr](https://geo.api.gouv.fr), codes Insee, sans clé), limité à la Corse.
+  Pour une **école auteur**, le village est ajouté à la carte à la position de la mairie.
+- La page **Ma fiche** (`#/ma-fiche`) permet à l'école de remplir ses documents, ses
+  photos, son enregistrement et son QCM. Seul le compte de l'école peut la modifier.
+- Une école lectrice peut devenir auteur depuis cette même page.
+- Tant que les 5 documents et le QCM ne sont pas complets, la punaise est
+  « en préparation » et ne bloque pas la progression des autres écoles.
+
+## Ajouter ou modifier un village fourni avec le site
+
+Le contenu est dans [`public/data/villages.json`](public/data/villages.json)
 (aucune recompilation nécessaire). Les photos, dessins et enregistrements vont
 dans `public/media/<village>/`.
 
@@ -83,8 +94,10 @@ src/
   lib/types.ts        modèle de données (village, document, QCM, école, progression)
   lib/api.ts          accès aux données + règles du jeu (déblocage, QCM)
   lib/game.tsx        état global React (école connectée, villages, progression)
-  components/         carte (CorsicaMap), QCM, lecteur de document, en-tête
-  pages/              connexion, inscription, carte, village, tableau de bord, le jeu
+  lib/communes.ts     recherche de commune (geo.api.gouv.fr)
+  lib/files.ts        réduction des photos, lecture des enregistrements
+  components/         carte (CorsicaMap), choix de commune, QCM, documents, éditeurs, en-tête
+  pages/              connexion, inscription, carte, village, ma fiche, tableau de bord, le jeu
 public/data/          contenu des villages
 ```
 
@@ -93,6 +106,8 @@ public/data/          contenu des villages
 Pour l'instant, les comptes et la progression sont enregistrés dans le
 **navigateur** (`localStorage`). Conséquences :
 
+- les fiches créées dans « Ma fiche » ne sont visibles que **sur ce navigateur** ;
+- la restriction « seule l'école peut modifier » est contrôlée par l'application, pas par un serveur ;
 - le tableau de bord ne montre que les écoles inscrites **sur ce navigateur** ;
 - les mots de passe sont hachés mais la sécurité n'est pas celle d'un vrai serveur.
 
@@ -103,7 +118,6 @@ toucher aux écrans.
 
 ## Pistes d'évolution (cahier des charges)
 
-- espace « école auteur » pour déposer ses documents en ligne ;
 - autres langues que le corse et le français ;
 - séquences audiovisuelles, défis proposés par les enfants ;
 - plusieurs années / saisons de jeu.

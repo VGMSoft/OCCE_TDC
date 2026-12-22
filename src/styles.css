@@ -146,3 +146,32 @@ button.link { background: none; border: 0; color: var(--mer); cursor: pointer; f
   .who { display: none; }
 }
 .pin-label { transform: rotate(45deg); display: inline-block; }
+
+/* fiche en préparation */
+.pin-draft .pin-head { background: #d9a406; font-size: 13px; }
+.dot.draft { background: #d9a406; }
+.vl-draft { color: var(--granit); }
+
+/* choix de la commune et édition de la fiche */
+.field { display: grid; gap: .3rem; }
+.field label { font-weight: 600; }
+.hint { margin: 0; font-size: .9rem; color: var(--granit); }
+.suggestions { list-style: none; margin: 0; padding: 0; border: 1px solid #ccd; border-radius: 8px; overflow: hidden; }
+.suggestions button { width: 100%; padding: .6rem; border: 0; background: #fff; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.suggestions button:hover, .suggestions button:focus { background: var(--mer-clair); }
+.btn.secondary { background: var(--mer); }
+.form textarea { padding: .6rem; border: 1px solid #ccd; border-radius: 8px; font: inherit; font-weight: 400; resize: vertical; }
+.form input, .form select, .form textarea { min-width: 0; width: 100%; }
+.page.editor { max-width: 760px; }
+.editor-doc summary { cursor: pointer; font-weight: 600; font-size: 1.05rem; overflow-wrap: anywhere; }
+.editor-doc .form { margin-top: 1rem; }
+.editor-img { display: flex; align-items: center; gap: .6rem; }
+.editor-img img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; }
+.editor-question { border: 0; }
+.editor-question legend { font-weight: 700; float: left; margin-bottom: .6rem; }
+.editor-question .form { clear: both; }
+.editor-choice { display: flex; align-items: center; gap: .6rem; }
+.editor-choice input[type='radio'] { width: 1.2rem; height: 1.2rem; flex: none; }
+.coords { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.save-bar { position: sticky; bottom: 0; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; padding: .8rem 0; background: var(--sable); }
+.saved { color: var(--maquis); font-weight: 600; }

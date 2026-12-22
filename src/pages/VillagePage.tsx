@@ -2,19 +2,31 @@ import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import DocumentView from '../components/DocumentView'
 import Quiz from '../components/Quiz'
-import { allConsulted, markConsulted, recordAttempt, unlockedIds } from '../lib/api'
+import { allConsulted, canEdit, docFilled, isPlayable, markConsulted, recordAttempt, unlockedIds } from '../lib/api'
 import { useGame } from '../lib/game'
 import { DOC_LABELS } from '../lib/types'
 
 export default function VillagePage() {
   const { id } = useParams()
   const { villages, progress, school, setProgress } = useGame()
-  const village = villages.find((v) => v.id === id)
+  const found = villages.find((v) => v.id === id)
+  // une fiche en préparation n'affiche que les documents déjà remplis
+  const village = found?.ownerLogin ? { ...found, documents: found.documents.filter(docFilled) } : found
   const unlocked = useMemo(() => unlockedIds(villages, progress), [villages, progress])
   const [openDoc, setOpenDoc] = useState<string | null>(null)
 
   if (!village) return <div className="page"><p>Village introuvable.</p><Link to="/">← Retour à la carte</Link></div>
-  if (!unlocked.has(village.id))
+  const mine = canEdit(village, school)
+  const playable = isPlayable(village)
+  if (!playable && !mine)
+    return (
+      <div className="page center">
+        <h1>🚧 {village.name}</h1>
+        <p>La fiche de ce village est en cours de préparation par {village.authorSchool}.</p>
+        <Link className="btn" to="/">← Retour à la carte</Link>
+      </div>
+    )
+  if (!unlocked.has(village.id) && !mine)
     return (
       <div className="page center">
         <h1>🔒 {village.name}</h1>
@@ -27,7 +39,7 @@ export default function VillagePage() {
   const ready = allConsulted(village, progress)
   const done = !!progress.completed[village.id]
   const attempts = progress.attempts[village.id] ?? []
-  const next = villages.find((v) => v.order > village.order)
+  const next = villages.find((v) => unlocked.has(v.id) && !progress.completed[v.id])
   const doc = village.documents.find((d) => d.id === openDoc)
 
   const open = async (docId: string) => {
@@ -42,6 +54,12 @@ export default function VillagePage() {
       <header className="village-head">
         <h1>{village.name} <span className="co">{village.nameCo}</span></h1>
         <p className="muted">Documents réalisés par : {village.authorSchool}</p>
+        {mine && (
+          <p className="notice">
+            {playable ? 'Votre fiche est complète : les autres écoles peuvent la découvrir.' : 'Aperçu : votre fiche est encore en préparation.'}{' '}
+            <Link to="/ma-fiche">✏️ Modifier la fiche</Link>
+          </p>
+        )}
         {village.sample && (
           <p className="notice">Contenu d'exemple : il sera remplacé par les documents créés par les élèves de l'école auteur.</p>
         )}
@@ -71,7 +89,9 @@ export default function VillagePage() {
 
       <section className="quiz-section">
         <h2>📝 QCM {done && <span className="badge">✅ réussi</span>}</h2>
-        {!ready ? (
+        {!playable ? (
+          <p className="locked-quiz">🚧 Le QCM s'activera quand la fiche sera complète.</p>
+        ) : !ready ? (
           <p className="locked-quiz">🔒 Consultez les {village.documents.length} documents pour activer le QCM ({village.documents.length - seen.size} restant{village.documents.length - seen.size > 1 ? 's' : ''}).</p>
         ) : (
           <>

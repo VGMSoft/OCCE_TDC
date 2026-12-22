@@ -1,6 +1,6 @@
 import { DOC_LABELS, type VillageDocument } from '../lib/types'
 
-const asset = (src: string) => (/^https?:/.test(src) ? src : `${import.meta.env.BASE_URL}${src}`)
+const asset = (src: string) => (/^(https?:|data:)/.test(src) ? src : `${import.meta.env.BASE_URL}${src}`)
 
 export default function DocumentView({ doc }: { doc: VillageDocument }) {
   const meta = DOC_LABELS[doc.kind] ?? DOC_LABELS.autre
@@ -10,8 +10,8 @@ export default function DocumentView({ doc }: { doc: VillageDocument }) {
       <h2>{doc.title}</h2>
       {doc.images?.length ? (
         <div className="doc-images">
-          {doc.images.map((img) => (
-            <figure key={img.src}>
+          {doc.images.map((img, i) => (
+            <figure key={i}>
               <img src={asset(img.src)} alt={img.caption ?? ''} />
               {img.caption && <figcaption>{img.caption}</figcaption>}
             </figure>

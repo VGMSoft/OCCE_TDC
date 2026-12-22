@@ -22,6 +22,16 @@ export interface QuizQuestion {
   answer: number
 }
 
+/** Commune du référentiel officiel (geo.api.gouv.fr). */
+export interface Commune {
+  /** Code Insee, ex. "2A272". */
+  code: string
+  name: string
+  postcode: string
+  /** [longitude, latitude] */
+  coords: [number, number]
+}
+
 export interface Village {
   id: string
   name: string
@@ -35,14 +45,23 @@ export interface Village {
   authorSchool: string
   /** Vrai tant que les documents sont des exemples à remplacer par les productions des élèves. */
   sample?: boolean
+  /** Identifiant de l'école propriétaire : le seul compte qui peut modifier la fiche. */
+  ownerLogin?: string
+  /** Code Insee de la commune. */
+  communeCode?: string
   documents: VillageDocument[]
   quiz: QuizQuestion[]
 }
+
+/** Partie de la fiche que l'école propriétaire peut modifier. */
+export type VillageContent = Pick<Village, 'name' | 'nameCo' | 'coords' | 'documents' | 'quiz'>
 
 export interface School {
   login: string
   name: string
   commune: string
+  /** Code Insee de la commune, si elle a été vérifiée. */
+  communeCode?: string
   teacher: string
   email: string
   role: 'lectrice' | 'auteur'

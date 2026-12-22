@@ -1,10 +1,12 @@
 import { NavLink, useNavigate } from 'react-router-dom'
+import { isPlayable } from '../lib/api'
 import { useGame } from '../lib/game'
 
 export default function Header() {
   const { school, villages, progress, logout } = useGame()
   const nav = useNavigate()
-  const done = Object.keys(progress.completed).length
+  const playable = villages.filter(isPlayable)
+  const done = playable.filter((v) => progress.completed[v.id]).length
   return (
     <header className="topbar">
       <NavLink to="/" className="brand">
@@ -18,10 +20,11 @@ export default function Header() {
         {school ? (
           <>
             <NavLink to="/" end>Carte</NavLink>
+            {!school.demo && <NavLink to="/ma-fiche">Ma fiche</NavLink>}
             <NavLink to="/tableau-de-bord">Tableau de bord</NavLink>
             <NavLink to="/a-propos">Le jeu</NavLink>
             <span className="who" title={`Identifiant : ${school.login}`}>
-              🏫 {school.name} · <b>{done}/{villages.length}</b> villages
+              🏫 {school.name} · <b>{done}/{playable.length}</b> villages
             </span>
             <button className="btn ghost" onClick={() => { logout(); nav('/connexion') }}>Déconnexion</button>
           </>

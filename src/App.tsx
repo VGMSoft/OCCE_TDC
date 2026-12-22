@@ -6,6 +6,7 @@ import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import MapPage from './pages/MapPage'
 import VillagePage from './pages/VillagePage'
+import MyVillagePage from './pages/MyVillagePage'
 import DashboardPage from './pages/DashboardPage'
 import AboutPage from './pages/AboutPage'
 
@@ -25,6 +26,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Protected><MapPage /></Protected>} />
           <Route path="/village/:id" element={<Protected><VillagePage /></Protected>} />
+          <Route path="/ma-fiche" element={<Protected><MyVillagePage /></Protected>} />
           <Route path="/tableau-de-bord" element={<Protected><DashboardPage /></Protected>} />
           <Route path="/connexion" element={<LoginPage />} />
           <Route path="/inscription" element={<RegisterPage />} />

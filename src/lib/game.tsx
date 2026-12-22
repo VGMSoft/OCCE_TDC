@@ -10,6 +10,8 @@ interface GameState {
   login: (l: string, p: string) => Promise<boolean>
   logout: () => void
   setProgress: (p: Progress) => void
+  /** Relit l'école et les villages après une modification de fiche. */
+  refresh: () => Promise<void>
 }
 
 const Ctx = createContext<GameState | null>(null)
@@ -32,9 +34,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const login = useCallback(async (l: string, p: string) => {
     const s = await api.login(l, p)
     if (!s) return false
+    setVillages(await api.getVillages())
     setSchool(s)
     setProgress(await api.getProgress(s.login))
     return true
+  }, [])
+
+  const refresh = useCallback(async () => {
+    setVillages(await api.getVillages())
+    setSchool(await api.currentSchool())
   }, [])
 
   const logout = useCallback(() => {
@@ -44,7 +52,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, [])
 
   return (
-    <Ctx.Provider value={{ ready, school, villages, progress, login, logout, setProgress }}>{children}</Ctx.Provider>
+    <Ctx.Provider value={{ ready, school, villages, progress, login, logout, setProgress, refresh }}>
+      {children}
+    </Ctx.Provider>
   )
 }
 

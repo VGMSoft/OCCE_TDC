@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
-import { getProgress, listSchools } from '../lib/api'
+import { getProgress, isPlayable, listSchools } from '../lib/api'
 import { useGame } from '../lib/game'
 import type { Progress, School } from '../lib/types'
 
 type Row = { school: Omit<School, 'passwordHash'>; progress: Progress }
 
 export default function DashboardPage() {
-  const { villages, school: me, progress: myProgress } = useGame()
+  const { villages: all, school: me, progress: myProgress } = useGame()
+  const villages = all.filter(isPlayable)
   const [rows, setRows] = useState<Row[]>([])
 
   useEffect(() => {
@@ -33,7 +34,7 @@ export default function DashboardPage() {
           </thead>
           <tbody>
             {rows.map(({ school: s, progress: p }) => {
-              const n = Object.keys(p.completed).length
+              const n = villages.filter((v) => p.completed[v.id]).length
               return (
                 <tr key={s.login} className={s.login === me?.login ? 'me' : ''}>
                   <td>
