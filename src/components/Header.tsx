@@ -20,7 +20,8 @@ export default function Header() {
         {school ? (
           <>
             <NavLink to="/" end>Carte</NavLink>
-            {!school.demo && <NavLink to="/ma-fiche">Ma fiche</NavLink>}
+            {school.admin && <NavLink to="/admin">Administration</NavLink>}
+            {!school.demo && !school.admin && <NavLink to="/ma-fiche">Ma fiche</NavLink>}
             <NavLink to="/tableau-de-bord">Tableau de bord</NavLink>
             <NavLink to="/a-propos">Le jeu</NavLink>
             <span className="who" title={`Identifiant : ${REMOTE ? school.email : school.login}`}>

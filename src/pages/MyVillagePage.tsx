@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import CommunePicker from '../components/CommunePicker'
 import DocumentEditor from '../components/DocumentEditor'
 import QuizEditor from '../components/QuizEditor'
@@ -11,6 +11,9 @@ export default function MyVillagePage() {
   const { villages, school } = useGame()
   if (school?.demo)
     return <div className="page narrow"><h1>Ma fiche</h1><p>Le compte de démonstration ne peut pas créer de fiche. <Link to="/inscription">Inscrivez votre école</Link>.</p></div>
+  if (school?.admin) return <Navigate to="/admin" replace />
+  if (school?.role === 'lectrice' && school.roleLocked)
+    return <div className="page narrow"><h1>Ma fiche</h1><p>L'OCCE a passé votre école en <b>école lectrice</b> : vous ne pouvez pas créer ni modifier de fiche. Contactez l'OCCE pour en discuter.</p></div>
   const mine = villages.find((v) => canEdit(v, school))
   return mine ? <VillageEditor key={mine.id} village={mine} /> : <CreateVillage />
 }

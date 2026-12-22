@@ -1,0 +1,123 @@
+import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { REMOTE, getAdminRows, missingParts, setSchoolRights, setVillageApproved, type AdminRow } from '../lib/api'
+import { useGame } from '../lib/game'
+import type { School } from '../lib/types'
+
+type Filter = 'toutes' | 'auteur' | 'lectrice' | 'inactive' | 'a-valider'
+
+const isActive = (s: School) => s.active !== false
+const toApprove = ({ school, village }: AdminRow) =>
+  REMOTE && isActive(school) && school.role === 'auteur' && !!village && !village.approved && !missingParts(village).length
+
+const FILTERS: Record<Filter, { label: string; test: (r: AdminRow) => boolean }> = {
+  toutes: { label: 'Toutes', test: () => true },
+  auteur: { label: 'Auteurs', test: (r) => r.school.role === 'auteur' },
+  lectrice: { label: 'Lectrices', test: (r) => r.school.role === 'lectrice' },
+  inactive: { label: 'Inactives', test: (r) => !isActive(r.school) },
+  'a-valider': { label: 'Fiches à valider', test: toApprove },
+}
+
+const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
+export default function AdminPage() {
+  const { refresh } = useGame()
+  const [rows, setRows] = useState<AdminRow[] | null>(null)
+  const [filter, setFilter] = useState<Filter>('toutes')
+  const [search, setSearch] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+
+  const load = useCallback(async () => setRows(await getAdminRows()), [])
+  useEffect(() => { load().catch((e: Error) => setErr(e.message)) }, [load])
+
+  /** Applique un changement, puis relit les données pour afficher l'état réel. */
+  const run = async (action: () => Promise<void>) => {
+    setBusy(true)
+    setErr('')
+    try {
+      await action()
+      await Promise.all([load(), refresh()])
+    } catch (e) {
+      setErr((e as Error).message)
+    }
+    setBusy(false)
+  }
+
+  if (!rows) return <div className="page"><h1>Administration OCCE</h1>{err ? <p className="error" role="alert">{err}</p> : <p>Chargement…</p>}</div>
+
+  const shown = rows.filter(
+    (r) => FILTERS[filter].test(r) && plain(`${r.school.name} ${r.school.commune} ${r.school.teacher} ${r.school.email}`).includes(plain(search.trim())),
+  )
+
+  return (
+    <div className="page">
+      <h1>Administration OCCE</h1>
+      {!REMOTE && <p className="notice">Mode navigateur : seules les écoles inscrites sur cet appareil apparaissent ici.</p>}
+      <div className="form">
+        <label>Rechercher une école<input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Nom, commune, référent…" /></label>
+      </div>
+      <div className="filters" role="group" aria-label="Filtrer les écoles">
+        {(Object.keys(FILTERS) as Filter[]).filter((k) => REMOTE || k !== 'a-valider').map((k) => (
+          <button key={k} aria-pressed={filter === k} onClick={() => setFilter(k)}>
+            {FILTERS[k].label} ({rows.filter(FILTERS[k].test).length})
+          </button>
+        ))}
+      </div>
+      {err && <p className="error" role="alert">{err}</p>}
+      {!shown.length && <p className="muted">Aucune école ne correspond.</p>}
+
+      <ul className="admin-list">
+        {shown.map((r) => {
+          const { school: s, village, completed } = r
+          const missing = village ? missingParts(village) : []
+          return (
+            <li key={s.login} className={`card ${isActive(s) ? '' : 'inactive'}`}>
+              <div>
+                <h2>{s.name}</h2>
+                <p>{s.commune} · {s.teacher}{s.email && <> · <a href={`mailto:${s.email}`}>{s.email}</a></>}</p>
+                <p className="muted">
+                  Inscrite le {new Date(s.createdAt).toLocaleDateString('fr-FR')} · {completed} village{completed > 1 ? 's' : ''} réussi{completed > 1 ? 's' : ''}
+                </p>
+                {village && (
+                  <p>
+                    {s.role !== 'auteur' || !isActive(s)
+                      ? '🙈 Fiche masquée'
+                      : missing.length
+                        ? '🚧 Fiche en préparation'
+                        : REMOTE && !village.approved
+                          ? '⏳ Fiche à valider'
+                          : '✅ Fiche en ligne'}
+                    {' · '}<Link to={`/village/${village.id}`}>Voir la fiche</Link>
+                  </p>
+                )}
+              </div>
+              <div className="admin-actions">
+                <label>
+                  Droits
+                  <select value={s.role} disabled={busy} onChange={(e) => { const role = e.target.value as School['role']; run(() => setSchoolRights(s, { role, active: isActive(s) })) }}>
+                    <option value="lectrice">Lectrice</option>
+                    <option value="auteur">Auteur (et lectrice)</option>
+                  </select>
+                </label>
+                <label className="check">
+                  <input type="checkbox" checked={isActive(s)} disabled={busy} onChange={(e) => { const active = e.target.checked; run(() => setSchoolRights(s, { role: s.role, active })) }} />
+                  Compte actif
+                </label>
+                {REMOTE && village && (
+                  <label className="check">
+                    <input type="checkbox" checked={!!village.approved} disabled={busy} onChange={(e) => { const ok = e.target.checked; run(() => setVillageApproved(village.id, ok)) }} />
+                    Fiche validée
+                  </label>
+                )}
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+      <p className="hint">
+        Un compte inactif ne peut plus se connecter. La fiche d'une école inactive ou redevenue lectrice est masquée, mais conservée.
+      </p>
+    </div>
+  )
+}

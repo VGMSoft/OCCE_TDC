@@ -18,8 +18,10 @@ export default function VillagePage() {
 
   if (!village) return <div className="page"><p>Village introuvable.</p><Link to="/">← Retour à la carte</Link></div>
   const mine = canEdit(village, school)
+  // l'OCCE relit les fiches avant de les valider
+  const preview = mine || !!school?.admin
   const playable = isPlayable(village)
-  if (!playable && !mine)
+  if (!playable && !preview)
     return (
       <div className="page center">
         <h1>🚧 {village.name}</h1>
@@ -27,7 +29,7 @@ export default function VillagePage() {
         <Link className="btn" to="/">← Retour à la carte</Link>
       </div>
     )
-  if (!unlocked.has(village.id) && !mine)
+  if (!unlocked.has(village.id) && !preview)
     return (
       <div className="page center">
         <h1>🔒 {village.name}</h1>

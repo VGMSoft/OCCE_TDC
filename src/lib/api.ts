@@ -15,6 +15,8 @@ export { REMOTE }
 const K_SCHOOLS = 'occe-tdc:schools'
 const K_VILLAGES = 'occe-tdc:villages'
 const K_SESSION = 'occe-tdc:session'
+/** Identifiant et mot de passe provisoires de l'OCCE, en mode navigateur uniquement. */
+const ADMIN = 'admin_occe'
 const kProgress = (login: string) => `occe-tdc:progress:${login}`
 
 const read = <T,>(key: string, fallback: T): T => {
@@ -50,13 +52,21 @@ export async function getVillages(): Promise<Village[]> {
       if (!r.ok) throw new Error('Impossible de charger les villages')
       return r.json() as Promise<Village[]>
     })
-  const schoolVillages = REMOTE ? await remote.getVillages() : read<Village[]>(K_VILLAGES, [])
+  const schoolVillages = REMOTE ? await remote.getVillages() : await localVillages()
   return [...(await staticVillages), ...schoolVillages].sort((a, b) => a.order - b.order)
+}
+
+/** Fiches de ce navigateur ; celles des écoles inactives ou redevenues lectrices sont masquées. */
+async function localVillages(): Promise<Village[]> {
+  const list = read<Village[]>(K_VILLAGES, [])
+  if ((await currentSchool())?.admin) return list
+  const authors = new Set(read<School[]>(K_SCHOOLS, []).filter((s) => s.active !== false && s.role === 'auteur').map((s) => s.login))
+  return list.filter((v) => authors.has(v.ownerLogin!))
 }
 
 /** Crée la fiche vide du village d'une école, placée sur la carte. */
 async function addVillage(school: School, commune: Commune) {
-  const all = await getVillages()
+  const all = [...(await getVillages()), ...read<Village[]>(K_VILLAGES, [])]
   if (all.some((v) => v.ownerLogin === school.login)) return
   const village: Village = {
     id: `ecole-${school.login}`,
@@ -77,7 +87,8 @@ async function addVillage(school: School, commune: Commune) {
 export async function createMyVillage(commune: Commune): Promise<void> {
   if (REMOTE) return remote.createMyVillage(commune)
   const school = await currentSchool()
-  if (!school || school.demo) throw new Error('Connectez-vous avec le compte de votre école.')
+  if (!school || school.demo || school.admin) throw new Error('Connectez-vous avec le compte de votre école.')
+  if (school.role !== 'auteur' && school.roleLocked) throw new Error("L'OCCE a retiré le droit auteur à votre école.")
   await addVillage(school, commune)
   const schools = read<School[]>(K_SCHOOLS, [])
   write(
@@ -89,7 +100,7 @@ export async function createMyVillage(commune: Commune): Promise<void> {
 }
 
 export const canEdit = (village: Village, school: School | null): boolean =>
-  !!school && !!village.ownerLogin && village.ownerLogin === school.login
+  school?.role === 'auteur' && !!village.ownerLogin && village.ownerLogin === school.login
 
 /** Enregistre la fiche. Refusé si le compte connecté n'est pas celui de l'école propriétaire. */
 export async function saveVillage(villageId: string, content: VillageContent): Promise<void> {
@@ -105,11 +116,24 @@ export async function saveVillage(villageId: string, content: VillageContent): P
 
 /* ------------------------------------------------------------------- écoles */
 
-/** Compte de démonstration, pour essayer le jeu sans s'inscrire. */
-async function ensureDemoSchool() {
+/** Comptes fournis en mode navigateur : la démonstration et l'administration (provisoire). */
+async function ensureBuiltInAccounts() {
   const schools = read<School[]>(K_SCHOOLS, [])
-  if (schools.some((s) => s.login === 'demo')) return
-  schools.push({
+  const has = (login: string) => schools.some((s) => s.login === login)
+  if (has('demo') && has(ADMIN)) return
+  if (!has(ADMIN))
+    schools.push({
+      login: ADMIN,
+      name: 'OCCE 2A',
+      commune: 'Ajaccio',
+      teacher: '',
+      email: '',
+      role: 'lectrice',
+      passwordHash: await sha256(`${ADMIN}:${ADMIN}`),
+      createdAt: new Date().toISOString(),
+      admin: true,
+    })
+  if (!has('demo')) schools.push({
     login: 'demo',
     name: 'École de démonstration',
     commune: 'Ajaccio',
@@ -125,8 +149,12 @@ async function ensureDemoSchool() {
 
 /** Toutes les écoles et leur progression, pour le tableau de bord. */
 export async function getBoard(): Promise<{ school: School; progress: Progress }[]> {
+  return (await allSchools()).filter(({ school }) => !school.admin && school.active !== false)
+}
+
+async function allSchools(): Promise<{ school: School; progress: Progress }[]> {
   if (REMOTE) return (await remote.getBoard()).map((r) => ({ ...r, progress: r.progress ?? emptyProgress() }))
-  await ensureDemoSchool()
+  await ensureBuiltInAccounts()
   return Promise.all(read<School[]>(K_SCHOOLS, []).map(async (school) => ({ school, progress: await getProgress(school.login) })))
 }
 
@@ -171,7 +199,7 @@ export async function registerSchool({ place, ...input }: RegisterInput): Promis
     const { email: _, ...data } = input
     return { login: email, password, confirmEmail: await signUp(email, password, { ...data, place }) }
   }
-  await ensureDemoSchool()
+  await ensureBuiltInAccounts()
   const schools = read<School[]>(K_SCHOOLS, [])
   const base = slug(input.commune)
   let login = base
@@ -190,12 +218,21 @@ export async function registerSchool({ place, ...input }: RegisterInput): Promis
   return { login, password }
 }
 
+const INACTIVE = "Ce compte est désactivé. Contactez l'OCCE pour le réactiver."
+
 export async function login(loginName: string, password: string): Promise<School | null> {
   const l = loginName.trim().toLowerCase()
-  if (REMOTE) return (await signIn(l, password)) ? remote.currentSchool() : null
-  await ensureDemoSchool()
+  if (REMOTE) {
+    if (!(await signIn(l, password))) return null
+    const mine = await remote.currentSchool()
+    if (mine?.active !== false) return mine
+    signOut()
+    throw new Error(INACTIVE)
+  }
+  await ensureBuiltInAccounts()
   const hash = await sha256(`${l}:${password}`)
   const school = read<School[]>(K_SCHOOLS, []).find((s) => s.login === l && s.passwordHash === hash)
+  if (school?.active === false) throw new Error(INACTIVE)
   if (school) write(K_SESSION, school.login)
   return school ?? null
 }
@@ -206,11 +243,54 @@ export function logout() {
 }
 
 export async function currentSchool(): Promise<School | null> {
-  if (REMOTE) return remote.currentSchool()
   const l = read<string | null>(K_SESSION, null)
-  if (!l) return null
-  return read<School[]>(K_SCHOOLS, []).find((s) => s.login === l) ?? null
+  const school = REMOTE ? await remote.currentSchool() : read<School[]>(K_SCHOOLS, []).find((s) => s.login === l)
+  if (school?.active !== false) return school ?? null
+  logout()
+  return null
 }
+
+/* ------------------------------------------------------------ administration */
+
+export interface AdminRow {
+  school: School
+  village: Village | null
+  /** Nombre de villages réussis. */
+  completed: number
+}
+
+async function requireAdmin() {
+  if (!(await currentSchool())?.admin) throw new Error("Réservé à l'OCCE.")
+}
+
+/** Toutes les écoles inscrites, actives ou non, les plus récentes d'abord. */
+export async function getAdminRows(): Promise<AdminRow[]> {
+  await requireAdmin()
+  const [all, villages] = await Promise.all([allSchools(), getVillages()])
+  return all
+    .filter(({ school }) => !school.admin)
+    .map(({ school, progress }) => ({
+      school,
+      village: villages.find((v) => v.ownerLogin === school.login) ?? null,
+      completed: Object.keys(progress.completed).length,
+    }))
+    .sort((a, b) => b.school.createdAt.localeCompare(a.school.createdAt))
+}
+
+export async function setSchoolRights(target: School, { role, active }: { role: School['role']; active: boolean }): Promise<void> {
+  await requireAdmin()
+  if (REMOTE) return remote.setSchoolRights(target.login, role, active)
+  write(
+    K_SCHOOLS,
+    read<School[]>(K_SCHOOLS, []).map((s) =>
+      s.login === target.login && !s.admin ? { ...s, role, active, roleLocked: s.roleLocked || s.role !== role } : s,
+    ),
+  )
+}
+
+/** Mode partagé seulement : en mode navigateur, les fiches ne sont pas soumises à validation. */
+export const setVillageApproved = (villageId: string, approved: boolean): Promise<void> =>
+  remote.setVillageApproved(villageId, approved)
 
 /* --------------------------------------------------------------- progression */
 

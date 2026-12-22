@@ -9,7 +9,7 @@ interface GameState {
   school: School | null
   villages: Village[]
   progress: Progress
-  login: (l: string, p: string) => Promise<boolean>
+  login: (l: string, p: string) => Promise<School | null>
   logout: () => void
   setProgress: (p: Progress) => void
   /** Relit l'école et les villages après une modification de fiche. */
@@ -36,11 +36,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (l: string, p: string) => {
     const s = await api.login(l, p)
-    if (!s) return false
+    if (!s) return null
     setVillages(await api.getVillages())
     setSchool(s)
     setProgress(await api.getProgress(s.login))
-    return true
+    return s
   }, [])
 
   const refresh = useCallback(async () => {

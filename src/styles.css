@@ -175,3 +175,19 @@ button.link { background: none; border: 0; color: var(--mer); cursor: pointer; f
 .coords { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
 .save-bar { position: sticky; bottom: 0; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; padding: .8rem 0; background: var(--sable); }
 .saved { color: var(--maquis); font-weight: 600; }
+
+/* administration */
+.filters { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+.filters button { border: 1px solid var(--mer); background: #fff; color: var(--mer); border-radius: 999px; padding: .4rem .9rem; font: inherit; cursor: pointer; }
+.filters button[aria-pressed='true'] { background: var(--mer); color: #fff; }
+.admin-list { list-style: none; margin: 0; padding: 0; }
+.admin-list li { display: grid; grid-template-columns: 1fr 230px; gap: 1rem; border-left: 5px solid var(--maquis); }
+.admin-list li.inactive { border-left-color: #9ca3af; background: #f3f4f6; }
+.admin-list h2 { margin: 0; font-size: 1.15rem; overflow-wrap: anywhere; }
+.admin-list p { margin: .3rem 0; overflow-wrap: anywhere; }
+.admin-actions { display: grid; gap: .6rem; align-content: start; }
+.admin-actions label { display: grid; gap: .3rem; font-weight: 600; }
+.admin-actions label.check { display: flex; align-items: center; gap: .5rem; }
+.admin-actions input { width: 1.2rem; height: 1.2rem; }
+.admin-actions select { width: 100%; padding: .5rem; border: 1px solid #ccd; border-radius: 8px; font: inherit; font-weight: 400; }
+@media (max-width: 700px) { .admin-list li { grid-template-columns: 1fr; } }

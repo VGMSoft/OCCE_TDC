@@ -71,6 +71,12 @@ export interface School {
   passwordHash?: string
   createdAt: string
   demo?: boolean
+  /** Compte de l'OCCE, qui gère les écoles. */
+  admin?: boolean
+  /** Faux si l'OCCE a désactivé le compte. */
+  active?: boolean
+  /** Vrai si l'OCCE a fixé le rôle : l'école ne peut plus redevenir auteur seule. */
+  roleLocked?: boolean
 }
 
 export interface QuizAttempt {

@@ -20,7 +20,8 @@ export default function LoginPage() {
           e.preventDefault()
           setErr('')
           try {
-            if (await login(l, p)) nav(loc.state?.from ?? '/', { replace: true })
+            const s = await login(l, p)
+            if (s) nav(s.admin ? '/admin' : (loc.state?.from ?? '/'), { replace: true })
             else setErr('Identifiant ou mot de passe incorrect.')
           } catch (x) {
             setErr((x as Error).message)
