@@ -50,8 +50,27 @@ begin
 end;
 $$;
 
-revoke execute on function public.admin_set_school, public.admin_set_approved from public, anon;
-grant execute on function public.admin_set_school, public.admin_set_approved to authenticated;
+-- Change l'e-mail d'une école, qui est aussi son identifiant de connexion.
+create function public.admin_set_school_email(account_id uuid, new_email text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  clean text := lower(trim(new_email));
+begin
+  if not public.is_admin() then raise exception 'Réservé à l''OCCE'; end if;
+  if clean !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' then raise exception 'Adresse e-mail invalide'; end if;
+  update public.schools set email = clean where id = account_id and not admin;
+  if not found then raise exception 'École introuvable'; end if;
+  update auth.users set email = clean, updated_at = now() where id = account_id;
+  update auth.identities
+  set identity_data = identity_data || jsonb_build_object('email', clean), updated_at = now()
+  where user_id = account_id and provider = 'email';
+end;
+$$;
+
+revoke execute on function public.admin_set_school, public.admin_set_approved, public.admin_set_school_email
+  from public, anon;
+grant execute on function public.admin_set_school, public.admin_set_approved, public.admin_set_school_email
+  to authenticated;
 
 create or replace function public.create_my_village(place jsonb) returns void
 language plpgsql security definer set search_path = '' as $$

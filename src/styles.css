@@ -215,7 +215,7 @@ button.remove:hover, button.remove:focus-visible { background: #fdecee; }
 .editor-doc[open] + .remove { display: none; }
 .editor-doc-wrap.removable summary { padding-right: 2.5rem; }
 
-/* menu « … » d'un administrateur */
+/* menu « … » d'un compte */
 .with-menu li { position: relative; }
 .with-menu li > div:first-child { padding-right: 2.5rem; }
 .with-menu .admin-actions { padding-right: 2.5rem; }
@@ -228,3 +228,4 @@ button.remove:hover, button.remove:focus-visible { background: #fdecee; }
 .menu-list .danger { color: #b00020; }
 .email-form { margin: .6rem 0; }
 .email-form > div { display: flex; align-items: center; gap: 1rem; }
+@media (max-width: 700px) { .with-menu .admin-actions { padding-right: 0; } }

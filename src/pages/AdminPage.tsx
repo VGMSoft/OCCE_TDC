@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { REMOTE, createPassword, getAdminRows, missingParts, requestPasswordReset, setSchoolRights, setVillageApproved, type AdminRow } from '../lib/api'
+import ActionMenu from '../components/ActionMenu'
+import EmailForm from '../components/EmailForm'
+import { REMOTE, createPassword, deleteAccount, getAdminRows, missingParts, requestPasswordReset, setAccountEmail, setSchoolRights, setVillageApproved, type AdminRow } from '../lib/api'
 import { useGame } from '../lib/game'
 import type { School } from '../lib/types'
 
@@ -21,13 +23,15 @@ const FILTERS: Record<Filter, { label: string; test: (r: AdminRow) => boolean }>
 const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
 export default function AdminPage() {
-  const { refresh } = useGame()
+  const { refresh, school: me } = useGame()
   const [rows, setRows] = useState<AdminRow[] | null>(null)
   const [filter, setFilter] = useState<Filter>('toutes')
   const [search, setSearch] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
-  /** Résultat de la dernière demande de mot de passe, affiché sur la carte de l'école. */
+  /** École dont l'e-mail est en cours de modification. */
+  const [editing, setEditing] = useState('')
+  /** Résultat de la dernière action du menu, affiché sur la carte de l'école. */
   const [note, setNote] = useState<{ login: string; text: string } | null>(null)
 
   const load = useCallback(async () => setRows(await getAdminRows()), [])
@@ -55,12 +59,26 @@ export default function AdminPage() {
     run(async () => {
       if (REMOTE) {
         await requestPasswordReset(s.email)
-        setNote({ login: s.login, text: `Lien envoyé à ${s.email}.` })
+        setNote({ login: s.login, text: `🔑 Lien envoyé à ${s.email}.` })
       } else {
         const c = await createPassword(s)
-        setNote({ login: s.login, text: `À transmettre à l'école (affiché une seule fois) – identifiant : ${c.login}, mot de passe : ${c.password}` })
+        setNote({ login: s.login, text: `🔑 À transmettre à l'école (affiché une seule fois) – identifiant : ${c.login}, mot de passe : ${c.password}` })
       }
     })
+  }
+
+  const saveEmail = (s: School, email: string) => {
+    setNote(null)
+    run(async () => {
+      await setAccountEmail(s, email)
+      setEditing('')
+      setNote({ login: s.login, text: `E-mail modifié.${REMOTE ? ` L'école se connecte désormais avec ${email.toLowerCase()}, sans changer de mot de passe.` : ''}` })
+    })
+  }
+
+  const remove = (s: School) => {
+    if (window.confirm(`Supprimer définitivement ${s.name}, sa fiche, ses fichiers et sa progression ? Pour un retrait temporaire, décochez plutôt « Compte actif ».`))
+      run(() => deleteAccount(s))
   }
 
   if (!rows) return <div className="page"><h1>Administration OCCE</h1>{err ? <p className="error" role="alert">{err}</p> : <p>Chargement…</p>}</div>
@@ -86,7 +104,7 @@ export default function AdminPage() {
       {err && <p className="error" role="alert">{err}</p>}
       {!shown.length && <p className="muted">Aucune école ne correspond.</p>}
 
-      <ul className="admin-list">
+      <ul className="admin-list with-menu">
         {shown.map((r) => {
           const { school: s, village, completed } = r
           const missing = village ? missingParts(village) : []
@@ -95,6 +113,7 @@ export default function AdminPage() {
               <div>
                 <h2>{s.name}</h2>
                 <p>{s.commune} · {s.teacher}{s.email && <> · <a href={`mailto:${s.email}`}>{s.email}</a></>}</p>
+                {editing === s.login && <EmailForm email={s.email} disabled={busy} onSave={(v) => saveEmail(s, v)} onCancel={() => setEditing('')} />}
                 <p className="muted">
                   Inscrite le {new Date(s.createdAt).toLocaleDateString('fr-FR')} · {completed} village{completed > 1 ? 's' : ''} réussi{completed > 1 ? 's' : ''}
                 </p>
@@ -110,8 +129,19 @@ export default function AdminPage() {
                     {' · '}<Link to={`/village/${village.id}`}>Voir la fiche</Link>
                   </p>
                 )}
-                {note?.login === s.login && <p className="notice" role="status">🔑 {note.text}</p>}
+                {note?.login === s.login && <p className="notice" role="status">{note.text}</p>}
               </div>
+              {!s.demo && (
+                <ActionMenu
+                  label={`Actions pour ${s.name}`}
+                  disabled={busy}
+                  actions={[
+                    { label: REMOTE ? 'Envoyer un lien de mot de passe' : 'Nouveau mot de passe', onSelect: () => resetPassword(s) },
+                    { label: "Modifier l'e-mail", onSelect: () => setEditing(s.login) },
+                    ...(me?.superAdmin ? [{ label: "Supprimer l'école", danger: true, onSelect: () => remove(s) }] : []),
+                  ]}
+                />
+              )}
               <div className="admin-actions">
                 <label>
                   Droits
@@ -129,11 +159,6 @@ export default function AdminPage() {
                     <input type="checkbox" checked={!!village.approved} disabled={busy} onChange={(e) => { const ok = e.target.checked; run(() => setVillageApproved(village.id, ok)) }} />
                     Fiche validée
                   </label>
-                )}
-                {!s.demo && (
-                  <button className="link" disabled={busy} onClick={() => resetPassword(s)}>
-                    🔑 {REMOTE ? 'Envoyer un lien de mot de passe' : 'Nouveau mot de passe'}
-                  </button>
                 )}
               </div>
             </li>

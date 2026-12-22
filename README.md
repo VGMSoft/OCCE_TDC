@@ -92,7 +92,8 @@ inscrites, avec recherche et filtres, et permet de :
 - rendre un compte **actif ou inactif** : un compte inactif ne peut plus se connecter ;
 - relire une fiche et la **valider** (mode partagé) ;
 - dépanner un **mot de passe oublié** : envoi d'un lien par e-mail (mode partagé) ou création
-  d'un nouveau mot de passe à transmettre à l'école (mode navigateur).
+  d'un nouveau mot de passe à transmettre à l'école (mode navigateur) ;
+- modifier l'**e-mail** d'une école, par le menu « … ».
 
 La fiche d'une école inactive ou redevenue lectrice est masquée, mais conservée.
 
@@ -101,7 +102,8 @@ La fiche d'une école inactive ou redevenue lectrice est masquée, mais conserv�
 Il a tous les droits d'un administrateur et dispose en plus de la page **Super admin**
 (`#/super-admin`) pour gérer les comptes administrateurs : en créer, les activer ou les
 désactiver et, par le menu « … », changer leur mot de passe, modifier leur e-mail ou supprimer
-leur compte définitivement. Un administrateur n'a pas accès à cette page.
+leur compte définitivement. Lui seul peut aussi **supprimer une école**, depuis le menu « … » de
+la page Administration. Un administrateur n'a pas accès à cette page.
 
 > Les mots de passe provisoires `admin_occe` et `super_admin` sont publics (ils sont dans ce
 > dépôt). Ils n'existent qu'en mode navigateur, où ils ne donnent accès qu'aux données de l'appareil.
@@ -234,8 +236,9 @@ erDiagram
 - `schools` contient une ligne par compte, administrateurs compris.
 - Le stockage `fiches` (photos, PDF, sons) n'est pas une table : chaque école y a un dossier
   qui porte son identifiant.
-- Supprimer un compte efface son école, sa fiche et sa progression, mais **pas ses fichiers** :
-  ils sont à supprimer dans *Storage → fiches*.
+- Supprimer une école depuis le site (super administrateur) efface aussi sa fiche, sa progression et ses
+  fichiers. Un compte supprimé directement dans Supabase laisse **ses fichiers** : ils sont à
+  supprimer dans *Storage → fiches*.
 
 ### Règles d'accès et entretien
 

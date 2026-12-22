@@ -53,9 +53,10 @@ export const setAdminActive = async (account_id: string, new_active: boolean) =>
   await sb.rpc('super_set_admin', { account_id, new_active })
 }
 
-export async function setAdminEmail(account_id: string, new_email: string): Promise<void> {
+/** Écoles et administrateurs ont chacun leur fonction : la base vérifie qui a le droit de l'appeler. */
+export async function setAccountEmail({ login, admin }: School, new_email: string): Promise<void> {
   try {
-    await sb.rpc('super_set_admin_email', { account_id, new_email })
+    await sb.rpc(admin ? 'super_set_admin_email' : 'admin_set_school_email', { account_id: login, new_email })
   } catch (e) {
     // 23505 : valeur déjà présente (contrainte d'unicité)
     if ((e as sb.ApiError).code === '23505') throw new Error('Un autre compte utilise déjà cette adresse e-mail.')
@@ -63,7 +64,16 @@ export async function setAdminEmail(account_id: string, new_email: string): Prom
   }
 }
 
-export const deleteAdmin = async (account_id: string) => { await sb.rpc('super_delete_admin', { account_id }) }
+/** Réservé au super administrateur, pour les écoles comme pour les administrateurs. */
+export async function deleteAccount({ login, admin }: School): Promise<void> {
+  if (!admin) {
+    // avant le compte : ensuite, plus rien n'indiquerait à qui sont ces fichiers
+    const [village] = await sb.select<VillageRow>('villages', eq('owner', login))
+    const files = storedFiles(village?.documents ?? [])
+    if (files.length) await sb.removeFiles(files)
+  }
+  await sb.rpc('super_delete_account', { account_id: login })
+}
 
 /** Donne les droits d'administrateur au compte qui vient d'être créé avec cet e-mail. */
 export async function makeAdmin(email: string): Promise<void> {

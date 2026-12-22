@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import ActionMenu from '../components/ActionMenu'
-import { REMOTE, createAdmin, createPassword, deleteAdmin, getAdmins, requestPasswordReset, setAdminActive, setAdminEmail, type Credentials } from '../lib/api'
+import EmailForm from '../components/EmailForm'
+import { REMOTE, createAdmin, createPassword, deleteAccount, getAdmins, requestPasswordReset, setAccountEmail, setAdminActive, type Credentials } from '../lib/api'
 import type { School } from '../lib/types'
 
 const codes = (c: Credentials) => `identifiant : ${c.login}, mot de passe : ${c.password}`
@@ -11,7 +12,7 @@ export default function SuperAdminPage() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   /** Administrateur dont l'e-mail est en cours de modification. */
-  const [editing, setEditing] = useState<{ login: string; email: string } | null>(null)
+  const [editing, setEditing] = useState('')
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
   const [err, setErr] = useState('')
@@ -49,15 +50,15 @@ export default function SuperAdminPage() {
 
   const saveEmail = (a: School, newEmail: string) =>
     run(async () => {
-      await setAdminEmail(a, newEmail)
-      setEditing(null)
-      return `E-mail de ${a.name} modifié.${REMOTE ? ` Il se connecte désormais avec ${newEmail.trim().toLowerCase()}, sans changer de mot de passe.` : ''}`
+      await setAccountEmail(a, newEmail)
+      setEditing('')
+      return `E-mail de ${a.name} modifié.${REMOTE ? ` Il se connecte désormais avec ${newEmail.toLowerCase()}, sans changer de mot de passe.` : ''}`
     })
 
   const remove = (a: School) => {
     if (!window.confirm(`Supprimer définitivement le compte de ${a.name} ? Pour un retrait temporaire, décochez plutôt « Compte actif ».`)) return
     run(async () => {
-      await deleteAdmin(a)
+      await deleteAccount(a)
       return `Compte de ${a.name} supprimé.`
     })
   }
@@ -79,14 +80,8 @@ export default function SuperAdminPage() {
             <div>
               <h2>{a.name}</h2>
               {!REMOTE && <p>Identifiant : <code>{a.login}</code></p>}
-              {editing?.login === a.login ? (
-                <form className="form email-form" onSubmit={(e) => { e.preventDefault(); saveEmail(a, editing.email) }}>
-                  <label>Nouvel e-mail<input type="email" value={editing.email} onChange={(e) => setEditing({ login: a.login, email: e.target.value })} autoFocus required /></label>
-                  <div>
-                    <button className="btn secondary" disabled={busy}>Enregistrer</button>
-                    <button type="button" className="link" onClick={() => setEditing(null)}>Annuler</button>
-                  </div>
-                </form>
+              {editing === a.login ? (
+                <EmailForm email={a.email} disabled={busy} onSave={(v) => saveEmail(a, v)} onCancel={() => setEditing('')} />
               ) : (
                 a.email && <p><a href={`mailto:${a.email}`}>{a.email}</a></p>
               )}
@@ -97,7 +92,7 @@ export default function SuperAdminPage() {
               disabled={busy}
               actions={[
                 { label: REMOTE ? 'Envoyer un lien de mot de passe' : 'Nouveau mot de passe', onSelect: () => resetPassword(a) },
-                { label: "Modifier l'e-mail", onSelect: () => setEditing({ login: a.login, email: a.email }) },
+                { label: "Modifier l'e-mail", onSelect: () => setEditing(a.login) },
                 { label: 'Supprimer le compte', danger: true, onSelect: () => remove(a) },
               ]}
             />

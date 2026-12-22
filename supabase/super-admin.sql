@@ -42,12 +42,13 @@ begin
 end;
 $$;
 
--- Supprime définitivement un compte administrateur (l'école et la progression suivent en cascade).
-create function public.super_delete_admin(account_id uuid) returns void
+-- Supprime définitivement une école ou un administrateur ; fiche et progression suivent en cascade.
+-- Le site efface les fichiers de l'école juste avant (le stockage ne se vide pas en SQL).
+create function public.super_delete_account(account_id uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   if not public.is_super_admin() then raise exception 'Réservé au super administrateur'; end if;
-  if not exists (select 1 from public.schools where id = account_id and admin and not super_admin) then
+  if not exists (select 1 from public.schools where id = account_id and not super_admin) then
     raise exception 'Compte introuvable';
   end if;
   delete from auth.users where id = account_id;
@@ -55,6 +56,13 @@ end;
 $$;
 
 revoke execute on function public.is_super_admin, public.super_set_admin, public.super_set_admin_email,
-  public.super_delete_admin from public, anon;
+  public.super_delete_account from public, anon;
 grant execute on function public.is_super_admin, public.super_set_admin, public.super_set_admin_email,
-  public.super_delete_admin to authenticated;
+  public.super_delete_account to authenticated;
+
+drop policy "supprimer dans son dossier" on storage.objects;
+create policy "supprimer dans son dossier, ou le super administrateur" on storage.objects
+  for delete to authenticated using (
+    bucket_id = 'fiches'
+    and ((storage.foldername(name))[1] = (select auth.uid())::text or (select public.is_super_admin()))
+  );

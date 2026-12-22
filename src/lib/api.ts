@@ -319,22 +319,25 @@ export async function setAdminActive(target: School, active: boolean): Promise<v
   write(K_SCHOOLS, read<School[]>(K_SCHOOLS, []).map((s) => (s.login === target.login && s.admin && !s.superAdmin ? { ...s, active } : s)))
 }
 
-export async function setAdminEmail(target: School, email: string): Promise<void> {
-  await requireSuperAdmin()
-  if (REMOTE) return remote.setAdminEmail(target.login, email)
-  write(
-    K_SCHOOLS,
-    read<School[]>(K_SCHOOLS, []).map((s) => (s.login === target.login && s.admin && !s.superAdmin ? { ...s, email: email.trim() } : s)),
-  )
+/** Un administrateur gère les écoles ; seul le super administrateur gère les administrateurs. */
+const requireRightsOn = (target: School) => (target.admin ? requireSuperAdmin() : requireAdmin())
+const isTarget = (s: School, target: School) => s.login === target.login && !!s.admin === !!target.admin && !s.superAdmin
+
+export async function setAccountEmail(target: School, email: string): Promise<void> {
+  await requireRightsOn(target)
+  if (REMOTE) return remote.setAccountEmail(target, email)
+  write(K_SCHOOLS, read<School[]>(K_SCHOOLS, []).map((s) => (isTarget(s, target) ? { ...s, email } : s)))
 }
 
-export async function deleteAdmin(target: School): Promise<void> {
+/** Supprime définitivement un compte, avec sa fiche, ses fichiers et sa progression. Réservé au super administrateur. */
+export async function deleteAccount(target: School): Promise<void> {
   await requireSuperAdmin()
-  if (REMOTE) return remote.deleteAdmin(target.login)
+  if (REMOTE) return remote.deleteAccount(target)
   const schools = read<School[]>(K_SCHOOLS, [])
-  if (!schools.some((s) => s.login === target.login && s.admin && !s.superAdmin)) throw new Error('Compte introuvable.')
+  if (!schools.some((s) => isTarget(s, target))) throw new Error('Compte introuvable.')
   if (target.login === ADMIN) write(K_REMOVED, [ADMIN])
-  write(K_SCHOOLS, schools.filter((s) => s.login !== target.login))
+  write(K_SCHOOLS, schools.filter((s) => !isTarget(s, target)))
+  write(K_VILLAGES, read<Village[]>(K_VILLAGES, []).filter((v) => v.ownerLogin !== target.login))
   localStorage.removeItem(kProgress(target.login))
 }
 
@@ -343,10 +346,10 @@ export async function deleteAdmin(target: School): Promise<void> {
  * Celui d'un administrateur ne peut être changé que par le super administrateur.
  */
 export async function createPassword(target: School): Promise<Credentials> {
-  await (target.admin ? requireSuperAdmin() : requireAdmin())
+  await requireRightsOn(target)
   const password = randomPassword()
   const passwordHash = await sha256(`${target.login}:${password}`)
-  write(K_SCHOOLS, read<School[]>(K_SCHOOLS, []).map((s) => (s.login === target.login && !!s.admin === !!target.admin ? { ...s, passwordHash } : s)))
+  write(K_SCHOOLS, read<School[]>(K_SCHOOLS, []).map((s) => (isTarget(s, target) ? { ...s, passwordHash } : s)))
   return { login: target.login, password }
 }
 
