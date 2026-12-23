@@ -135,7 +135,7 @@ Les autres comptes ne peuvent pas entrer dans l'espace OCCE.
 
 Sa page **Tous les comptes** (`#/occe/comptes`) rassemble les écoles et les administrateurs OCCE de tous
 les espaces, avec filtres par espace et par type de compte et recherche. Le menu « … » de chaque compte
-permet de voir la fiche, d'ouvrir l'espace et, sans en changer : **nouveau mot de passe**, modification de l'e-mail, du nom et du référent
+permet de voir la fiche (écoles), d'ouvrir l'espace (administrateurs OCCE) et, sans en changer : **nouveau mot de passe**, modification de l'e-mail, du nom et du référent
 (écoles), passage en école auteur ou lectrice, désactivation ou réactivation, suppression. Un formulaire
 en bas de page crée un **admin OCCE** dans l'espace choisi. La page signale aussi les **doublons
 possibles** (même nom, même commune) inscrits avant la règle d'unicité.

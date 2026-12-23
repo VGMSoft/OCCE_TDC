@@ -58,12 +58,10 @@ export default function AllAccountsPage() {
     const who = `${s.name} (${r.name})`
     const active = s.active !== false
     const goTo = (path: string) => () => { window.location.hash = `#/${r.id}${path}` }
-    const links = [
-      // la fiche d'une école démo masquée n'est pas consultable dans son espace
-      ...(row.village && !row.hidden ? [{ label: 'Voir la fiche', onSelect: goTo(`/village/${row.village.id}`) }] : []),
-      { label: `Ouvrir l'espace ${r.name}`, onSelect: goTo('/admin') },
-    ]
-    if (s.demo) return links
+    const openSpace = { label: `Ouvrir l'espace ${r.name}`, onSelect: goTo('/admin') }
+    // la fiche d'une école démo masquée n'est pas consultable dans son espace
+    const sheet = row.village && !row.hidden ? [{ label: 'Voir la fiche', onSelect: goTo(`/village/${row.village.id}`) }] : []
+    if (s.demo) return sheet
     const password = {
       label: 'Nouveau mot de passe',
       onSelect: () => {
@@ -96,7 +94,7 @@ export default function AllAccountsPage() {
         })
       },
     }
-    if (s.admin) return [...links, password, email, toggle, remove]
+    if (s.admin) return [openSpace, password, email, toggle, remove]
     const role = {
       label: s.role === 'auteur' ? 'Passer en école lectrice' : 'Passer en école auteur',
       onSelect: () =>
@@ -106,7 +104,7 @@ export default function AllAccountsPage() {
           return next === 'auteur' ? 'Droits : école auteur (et lectrice).' : 'Droits : école lectrice. Sa fiche est masquée, mais conservée.'
         }),
     }
-    return [...links, password, email, { label: 'Modifier le nom et le référent', onSelect: () => setEditing({ id, what: 'info' }) }, role, toggle, remove]
+    return [...sheet, password, email, { label: 'Modifier le nom et le référent', onSelect: () => setEditing({ id, what: 'info' }) }, role, toggle, remove]
   }
 
   /** Écoles d'un même espace portant le même nom dans la même commune (inscrites avant la règle d'unicité). */
@@ -188,6 +186,7 @@ export default function AllAccountsPage() {
                 const id = `${region.id}:${s.login}`
                 const twin = twins.has(id)
                 const open = editing?.id === id || note?.id === id
+                const actions = actionsFor(r, id)
                 return (
                   <Fragment key={id}>
                   <tr className={`${isActive(r) ? '' : 'inactive'} ${open ? 'has-detail' : ''}`}>
@@ -208,7 +207,7 @@ export default function AllAccountsPage() {
                     <td>{r.hidden ? 'Masquée' : s.sample ? 'Contenu fourni' : isActive(r) ? 'Actif' : 'Inactif'}</td>
                     <td>{s.admin || s.sample ? '–' : r.completed}</td>
                     <td className="actions-cell">
-                      <ActionMenu label={`Actions pour ${s.name} (${region.name})`} disabled={busy} actions={actionsFor(r, id)} />
+                      {actions.length > 0 && <ActionMenu label={`Actions pour ${s.name} (${region.name})`} disabled={busy} actions={actions} />}
                     </td>
                   </tr>
                   {open && (
