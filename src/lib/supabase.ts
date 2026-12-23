@@ -107,6 +107,9 @@ export async function signUp(email: string, password: string, data: object): Pro
     const code = (e as ApiError).code
     if (code === 'user_already_exists' || code === 'email_exists') throw new Error('Une école est déjà inscrite avec cette adresse e-mail.')
     if (code.startsWith('over_')) throw new Error("Trop d'inscriptions en peu de temps : réessayez dans quelques minutes.")
+    // erreur de la base à la création de l'école : en pratique, le couple nom + commune existe déjà
+    if (code === 'unexpected_failure')
+      throw new Error("Inscription impossible : une école portant ce nom est sans doute déjà inscrite dans cette commune. Précisez le nom de votre école ou contactez l'OCCE.")
     throw e
   }
 }

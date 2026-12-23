@@ -11,6 +11,7 @@ import VillagePage from './pages/VillagePage'
 import MyVillagePage from './pages/MyVillagePage'
 import AdminPage from './pages/AdminPage'
 import SuperAdminPage from './pages/SuperAdminPage'
+import AllAccountsPage from './pages/AllAccountsPage'
 import DashboardPage from './pages/DashboardPage'
 import AboutPage from './pages/AboutPage'
 
@@ -35,6 +36,7 @@ export default function App() {
           <Route path="/ma-fiche" element={<Protected><MyVillagePage /></Protected>} />
           <Route path="/admin" element={<Protected admin><AdminPage /></Protected>} />
           <Route path="/super-admin" element={<Protected superAdmin><SuperAdminPage /></Protected>} />
+          <Route path="/comptes" element={<Protected superAdmin><AllAccountsPage /></Protected>} />
           <Route path="/tableau-de-bord" element={<Protected><DashboardPage /></Protected>} />
           <Route path="/connexion" element={<LoginPage />} />
           <Route path="/mot-de-passe-oublie" element={<ForgotPasswordPage />} />

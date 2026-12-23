@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import ActionMenu from '../components/ActionMenu'
+import { region } from '../lib/regions'
 import EmailForm from '../components/EmailForm'
 import { REMOTE, createAdmin, createPassword, deleteAccount, getAdmins, requestPasswordReset, setAccountEmail, setAdminActive, type Credentials } from '../lib/api'
 import type { School } from '../lib/types'
@@ -65,8 +67,11 @@ export default function SuperAdminPage() {
 
   return (
     <div className="page">
-      <h1>Super administration</h1>
-      <p>Gérez ici les comptes administrateurs de l'OCCE. Les écoles se gèrent dans « Administration ».</p>
+      <h1>Super administration · {region().name}</h1>
+      <p>
+        Gérez ici les comptes administrateurs de l'espace {region().name}. Les écoles se gèrent dans « Administration ».
+        Les comptes des trois espaces sont rassemblés dans <Link to="/comptes">Tous les comptes</Link>.
+      </p>
       {!REMOTE && <p className="notice">Mode navigateur : ces comptes n'existent que sur cet appareil.</p>}
       {note && <p className="notice" role="status">{note}</p>}
       {err && <p className="error" role="alert">{err}</p>}

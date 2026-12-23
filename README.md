@@ -16,8 +16,8 @@ d'un **espace** cloisonné :
 | Bretagne | `#/bretagne/…` | *Tro ar skolioù* | breton (`br`) | `admin_occebzh` |
 
 Chaque espace a sa carte, ses villages fournis (`public/data/<espace>/villages.json`), ses
-écoles, ses fiches, sa progression, son tableau de bord, son administrateur et son super
-administrateur (`super_admin`). Rien ne passe d'un espace à l'autre : une école inscrite en
+écoles, ses fiches, sa progression, son tableau de bord et son administrateur OCCE. Seul le
+**super administrateur** (`super_admin`) est commun aux trois espaces. Rien ne passe d'un espace à l'autre : une école inscrite en
 Bretagne n'existe pas en Corse. La configuration de chaque espace (titres, langue, emprise de
 la carte, communes autorisées, couleurs…) est dans [`src/lib/regions.ts`](src/lib/regions.ts) :
 ajouter un espace revient à y ajouter une entrée, un fichier de villages et un drapeau
@@ -52,7 +52,9 @@ Le site fonctionne dans l'un de ces deux modes, choisi au moment du build :
 ## Le jeu
 
 1. Une école s'inscrit comme **école lectrice** ou **école auteur** (qui est aussi lectrice) et reçoit
-   un identifiant et un mot de passe, affichés une seule fois.
+   un identifiant et un mot de passe, affichés une seule fois. Une école est identifiée par son
+   **nom et sa commune** : deux écoles d'une même commune doivent porter des noms différents
+   (comparaison sans majuscules, accents ni ponctuation).
 2. Elle arrive sur la **carte de son espace** avec des punaises : une seule est active au départ.
 3. En cliquant sur la punaise, elle ouvre l'**espace documentaire** du village
    (histoire, géographie, école, particularité, document audio/vidéo dans la langue régionale).
@@ -125,7 +127,16 @@ La fiche d'une école inactive ou redevenue lectrice est masquée, mais conserv�
 
 ### Super administrateur
 
-Il a tous les droits d'un administrateur et dispose en plus de la page **Super admin**
+Le super administrateur est **commun aux trois espaces** : il se connecte depuis n'importe quel espace
+avec `super_admin` et reste connecté dans les autres. Sa page **Tous les comptes** (`#/<espace>/comptes`)
+rassemble les écoles et les administrateurs OCCE de tous les espaces, avec filtres par espace et par type
+de compte, recherche, et un lien « Gérer » vers l'espace concerné. Elle signale aussi les **doublons
+possibles** (même nom, même commune) inscrits avant la règle d'unicité.
+
+En mode navigateur, l'ancien `super_admin` de l'espace Corse est repris (avec son mot de passe, s'il avait
+été changé) ; ceux créés dans les autres espaces disparaissent.
+
+Il a tous les droits d'un administrateur et dispose en plus, dans chaque espace, de la page **Super admin**
 (`#/super-admin`) pour gérer les comptes administrateurs : en créer, les activer ou les
 désactiver et, par le menu « … », changer leur mot de passe, modifier leur e-mail ou supprimer
 leur compte définitivement. Lui seul peut aussi **supprimer une école**, depuis le menu « … » de
@@ -193,9 +204,9 @@ src/
   lib/files.ts        préparation des photos et des enregistrements
   lib/useMediaUrl.ts  adresse affichable d'un média
   components/         carte (RegionMap), drapeaux, choix de commune, QCM, documents, éditeurs, en-tête
-  pages/              accueil (drapeaux), connexion, inscription, carte, village, ma fiche, tableau de bord, administration, super admin, mot de passe, le jeu
+  pages/              accueil (drapeaux), tous les comptes (super admin), connexion, inscription, carte, village, ma fiche, tableau de bord, administration, super admin, mot de passe, le jeu
 public/data/<espace>/ contenu des villages fournis avec le site
-supabase/             base du mode partagé : schema.sql (tables, droits, fichiers), admin.sql et super-admin.sql (OCCE)
+supabase/             base du mode partagé : schema.sql (tables, droits, fichiers), admin.sql et super-admin.sql (OCCE), unique-school.sql (école unique par commune)
 ```
 
 ## Serveur partagé (Supabase)
@@ -211,7 +222,10 @@ Pour passer du mode navigateur au mode partagé :
 1. Créer un projet sur [supabase.com](https://supabase.com), dans une région de l'Union européenne.
 2. **SQL Editor** : coller et exécuter [`supabase/schema.sql`](supabase/schema.sql),
    puis [`supabase/admin.sql`](supabase/admin.sql), puis
-   [`supabase/super-admin.sql`](supabase/super-admin.sql) (une seule fois chacun, dans cet ordre).
+   [`supabase/super-admin.sql`](supabase/super-admin.sql), puis
+   [`supabase/unique-school.sql`](supabase/unique-school.sql) (une seule fois chacun, dans cet ordre).
+   Ce dernier interdit deux écoles de même nom dans la même commune ; sur une base existante, il
+   échoue tant que des doublons existent.
 3. **Authentication → Sign In / Providers → Email** : désactiver *Confirm email*, ou bien
    configurer un serveur SMTP. Le service d'e-mail intégré de Supabase n'écrit qu'aux
    membres du projet : sans l'un des deux, les écoles ne peuvent pas s'inscrire.

@@ -29,11 +29,12 @@ export default function Header() {
             <NavLink to="/" end>Carte</NavLink>
             {school.admin && <NavLink to="/admin">Administration</NavLink>}
             {school.superAdmin && <NavLink to="/super-admin">Super admin</NavLink>}
+            {school.superAdmin && <NavLink to="/comptes">Tous les comptes</NavLink>}
             {!school.demo && !school.admin && <NavLink to="/ma-fiche">Ma fiche</NavLink>}
             <NavLink to="/tableau-de-bord">Tableau de bord</NavLink>
             <NavLink to="/a-propos">Le jeu</NavLink>
             <span className="who" title={`Identifiant : ${REMOTE ? school.email : school.login}`}>
-              🏫 {school.name} · <b>{done}/{playable.length}</b> villages
+              {school.admin ? '🛡️' : '🏫'} {school.name}{!school.admin && <> · <b>{done}/{playable.length}</b> villages</>}
             </span>
             <button className="btn ghost" onClick={() => { logout(); nav('/connexion') }}>Déconnexion</button>
           </>

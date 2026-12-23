@@ -11,8 +11,8 @@
 import type { Commune, Progress, QuizAttempt, School, Village, VillageContent, VillageDocument } from './types'
 import { DOC_LABELS, REQUIRED_DOCS } from './types'
 import * as remote from './remote'
-import { REMOTE, setRemoteEnabled, signIn, signOut, signUp } from './supabase'
-import { region, setActiveRegion, type Region } from './regions'
+import { CONFIGURED, REMOTE, setRemoteEnabled, signIn, signOut, signUp } from './supabase'
+import { REGIONS, REGION_IDS, region, setActiveRegion, type Region } from './regions'
 
 export { REMOTE }
 export { canSetPassword, linkExpired, requestPasswordReset, setNewPassword } from './supabase'
@@ -24,13 +24,16 @@ export function openRegion(r: Region) {
 }
 
 /** Clé de stockage propre à l'espace en cours. */
-const key = (name: string) => `${region().storagePrefix}${name}`
-const K_SCHOOLS = () => key('schools')
-const K_VILLAGES = () => key('villages')
+const key = (name: string, r: Region = region()) => `${r.storagePrefix}${name}`
+const K_SCHOOLS = (r?: Region) => key('schools', r)
+const K_VILLAGES = (r?: Region) => key('villages', r)
 /** Comptes fournis que le super administrateur a supprimés : à ne pas recréer. */
-const K_REMOVED = () => key('removed-accounts')
+const K_REMOVED = (r?: Region) => key('removed-accounts', r)
 const K_SESSION = () => key('session')
-const kProgress = (login: string) => key(`progress:${login}`)
+const kProgress = (login: string, r?: Region) => key(`progress:${login}`, r)
+/** Super administrateur commun à tous les espaces (mode navigateur) et sa session. */
+const K_SUPER = 'occe-tdc:global:super-admin'
+const K_SUPER_SESSION = 'occe-tdc:global:session'
 /** Identifiants provisoires de l'OCCE (mot de passe identique), en mode navigateur uniquement. */
 const SUPER_ADMIN = 'super_admin'
 const ADMIN = () => region().adminLogin
@@ -116,8 +119,9 @@ export async function createMyVillage(commune: Commune): Promise<void> {
   const school = await currentSchool()
   if (!school || school.demo || school.admin) throw new Error('Connectez-vous avec le compte de votre école.')
   if (school.role !== 'auteur' && school.roleLocked) throw new Error("L'OCCE a retiré le droit auteur à votre école.")
-  await addVillage(school, commune)
   const schools = read<School[]>(K_SCHOOLS(), [])
+  assertUniqueSchool(schools, school.name, commune, school.login)
+  await addVillage(school, commune)
   write(
     K_SCHOOLS(),
     schools.map((s) =>
@@ -144,23 +148,25 @@ export async function saveVillage(villageId: string, content: VillageContent): P
 /* ------------------------------------------------------------------- écoles */
 
 /** Comptes fournis en mode navigateur : la démonstration et l'administration (provisoire). */
-async function ensureBuiltInAccounts() {
-  let schools = read<School[]>(K_SCHOOLS(), [])
-  const { adminLogin, occe, seat } = region()
+async function ensureBuiltInAccounts(r: Region = region()) {
+  await ensureSuperAdmin()
+  // le super administrateur n'appartient plus à un espace : il est commun (voir ensureSuperAdmin)
+  let schools = read<School[]>(K_SCHOOLS(r), []).filter((s) => !s.superAdmin)
+  const before = read<School[]>(K_SCHOOLS(r), []).length
+  const { adminLogin, occe, seat } = r
   // l'ancien « admin_occe » de Corse (mot de passe provisoire inchangé) devient admin_occe2A
   const legacy = schools.find((s) => s.login === LEGACY_ADMIN && s.admin && !s.superAdmin)
   const migrate = legacy && legacy.passwordHash === (await sha256(`${LEGACY_ADMIN}:${LEGACY_ADMIN}`))
   if (migrate) schools = schools.filter((s) => s !== legacy)
-  const builtIn: Pick<School, 'login' | 'name' | 'teacher' | 'demo' | 'admin' | 'superAdmin'>[] = [
-    { login: SUPER_ADMIN, name: `Super administrateur ${occe}`, teacher: '', admin: true, superAdmin: true },
+  const builtIn: Pick<School, 'login' | 'name' | 'teacher' | 'demo' | 'admin'>[] = [
     { login: adminLogin, name: occe, teacher: '', admin: true },
     { login: 'demo', name: 'École de démonstration', teacher: 'Compte de test', demo: true },
   ]
-  const removed = read<string[]>(K_REMOVED(), [])
+  const removed = read<string[]>(K_REMOVED(r), [])
   if (removed.includes(LEGACY_ADMIN)) removed.push(adminLogin)
   const missing = builtIn.filter((b) => !removed.includes(b.login) && !schools.some((s) => s.login === b.login))
   if (!missing.length) {
-    if (migrate) write(K_SCHOOLS(), schools)
+    if (schools.length !== before) write(K_SCHOOLS(r), schools)
     return
   }
   for (const account of missing)
@@ -172,7 +178,31 @@ async function ensureBuiltInAccounts() {
       passwordHash: await sha256(`${account.login}:${account.login}`),
       createdAt: new Date().toISOString(),
     })
-  write(K_SCHOOLS(), schools)
+  write(K_SCHOOLS(r), schools)
+}
+
+/**
+ * Super administrateur commun aux espaces. Créé une seule fois, en reprenant le compte
+ * `super_admin` de l'espace Corse s'il existe (pour garder un mot de passe déjà changé).
+ */
+async function ensureSuperAdmin(): Promise<School> {
+  const existing = read<School | null>(K_SUPER, null)
+  if (existing) return existing
+  const corse = read<School[]>(K_SCHOOLS(REGIONS.corse), []).find((s) => s.login === SUPER_ADMIN && s.superAdmin)
+  const account: School = {
+    login: SUPER_ADMIN,
+    name: 'Super administrateur OCCE',
+    commune: 'OCCE',
+    teacher: '',
+    email: corse?.email ?? '',
+    role: 'lectrice',
+    admin: true,
+    superAdmin: true,
+    passwordHash: corse?.passwordHash ?? (await sha256(`${SUPER_ADMIN}:${SUPER_ADMIN}`)),
+    createdAt: corse?.createdAt ?? new Date().toISOString(),
+  }
+  write(K_SUPER, account)
+  return account
 }
 
 /** Toutes les écoles et leur progression, pour le tableau de bord. */
@@ -229,6 +259,7 @@ export async function registerSchool({ place, ...input }: RegisterInput): Promis
   }
   await ensureBuiltInAccounts()
   const schools = read<School[]>(K_SCHOOLS(), [])
+  assertUniqueSchool(schools, input.name, { name: input.commune, code: place?.code })
   const base = slug(input.commune)
   let login = base
   for (let i = 2; schools.some((s) => s.login === login); i++) login = `${base}${i}`
@@ -258,6 +289,13 @@ export async function login(loginName: string, password: string): Promise<School
     throw new Error(INACTIVE)
   }
   await ensureBuiltInAccounts()
+  if (l === SUPER_ADMIN) {
+    const sa = await ensureSuperAdmin()
+    if (sa.passwordHash !== (await sha256(`${SUPER_ADMIN}:${password}`))) return null
+    localStorage.removeItem(K_SESSION())
+    write(K_SUPER_SESSION, SUPER_ADMIN)
+    return sa
+  }
   // identifiant sans tenir compte des majuscules (admin_occe2A)
   const found = read<School[]>(K_SCHOOLS(), []).find((s) => s.login.toLowerCase() === l)
   const school = found && found.passwordHash === (await sha256(`${found.login}:${password}`)) ? found : undefined
@@ -269,14 +307,44 @@ export async function login(loginName: string, password: string): Promise<School
 export function logout() {
   if (REMOTE) return signOut()
   localStorage.removeItem(K_SESSION())
+  // le super administrateur est connecté dans tous les espaces : il se déconnecte partout
+  localStorage.removeItem(K_SUPER_SESSION)
 }
 
 export async function currentSchool(): Promise<School | null> {
+  if (!REMOTE && read<string | null>(K_SUPER_SESSION, null)) return ensureSuperAdmin()
   const l = read<string | null>(K_SESSION(), null)
   const school = REMOTE ? await remote.currentSchool() : read<School[]>(K_SCHOOLS(), []).find((s) => s.login === l)
   if (school?.active !== false) return school ?? null
   logout()
   return null
+}
+
+/* ------------------------------------------------------- unicité des écoles */
+
+/** Nom ou commune comparables : sans accents, majuscules, ponctuation ni espaces en trop. */
+const normalize = (s: string) =>
+  s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+
+/** Vrai si les deux écoles portent le même nom dans la même commune (code Insee, sinon nom de commune). */
+export function sameSchool(a: { name: string; commune: string; communeCode?: string }, b: { name: string; commune: string; communeCode?: string }): boolean {
+  if (normalize(a.name) !== normalize(b.name)) return false
+  return a.communeCode && b.communeCode ? a.communeCode === b.communeCode : normalize(a.commune) === normalize(b.commune)
+}
+
+/**
+ * Une école est identifiée par son nom et sa commune : deux écoles d'une même commune
+ * doivent avoir des noms différents (« École du Centre », « École des Cannes »…).
+ */
+function assertUniqueSchool(schools: School[], name: string, commune: { name: string; code?: string }, self?: string) {
+  const twin = schools.find(
+    (s) => !s.admin && !s.demo && s.login !== self && sameSchool(s, { name, commune: commune.name, communeCode: commune.code }),
+  )
+  if (twin)
+    throw new Error(
+      `Une école « ${twin.name} » est déjà inscrite à ${twin.commune}. Si c'est la vôtre, connectez-vous ` +
+        "(ou demandez un nouveau mot de passe à l'OCCE) ; sinon, précisez le nom de votre école.",
+    )
 }
 
 /* ------------------------------------------------------------ administration */
@@ -389,6 +457,43 @@ export async function createPassword(target: School): Promise<Credentials> {
 /** Mode partagé seulement : en mode navigateur, les fiches ne sont pas soumises à validation. */
 export const setVillageApproved = (villageId: string, approved: boolean): Promise<void> =>
   remote.setVillageApproved(villageId, approved)
+
+/** Un compte, avec son espace, pour la vue d'ensemble du super administrateur. */
+export interface AccountRow {
+  region: Region
+  school: School
+  village: Village | null
+  completed: number
+}
+
+/**
+ * Tous les comptes de tous les espaces (écoles et administrateurs de l'OCCE), en mode navigateur.
+ * Un espace branché sur le serveur n'est pas lu ici : ses comptes se consultent dans l'espace.
+ */
+export async function getAllAccounts(): Promise<{ rows: AccountRow[]; remoteRegions: Region[] }> {
+  await requireSuperAdmin()
+  const rows: AccountRow[] = []
+  const remoteRegions: Region[] = []
+  for (const id of REGION_IDS) {
+    const r = REGIONS[id]
+    if (r.remote && CONFIGURED) {
+      remoteRegions.push(r)
+      continue
+    }
+    await ensureBuiltInAccounts(r)
+    const villages = read<Village[]>(K_VILLAGES(r), [])
+    for (const school of read<School[]>(K_SCHOOLS(r), [])) {
+      const progress = read<Progress>(kProgress(school.login, r), emptyProgress())
+      rows.push({
+        region: r,
+        school,
+        village: villages.find((v) => v.ownerLogin === school.login) ?? null,
+        completed: Object.keys(progress.completed ?? {}).length,
+      })
+    }
+  }
+  return { rows, remoteRegions }
+}
 
 /* --------------------------------------------------------------- progression */
 

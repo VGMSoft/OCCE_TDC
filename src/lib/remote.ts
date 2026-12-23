@@ -39,7 +39,15 @@ export async function getVillages(): Promise<Village[]> {
   return (await sb.getSession()) ? (await sb.select<VillageRow>('villages')).map(toVillage) : []
 }
 
-export const createMyVillage = async (place: Commune) => { await sb.rpc('create_my_village', { place }) }
+export async function createMyVillage(place: Commune): Promise<void> {
+  try {
+    await sb.rpc('create_my_village', { place })
+  } catch (e) {
+    // 23505 : une autre école de cette commune porte déjà ce nom (supabase/unique-school.sql)
+    if ((e as sb.ApiError).code === '23505') throw new Error(`Une autre école porte déjà ce nom à ${place.name} : demandez à l'OCCE de préciser le nom de votre école.`)
+    throw e
+  }
+}
 
 export const setSchoolRights = async (school_id: string, new_role: School['role'], new_active: boolean) => {
   await sb.rpc('admin_set_school', { school_id, new_role, new_active })
