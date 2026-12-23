@@ -303,3 +303,11 @@ button.remove:hover, button.remove:focus-visible { background: #fdecee; }
 .settings .check { display: flex; align-items: center; gap: .6rem; font-weight: 600; }
 .settings .check input { width: 1.2rem; height: 1.2rem; flex: none; }
 .settings .hint { margin-top: .4rem; }
+
+/* page de connexion */
+.btn.outline { background: #fff; color: var(--mer); border: 2px solid var(--mer); }
+.other-space { margin-bottom: 1.2rem; }
+.login-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: .8rem; margin-top: .4rem; }
+.login-actions .btn { padding-inline: .5rem; font-family: inherit; line-height: 1.4; text-align: center; border: 2px solid var(--mer); }
+.login-actions button.btn { border-color: transparent; background-clip: border-box; }
+.forgot { justify-self: center; padding: .3rem; }

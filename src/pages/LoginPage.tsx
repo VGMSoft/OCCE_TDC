@@ -6,7 +6,7 @@ import { useRegion } from '../lib/regions'
 import Flag from '../components/Flag'
 
 export default function LoginPage() {
-  const { login, settings } = useGame()
+  const { login } = useGame()
   const nav = useNavigate()
   const loc = useLocation() as { state?: { from?: string; login?: string; message?: string } }
   const [l, setL] = useState(loc.state?.login ?? '')
@@ -16,6 +16,7 @@ export default function LoginPage() {
 
   return (
     <div className="page narrow">
+      <a className="btn outline other-space" href="#/">← Choisir un autre espace</a>
       <div className="login-head">
         <Flag region={r.id} className="login-flag" />
         <div>
@@ -41,13 +42,13 @@ export default function LoginPage() {
       >
         <label>{REMOTE ? "E-mail de l'école" : 'Identifiant'}<input value={l} onChange={(e) => setL(e.target.value)} autoComplete="username" required /></label>
         <label>Mot de passe<input type="password" value={p} onChange={(e) => setP(e.target.value)} autoComplete="current-password" required /></label>
-        {err && <p className="error">{err}</p>}
-        <button className="btn big">Entrer sur la carte</button>
+        {err && <p className="error" role="alert">{err}</p>}
+        <div className="login-actions">
+          <Link className="btn big outline" to="/inscription">S'inscrire</Link>
+          <button className="btn big">Se connecter</button>
+        </div>
+        <Link className="forgot" to="/mot-de-passe-oublie">Mot de passe oublié ?</Link>
       </form>
-      <p><Link to="/mot-de-passe-oublie">Mot de passe oublié ?</Link></p>
-      <p>Pas encore inscrit ? <Link to="/inscription">Inscrire mon école comme « école lectrice »</Link></p>
-      {!REMOTE && settings.showDemo && <p className="muted">Pour essayer : identifiant <code>demo</code>, mot de passe <code>demo</code>.</p>}
-      <p className="muted"><a href="#/">← Choisir un autre espace</a></p>
     </div>
   )
 }
