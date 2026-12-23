@@ -278,8 +278,9 @@ button.remove:hover, button.remove:focus-visible { background: #fdecee; }
 .accounts tr.detail-row .notice { margin: .3rem 0; overflow-wrap: anywhere; }
 .accounts tr.detail-row .form { max-width: 460px; }
 /* espace OCCE neutre (super administration) : gris, sans drapeau */
-.occe-logo { display: inline-grid; place-items: center; width: 52px; height: 34px; border-radius: 4px; background: #fff; color: #4b5560; font: 800 .8rem/1 system-ui, sans-serif; letter-spacing: .08em; text-decoration: none; box-shadow: 0 0 0 1px rgba(255,255,255,.6); }
-.login-head .occe-logo { width: 84px; height: 56px; font-size: 1.05rem; background: #4b5560; color: #fff; }
+.occe-logo { display: inline-grid; place-items: center; width: 52px; height: 34px; padding: 2px; border-radius: 4px; background: #fff; text-decoration: none; box-shadow: 0 0 0 1px rgba(255,255,255,.6); box-sizing: border-box; }
+.occe-logo svg { width: 100%; height: 100%; display: block; }
+.login-head .occe-logo { width: 84px; height: 56px; padding: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
 /* menu « Administration » de la page d'accueil */
 .home-admin { position: fixed; top: 1rem; right: 1rem; z-index: 10; }
 .home-admin summary { list-style: none; cursor: pointer; padding: .45rem .9rem; border: 1px solid #cfd4d9; border-radius: 999px; background: #fff; color: var(--granit); font-size: .9rem; font-weight: 600; }
@@ -293,5 +294,5 @@ button.remove:hover, button.remove:focus-visible { background: #fdecee; }
 .home-admin b { display: block; font-size: .92rem; }
 .home-admin small { display: block; color: var(--granit); font-size: .78rem; }
 .new-admin { max-width: 560px; }
-.occe-logo.mini-logo { width: 24px; height: 16px; font-size: .38rem; letter-spacing: .02em; background: #4b5560; color: #fff; box-shadow: none; border-radius: 3px; flex: none; }
+.occe-logo.mini-logo { width: 24px; height: 16px; padding: 0; box-shadow: none; border-radius: 0; background: none; flex: none; }
 .home-admin .mini-flag { margin-right: 0; flex: none; }

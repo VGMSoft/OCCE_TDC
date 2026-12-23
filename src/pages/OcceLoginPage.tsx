@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import OcceLogo from '../components/OcceLogo'
 import { useGame } from '../lib/game'
 import { REGIONS, REGION_IDS } from '../lib/regions'
 
@@ -14,7 +15,7 @@ export default function OcceLoginPage() {
   return (
     <div className="page narrow">
       <div className="login-head">
-        <span className="occe-logo login-flag" aria-hidden="true">OCCE</span>
+        <span className="occe-logo login-flag"><OcceLogo /></span>
         <div>
           <h1>Connexion · Espace OCCE</h1>
           <p className="muted">Super administration des trois espaces</p>

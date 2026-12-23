@@ -3,6 +3,7 @@ import { HashRouter, Navigate, NavLink, Route, Routes, useNavigate } from 'react
 import { openOcceSpace } from './lib/api'
 import { GameProvider, useGame } from './lib/game'
 import { REGIONS, REGION_IDS } from './lib/regions'
+import OcceLogo from './components/OcceLogo'
 import AllAccountsPage from './pages/AllAccountsPage'
 import OcceLoginPage from './pages/OcceLoginPage'
 
@@ -13,7 +14,7 @@ function OcceHeader() {
   return (
     <header className="topbar occe-bar">
       <div className="brand-wrap">
-        <a href="#/" className="brand-home occe-logo" title="Page d'accueil (tous les espaces)">OCCE</a>
+        <a href="#/" className="brand-home occe-logo" title="Page d'accueil (tous les espaces)"><OcceLogo title="OCCE" /></a>
         <NavLink to="/" className="brand">
           <span>
             <strong>Espace OCCE</strong>
