@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import Flag from '../components/Flag'
+import OcceLogo from '../components/OcceLogo'
 import { REGIONS, REGION_IDS } from '../lib/regions'
 
 /** Menu « Administration » : espace OCCE (super admin) et administration de chaque espace. */
@@ -21,7 +22,7 @@ function AdminMenu() {
     <details className="home-admin" ref={menu}>
       <summary>Administration</summary>
       <ul>
-        <li><a href="#/occe/connexion"><span className="occe-logo mini-logo" aria-hidden="true">OCCE</span><span><b>Espace OCCE</b><small>Super administration · tous les espaces</small></span></a></li>
+        <li><a href="#/occe/connexion"><span className="occe-logo mini-logo"><OcceLogo /></span><span><b>Espace OCCE</b><small>Super administration · tous les espaces</small></span></a></li>
         {REGION_IDS.map((id) => (
           <li key={id}>
             <a href={`#/${id}/connexion`}>
