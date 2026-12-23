@@ -229,3 +229,27 @@ button.remove:hover, button.remove:focus-visible { background: #fdecee; }
 .email-form { margin: .6rem 0; }
 .email-form > div { display: flex; align-items: center; gap: 1rem; }
 @media (max-width: 700px) { .with-menu .admin-actions { padding-right: 0; } }
+
+/* ------------------------------------------------ espaces et page d'accueil */
+.brand-wrap { display: flex; align-items: center; gap: .7rem; }
+.brand-home { display: flex; }
+.brand-flag { width: 42px; height: auto; border-radius: 3px; box-shadow: 0 0 0 1px rgba(255,255,255,.6); }
+.login-head { display: flex; align-items: center; gap: 1rem; }
+.login-head h1 { margin: 0; }
+.login-head p { margin: .2rem 0 0; }
+.login-flag { width: 84px; height: auto; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,.25); flex: none; }
+
+.home { max-width: 1050px; margin: 0 auto; padding: 2.5rem 1.2rem 4rem; }
+.home-head { text-align: center; margin-bottom: 2rem; }
+.home-head h1 { font-size: 2.4rem; margin: 0 0 .5rem; color: var(--mer); }
+.home-head p { font-size: 1.15rem; max-width: 640px; margin: 0 auto; }
+.home-flags { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.4rem; }
+.flag-card {
+  display: grid; justify-items: center; gap: .45rem; padding: 1.4rem 1.2rem; background: #fff; border-radius: var(--radius);
+  box-shadow: 0 1px 6px rgba(0,0,0,.1); text-decoration: none; color: inherit; border: 2px solid transparent; transition: transform .15s, border-color .15s;
+}
+.flag-card:hover, .flag-card:focus-visible { transform: translateY(-3px); border-color: var(--accent); }
+.flag-card .flag { height: 150px; width: auto; max-width: 100%; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+.flag-name { font-size: 1.5rem; font-weight: 700; }
+.flag-title { font-style: italic; color: var(--granit); }
+.flag-card .btn { background: var(--accent); margin-top: .4rem; }

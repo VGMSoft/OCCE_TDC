@@ -1,12 +1,13 @@
 import Media from './Media'
 import PdfLink from './PdfLink'
 import { DOC_LABELS, type VillageDocument } from '../lib/types'
+import { region } from '../lib/regions'
 
 export default function DocumentView({ doc }: { doc: VillageDocument }) {
   const meta = DOC_LABELS[doc.kind] ?? DOC_LABELS.autre
   return (
     <article className="doc" lang={doc.lang}>
-      <p className="doc-kind">{meta.icon} {meta.label}{doc.lang === 'co' && doc.kind !== 'langue-corse' && ' · lingua corsa'}</p>
+      <p className="doc-kind">{meta.icon} {meta.label}{doc.lang === region().language.code && doc.kind !== 'langue-corse' && ` · ${region().language.docLabel}`}</p>
       <h2>{doc.title}</h2>
       {doc.images?.length ? (
         <div className="doc-images">
@@ -30,7 +31,7 @@ export default function DocumentView({ doc }: { doc: VillageDocument }) {
             <div className="img-placeholder">🎙️ Enregistrement {doc.media.type === 'video' ? 'vidéo' : 'audio'} des élèves à venir</div>
           )}
           {doc.media.transcript && (
-            <blockquote lang="co">{doc.media.transcript}</blockquote>
+            <blockquote lang={region().language.code}>{doc.media.transcript}</blockquote>
           )}
           {doc.media.translation && (
             <details>

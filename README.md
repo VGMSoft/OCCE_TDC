@@ -1,7 +1,31 @@
-# U giru di e scole – Le tour de Corse des écoles (OCCE 2A)
+# Le tour des écoles (OCCE) – Corse, Pays basque, Bretagne
 
-Jeu sérieux participatif et coopératif de découverte de la Corse, d'après le
-[cahier des charges](docs/cahier-des-charges.md) de l'OCCE de Corse-du-Sud.
+Jeu sérieux participatif et coopératif de découverte d'un territoire et de sa langue
+régionale, d'après le [cahier des charges](docs/cahier-des-charges.md) de l'OCCE de
+Corse-du-Sud.
+
+## Les espaces
+
+La page d'accueil (`#/`) présente trois drapeaux. Chacun mène à la page de connexion
+d'un **espace** cloisonné :
+
+| Espace | Adresse | Jeu | Langue | Administrateur OCCE |
+|---|---|---|---|---|
+| Corse | `#/corse/…` | *U giru di e scole* | corse (`co`) | `admin_occe2A` |
+| Pays basque | `#/pays-basque/…` | *Eskolen itzulia* | basque (`eu`) | `admin_occe64` |
+| Bretagne | `#/bretagne/…` | *Tro ar skolioù* | breton (`br`) | `admin_occebzh` |
+
+Chaque espace a sa carte, ses villages fournis (`public/data/<espace>/villages.json`), ses
+écoles, ses fiches, sa progression, son tableau de bord, son administrateur et son super
+administrateur (`super_admin`). Rien ne passe d'un espace à l'autre : une école inscrite en
+Bretagne n'existe pas en Corse. La configuration de chaque espace (titres, langue, emprise de
+la carte, communes autorisées, couleurs…) est dans [`src/lib/regions.ts`](src/lib/regions.ts) :
+ajouter un espace revient à y ajouter une entrée, un fichier de villages et un drapeau
+(`src/components/Flag.tsx`).
+
+Les anciennes adresses (`#/connexion`, `#/village/…`) mènent à l'espace Corse, et les données
+Corse déjà enregistrées dans un navigateur sont conservées. L'ancien compte `admin_occe` devient
+`admin_occe2A` (s'il avait gardé son mot de passe provisoire).
 
 Application web monopage (SPA) : **Vite + React + TypeScript**, carte
 **MapLibre GL** avec les fonds de carte **MapTiler**, serveur partagé facultatif
@@ -19,8 +43,9 @@ Le site fonctionne dans l'un de ces deux modes, choisi au moment du build :
 | Identifiant de connexion | tiré du nom de la commune | e-mail de l'école |
 | Compte `demo` / `demo` | oui | non |
 | « Seule l'école modifie sa fiche » | contrôlé par l'application (contournable) | contrôlé par la base |
-| Administrateur de l'OCCE | `admin_occe` / `admin_occe` (provisoire) | comptes créés par le super admin |
-| Super administrateur | `super_admin` / `super_admin` (provisoire) | un compte désigné dans la base |
+| Administrateur de l'OCCE | `admin_occe2A`, `admin_occe64`, `admin_occebzh` (mot de passe provisoire identique) | comptes créés par le super admin |
+| Super administrateur | `super_admin` / `super_admin` dans chaque espace (provisoire) | un compte désigné dans la base |
+| Espaces concernés | les trois | **Corse uniquement** pour l'instant (voir plus bas) |
 | Validation des fiches par l'OCCE | non | oui |
 | PDF et enregistrement audio | 1 Mo maximum | 10 Mo maximum |
 
@@ -28,9 +53,9 @@ Le site fonctionne dans l'un de ces deux modes, choisi au moment du build :
 
 1. Une école s'inscrit comme **école lectrice** ou **école auteur** (qui est aussi lectrice) et reçoit
    un identifiant et un mot de passe, affichés une seule fois.
-2. Elle arrive sur une **carte de Corse** avec des punaises : une seule est active au départ.
+2. Elle arrive sur la **carte de son espace** avec des punaises : une seule est active au départ.
 3. En cliquant sur la punaise, elle ouvre l'**espace documentaire** du village
-   (histoire, géographie, école, particularité, document audio/vidéo en langue corse).
+   (histoire, géographie, école, particularité, document audio/vidéo dans la langue régionale).
 4. Quand **tous les documents ont été consultés**, le **QCM** s'active.
 5. Le QCM est **auto-correctif** : il donne le nombre de bonnes réponses puis se réinitialise.
 6. Quand toutes les réponses sont justes, le **village suivant** se débloque, jusqu'à épuisement des villages.
@@ -69,7 +94,8 @@ des URL en `#/…`, aucune configuration serveur n'est nécessaire.
 ## La fiche d'une école auteur
 
 - À l'inscription, la commune est vérifiée dans le référentiel officiel
-  ([geo.api.gouv.fr](https://geo.api.gouv.fr), codes Insee, sans clé), limité à la Corse.
+  ([geo.api.gouv.fr](https://geo.api.gouv.fr), codes Insee, sans clé), limité au territoire de l'espace
+  (Corse ; Pyrénées-Atlantiques pour le Pays basque ; Bretagne).
   Pour une **école auteur**, le village est ajouté à la carte à la position de la mairie.
 - La page **Ma fiche** (`#/ma-fiche`) permet à l'école de remplir ses documents, ses
   photos, son enregistrement et son QCM. Seul le compte de l'école peut la modifier.
@@ -105,20 +131,22 @@ désactiver et, par le menu « … », changer leur mot de passe, modifier leur 
 leur compte définitivement. Lui seul peut aussi **supprimer une école**, depuis le menu « … » de
 la page Administration. Un administrateur n'a pas accès à cette page.
 
-> Les mots de passe provisoires `admin_occe` et `super_admin` sont publics (ils sont dans ce
-> dépôt). Ils n'existent qu'en mode navigateur, où ils ne donnent accès qu'aux données de l'appareil.
+> Les mots de passe provisoires des comptes `admin_occe2A`, `admin_occe64`, `admin_occebzh` et
+> `super_admin` sont publics (ils sont dans ce dépôt). Ils n'existent qu'en mode navigateur, où
+> ils ne donnent accès qu'aux données de l'appareil.
 
 ## Ajouter ou modifier un village fourni avec le site
 
-Le contenu est dans [`public/data/villages.json`](public/data/villages.json)
-(pas de code à modifier). Les photos, dessins et enregistrements vont
-dans `public/media/<village>/`.
+Le contenu de chaque espace est dans `public/data/<espace>/villages.json`
+([Corse](public/data/corse/villages.json), [Pays basque](public/data/pays-basque/villages.json),
+[Bretagne](public/data/bretagne/villages.json)), sans code à modifier. Les photos, dessins et
+enregistrements vont dans `public/media/<village>/`.
 
 ```jsonc
 {
   "id": "ajaccio",                 // identifiant unique, sans espace
   "name": "Ajaccio",
-  "nameCo": "Aiacciu",             // nom en langue corse
+  "nameCo": "Aiacciu",             // nom dans la langue régionale (corse, basque, breton)
   "coords": [8.7386, 41.9192],     // [longitude, latitude]
   "order": 1,                      // ordre de déblocage sur la carte
   "authorSchool": "École … d'Ajaccio",
@@ -126,8 +154,9 @@ dans `public/media/<village>/`.
     {
       "id": "histoire",
       "kind": "histoire",          // histoire | geographie | ecole | particularite | langue-corse | autre
+                                   // (« langue-corse » = document dans la langue régionale de l'espace)
       "title": "…",
-      "lang": "fr",                // "co" pour un écrit en langue corse
+      "lang": "fr",                // "co", "eu" ou "br" pour un écrit dans la langue régionale
       "paragraphs": ["…", "…"],
       "images": [{ "src": "media/ajaccio/citadelle.jpg", "caption": "Dessin de Lisa, CM1" }],
       "media": { "type": "audio", "src": "media/ajaccio/lingua.mp3", "transcript": "…", "translation": "…" }
@@ -139,15 +168,22 @@ dans `public/media/<village>/`.
 }
 ```
 
-Les six villages fournis (Ajaccio, Cargèse, Bastelica, Sartène, Zonza,
-Bonifacio) sont des **contenus d'exemple** (`"sample": true`) à remplacer par les
-productions des écoles auteurs. Les textes en langue corse sont à faire relire
-par un enseignant de LCC.
+Les villages fournis sont des **contenus d'exemple** (`"sample": true`) à remplacer par les
+productions des écoles auteurs :
+
+- Corse : Ajaccio, Cargèse, Bastelica, Sartène, Zonza, Bonifacio ;
+- Pays basque : Bayonne, Saint-Jean-de-Luz, Ainhoa, Espelette, Saint-Jean-Pied-de-Port, Mauléon-Licharre ;
+- Bretagne : Rennes, Saint-Malo, Perros-Guirec, Locronan, Quimper, Carnac.
+
+Les textes en corse, en basque et en breton sont à faire relire par un enseignant de la langue.
 
 ## Architecture
 
 ```
 src/
+  Root.tsx            aiguillage : page d'accueil (#/) ou espace (#/<espace>/…)
+  RegionApp.tsx       un espace : son routeur, ses couleurs, ses données
+  lib/regions.ts      configuration des espaces (Corse, Pays basque, Bretagne)
   lib/types.ts        modèle de données (village, document, QCM, école, progression)
   lib/api.ts          accès aux données (choix du mode) + règles du jeu (déblocage, QCM)
   lib/remote.ts       requêtes du mode partagé
@@ -156,13 +192,19 @@ src/
   lib/communes.ts     recherche de commune (geo.api.gouv.fr)
   lib/files.ts        préparation des photos et des enregistrements
   lib/useMediaUrl.ts  adresse affichable d'un média
-  components/         carte (CorsicaMap), choix de commune, QCM, documents, éditeurs, en-tête
-  pages/              connexion, inscription, carte, village, ma fiche, tableau de bord, administration, super admin, mot de passe, le jeu
-public/data/          contenu des villages fournis avec le site
+  components/         carte (RegionMap), drapeaux, choix de commune, QCM, documents, éditeurs, en-tête
+  pages/              accueil (drapeaux), connexion, inscription, carte, village, ma fiche, tableau de bord, administration, super admin, mot de passe, le jeu
+public/data/<espace>/ contenu des villages fournis avec le site
 supabase/             base du mode partagé : schema.sql (tables, droits, fichiers), admin.sql et super-admin.sql (OCCE)
 ```
 
 ## Serveur partagé (Supabase)
+
+> **Pour l'instant, seul l'espace Corse utilise le serveur** quand il est configuré
+> (`remote: true` dans `src/lib/regions.ts`). Le Pays basque et la Bretagne restent en mode
+> navigateur : la base n'a pas encore de colonne « espace » pour séparer leurs données.
+> C'est la prochaine étape (une colonne `region` sur `schools`, `villages` et `progress`, et
+> des règles d'accès par espace).
 
 Pour passer du mode navigateur au mode partagé :
 
@@ -257,7 +299,8 @@ contrôle. Les photos, les PDF et les sons sont dans un espace privé.
 réglages sont **indispensables** dans Supabase :
 
 - *Authentication → URL Configuration* : mettre l'adresse du site
-  (`https://vgmsoft.github.io/OCCE_TDC/`) dans *Site URL* et dans *Redirect URLs* ;
+  (`https://vgmsoft.github.io/OCCE_TDC/`) dans *Site URL* et dans *Redirect URLs* (les liens
+  ramènent à l'espace Corse) ;
 - *Authentication → SMTP* : configurer un serveur d'envoi. Sans lui, Supabase n'écrit qu'aux
   membres du projet et les écoles ne reçoivent rien.
 
@@ -265,6 +308,7 @@ Les comptes et fiches déjà créés dans un navigateur ne sont pas transférés
 
 ## Pistes d'évolution
 
-- autres langues que le corse et le français ;
+- serveur partagé pour les espaces Pays basque et Bretagne ;
+- autres langues étrangères en plus des langues régionales et du français ;
 - séquences audiovisuelles, défis proposés par les enfants ;
 - plusieurs années / saisons de jeu.

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { getBoard, isPlayable } from '../lib/api'
 import { useGame } from '../lib/game'
 import type { Progress, School } from '../lib/types'
+import { region } from '../lib/regions'
 
 type Row = { school: School; progress: Progress }
 
@@ -59,7 +60,7 @@ export default function DashboardPage() {
                   <td><b>{n}</b>/{villages.length}</td>
                   <td>
                     {s.email && s.login !== me?.login ? (
-                      <a href={`mailto:${s.email}?subject=${encodeURIComponent('Tour de Corse des écoles – entraide')}`}>✉️ Écrire</a>
+                      <a href={`mailto:${s.email}?subject=${encodeURIComponent(`${region().subtitle} – entraide`)}`}>✉️ Écrire</a>
                     ) : (
                       <span className="muted">–</span>
                     )}

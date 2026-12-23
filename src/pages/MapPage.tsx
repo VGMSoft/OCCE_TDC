@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import CorsicaMap, { type PinState } from '../components/CorsicaMap'
+import RegionMap, { type PinState } from '../components/RegionMap'
+import { useRegion } from '../lib/regions'
 import { canEdit, isPlayable, unlockedIds } from '../lib/api'
 import { useGame } from '../lib/game'
 import type { Village } from '../lib/types'
@@ -21,7 +22,7 @@ export default function MapPage() {
   return (
     <div className="map-page">
       <aside className="side">
-        <h1>La carte de Corse</h1>
+        <h1>{useRegion().mapTitle}</h1>
         <div className="progress-bar" aria-label={`${done} villages réussis sur ${playable.length}`}>
           <div style={{ width: `${playable.length ? (done / playable.length) * 100 : 0}%` }} />
         </div>
@@ -29,7 +30,7 @@ export default function MapPage() {
         {current ? (
           <div className="card highlight">
             <p>Prochaine étape :</p>
-            <h2>{current.name} <span className="co">({current.nameCo})</span></h2>
+            <h2>{current.name} <span className="co" lang={useRegion().language.code}>({current.nameCo})</span></h2>
             <button className="btn" onClick={() => nav(`/village/${current.id}`)}>Découvrir le village →</button>
           </div>
         ) : (
@@ -61,7 +62,7 @@ export default function MapPage() {
           <span className="dot open" /> accessible <span className="dot done" /> réussi <span className="dot locked" /> verrouillé <span className="dot draft" /> en préparation
         </p>
       </aside>
-      <CorsicaMap villages={villages} stateOf={stateOf} isMine={isMine} onOpen={(v) => nav(`/village/${v.id}`)} onEdit={() => nav('/ma-fiche')} />
+      <RegionMap villages={villages} stateOf={stateOf} isMine={isMine} onOpen={(v) => nav(`/village/${v.id}`)} onEdit={() => nav('/ma-fiche')} />
     </div>
   )
 }

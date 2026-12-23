@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { REMOTE } from '../lib/api'
 import { useGame } from '../lib/game'
+import { useRegion } from '../lib/regions'
+import Flag from '../components/Flag'
 
 export default function LoginPage() {
   const { login } = useGame()
@@ -10,10 +12,17 @@ export default function LoginPage() {
   const [l, setL] = useState(loc.state?.login ?? '')
   const [p, setP] = useState('')
   const [err, setErr] = useState('')
+  const r = useRegion()
 
   return (
     <div className="page narrow">
-      <h1>Connexion de l'école</h1>
+      <div className="login-head">
+        <Flag region={r.id} className="login-flag" />
+        <div>
+          <h1>Connexion · {r.name}</h1>
+          <p className="muted"><span lang={r.language.code}>{r.gameTitle}</span> – {r.occe}</p>
+        </div>
+      </div>
       {loc.state?.message && <p className="card success" role="status">{loc.state.message}</p>}
       <form
         className="form card"
@@ -37,6 +46,7 @@ export default function LoginPage() {
       <p><Link to="/mot-de-passe-oublie">Mot de passe oublié ?</Link></p>
       <p>Pas encore inscrit ? <Link to="/inscription">Inscrire mon école comme « école lectrice »</Link></p>
       {!REMOTE && <p className="muted">Pour essayer : identifiant <code>demo</code>, mot de passe <code>demo</code>.</p>}
+      <p className="muted"><a href="#/">← Choisir un autre espace</a></p>
     </div>
   )
 }

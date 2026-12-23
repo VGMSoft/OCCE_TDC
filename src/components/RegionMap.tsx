@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import * as maplibregl from 'maplibre-gl'
 // URL explicite du worker MapLibre (sinon Vite ne le trouve pas après pré-bundling)
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
+import { region } from '../lib/regions'
 import type { Village } from '../lib/types'
 
 export type PinState = 'locked' | 'open' | 'done' | 'draft'
@@ -19,8 +20,6 @@ maplibregl.setWorkerUrl(workerUrl)
 
 const KEY = import.meta.env.VITE_MAPTILER_KEY as string | undefined
 const STYLE = `https://api.maptiler.com/maps/outdoor-v2/style.json?key=${KEY}`
-/** Emprise de la Corse [ouest, sud] / [est, nord] */
-const CORSICA: [[number, number], [number, number]] = [[8.45, 41.3], [9.65, 43.05]]
 
 const LABEL: Record<PinState, string> = {
   locked: '🔒 Village verrouillé : réussis le QCM précédent pour le débloquer.',
@@ -52,7 +51,7 @@ const textEl = (tag: string, text: string, className = '') => {
   return el
 }
 
-export default function CorsicaMap({ villages, stateOf, onOpen, isMine, onEdit }: Props) {
+export default function RegionMap({ villages, stateOf, onOpen, isMine, onEdit }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const map = useRef<maplibregl.Map | null>(null)
   const markers = useRef<maplibregl.Marker[]>([])
@@ -66,9 +65,10 @@ export default function CorsicaMap({ villages, stateOf, onOpen, isMine, onEdit }
     const m = new maplibregl.Map({
       container: box.current,
       style: STYLE,
-      bounds: CORSICA,
+      // emprise et limites propres à l'espace (Corse, Pays basque, Bretagne)
+      bounds: region().bounds,
       fitBoundsOptions: { padding: 30 },
-      maxBounds: [[6.5, 40.5], [11.5, 43.9]],
+      maxBounds: region().maxBounds,
       attributionControl: { compact: true },
     })
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right')
@@ -91,7 +91,9 @@ export default function CorsicaMap({ villages, stateOf, onOpen, isMine, onEdit }
 
       const pop = document.createElement('div')
       pop.className = 'pop'
-      pop.append(textEl('h3', v.name), textEl('p', v.nameCo, 'co'), textEl('p', LABEL[state]))
+      const nameCo = textEl('p', v.nameCo, 'co')
+      nameCo.lang = region().language.code
+      pop.append(textEl('h3', v.name), nameCo, textEl('p', LABEL[state]))
       if (isMine(v)) {
         const b = textEl('button', '✏️ Modifier notre fiche', 'btn')
         b.onclick = () => onEditRef.current()
