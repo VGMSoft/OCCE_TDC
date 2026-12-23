@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { GameProvider, useGame } from './lib/game'
 import Header from './components/Header'
 import LoginPage from './pages/LoginPage'
@@ -10,8 +10,6 @@ import MapPage from './pages/MapPage'
 import VillagePage from './pages/VillagePage'
 import MyVillagePage from './pages/MyVillagePage'
 import AdminPage from './pages/AdminPage'
-import SuperAdminPage from './pages/SuperAdminPage'
-import AllAccountsPage from './pages/AllAccountsPage'
 import DashboardPage from './pages/DashboardPage'
 import AboutPage from './pages/AboutPage'
 
@@ -25,6 +23,12 @@ function Protected({ children, admin, superAdmin }: { children: ReactNode; admin
   return <>{children}</>
 }
 
+/** La super administration a son propre espace, neutre : #/occe/… */
+function ToOcceSpace() {
+  useEffect(() => { window.location.hash = '#/occe/comptes' }, [])
+  return null
+}
+
 export default function App() {
   return (
     <GameProvider>
@@ -35,8 +39,8 @@ export default function App() {
           <Route path="/village/:id" element={<Protected><VillagePage /></Protected>} />
           <Route path="/ma-fiche" element={<Protected><MyVillagePage /></Protected>} />
           <Route path="/admin" element={<Protected admin><AdminPage /></Protected>} />
-          <Route path="/super-admin" element={<Protected superAdmin><SuperAdminPage /></Protected>} />
-          <Route path="/comptes" element={<Protected superAdmin><AllAccountsPage /></Protected>} />
+          <Route path="/super-admin" element={<ToOcceSpace />} />
+          <Route path="/comptes" element={<ToOcceSpace />} />
           <Route path="/tableau-de-bord" element={<Protected><DashboardPage /></Protected>} />
           <Route path="/connexion" element={<LoginPage />} />
           <Route path="/mot-de-passe-oublie" element={<ForgotPasswordPage />} />

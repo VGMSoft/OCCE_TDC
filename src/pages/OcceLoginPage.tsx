@@ -1,0 +1,54 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useGame } from '../lib/game'
+import { REGIONS, REGION_IDS } from '../lib/regions'
+
+/** Connexion à l'espace OCCE : seulement pour le super administrateur. */
+export default function OcceLoginPage() {
+  const { login, logout } = useGame()
+  const nav = useNavigate()
+  const [l, setL] = useState('')
+  const [p, setP] = useState('')
+  const [err, setErr] = useState('')
+
+  return (
+    <div className="page narrow">
+      <div className="login-head">
+        <span className="occe-logo login-flag" aria-hidden="true">OCCE</span>
+        <div>
+          <h1>Connexion · Espace OCCE</h1>
+          <p className="muted">Super administration des trois espaces</p>
+        </div>
+      </div>
+      <form
+        className="form card"
+        onSubmit={async (e) => {
+          e.preventDefault()
+          setErr('')
+          // les autres comptes appartiennent à un espace : on ne les connecte pas ici
+          if (l.trim().toLowerCase() !== 'super_admin') return setErr('Cet espace est réservé au super administrateur. Les écoles et les admins OCCE se connectent dans leur espace.')
+          try {
+            const s = await login(l.trim(), p)
+            if (s?.superAdmin) nav('/comptes', { replace: true })
+            else {
+              if (s) logout()
+              setErr(s ? 'Cet espace est réservé au super administrateur.' : 'Identifiant ou mot de passe incorrect.')
+            }
+          } catch (x) {
+            setErr((x as Error).message)
+          }
+        }}
+      >
+        <label>Identifiant<input value={l} onChange={(e) => setL(e.target.value)} autoComplete="username" required /></label>
+        <label>Mot de passe<input type="password" value={p} onChange={(e) => setP(e.target.value)} autoComplete="current-password" required /></label>
+        {err && <p className="error">{err}</p>}
+        <button className="btn big">Entrer</button>
+      </form>
+      <p className="muted">
+        Les écoles et les admins OCCE se connectent dans leur espace :{' '}
+        {REGION_IDS.map((id, i) => <span key={id}>{i > 0 && ' · '}<a href={`#/${id}/connexion`}>{REGIONS[id].name}</a></span>)}.
+      </p>
+      <p className="muted"><a href="#/">← Page d'accueil</a></p>
+    </div>
+  )
+}

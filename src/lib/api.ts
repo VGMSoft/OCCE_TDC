@@ -23,6 +23,35 @@ export function openRegion(r: Region) {
   setRemoteEnabled(r.remote)
 }
 
+/** Espace OCCE neutre (super administration) : il lit les données de chaque espace dans le navigateur. */
+export function openOcceSpace() {
+  setActiveRegion(REGIONS.corse)
+  setRemoteEnabled(false)
+}
+
+/**
+ * Écoles d'exemple : une par village fourni avec le site, pour qu'elles apparaissent dans les listes
+ * d'administration. Elles ne sont pas enregistrées et on ne peut pas s'y connecter.
+ */
+async function sampleRows(r: Region = region()): Promise<{ school: School; village: Village }[]> {
+  const villages = await getStaticVillages(r).catch(() => [] as Village[])
+  return villages
+    .filter((v) => v.sample)
+    .map((v) => ({
+      village: v,
+      school: {
+        login: `exemple-${v.id}`,
+        name: v.authorSchool.replace(/\s*\(contenu d'exemple\)\s*$/i, ''),
+        commune: v.name,
+        teacher: '',
+        email: '',
+        role: 'auteur' as const,
+        createdAt: '',
+        sample: true,
+      },
+    }))
+}
+
 /** Clé de stockage propre à l'espace en cours. */
 const key = (name: string, r: Region = region()) => `${r.storagePrefix}${name}`
 const K_SCHOOLS = (r?: Region) => key('schools', r)
@@ -66,8 +95,8 @@ async function sha256(text: string): Promise<string> {
 
 const staticVillages = new Map<string, Promise<Village[]>>()
 /** Villages fournis avec le site pour l'espace en cours. */
-function getStaticVillages(): Promise<Village[]> {
-  const { id, dataUrl } = region()
+function getStaticVillages(r: Region = region()): Promise<Village[]> {
+  const { id, dataUrl } = r
   if (!staticVillages.has(id))
     staticVillages.set(
       id,
@@ -372,6 +401,7 @@ export async function getAdminRows(): Promise<AdminRow[]> {
       completed: Object.keys(progress.completed).length,
     }))
     .sort((a, b) => b.school.createdAt.localeCompare(a.school.createdAt))
+    .concat(REMOTE ? [] : (await sampleRows()).map((x) => ({ ...x, completed: 0 })))
 }
 
 /*
@@ -406,21 +436,22 @@ export async function getAdmins(): Promise<School[]> {
   return all.filter((s) => s.admin && !s.superAdmin).sort((a, b) => a.createdAt.localeCompare(b.createdAt))
 }
 
-export async function createAdmin(name: string, email: string): Promise<Credentials> {
+export async function createAdmin(name: string, email: string, r?: Region): Promise<Credentials> {
   await requireSuperAdmin()
   const account = { name, email, commune: 'OCCE', teacher: name, role: 'lectrice' as const }
-  if (REMOTE) {
+  if (remoteIn(r)) {
     const created = await registerSchool({ ...account, place: null })
     await remote.makeAdmin(created.login)
     return created
   }
-  const schools = read<School[]>(K_SCHOOLS(), [])
+  await ensureBuiltInAccounts(r)
+  const schools = read<School[]>(K_SCHOOLS(r), [])
   const base = `admin_${slug(name)}`
   let login = base
   for (let i = 2; schools.some((s) => s.login === login); i++) login = `${base}${i}`
-  const password = randomPassword()
+  const password = randomPassword(r)
   const passwordHash = await sha256(`${login}:${password}`)
-  write(K_SCHOOLS(), [...schools, { ...account, email: email.trim(), login, passwordHash, admin: true, createdAt: new Date().toISOString() }])
+  write(K_SCHOOLS(r), [...schools, { ...account, email: email.trim(), login, passwordHash, admin: true, createdAt: new Date().toISOString() }])
   return { login, password }
 }
 
@@ -520,6 +551,7 @@ export async function getAllAccounts(): Promise<{ rows: AccountRow[]; remoteRegi
         completed: Object.keys(progress.completed ?? {}).length,
       })
     }
+    for (const x of await sampleRows(r)) rows.push({ region: r, ...x, completed: 0 })
   }
   return { rows, remoteRegions }
 }

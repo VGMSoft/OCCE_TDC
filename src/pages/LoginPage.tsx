@@ -31,7 +31,8 @@ export default function LoginPage() {
           setErr('')
           try {
             const s = await login(l, p)
-            if (s) nav(s.superAdmin ? '/comptes' : s.admin ? '/admin' : (loc.state?.from ?? '/'), { replace: true })
+            if (s?.superAdmin) window.location.hash = '#/occe/comptes'
+            else if (s) nav(s.admin ? '/admin' : (loc.state?.from ?? '/'), { replace: true })
             else setErr('Identifiant ou mot de passe incorrect.')
           } catch (x) {
             setErr((x as Error).message)

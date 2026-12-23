@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import HomePage from './pages/HomePage'
+import OcceApp from './OcceApp'
 import RegionApp from './RegionApp'
 import { REGIONS, isRegionId } from './lib/regions'
 
@@ -8,7 +9,7 @@ const LEGACY = ['connexion', 'inscription', 'village', 'ma-fiche', 'admin', 'sup
 
 const firstSegment = () => window.location.hash.replace(/^#\/?/, '').split(/[/?]/)[0]
 
-/** Aiguillage : page d'accueil commune (#/) ou espace (#/corse/…, #/pays-basque/…, #/bretagne/…). */
+/** Aiguillage : page d'accueil commune (#/), espace (#/corse/…, #/pays-basque/…, #/bretagne/…) ou espace OCCE (#/occe/…). */
 export default function Root() {
   const [segment, setSegment] = useState(firstSegment)
 
@@ -22,6 +23,7 @@ export default function Root() {
     }
   }, [])
 
+  if (segment === 'occe') return <OcceApp />
   if (isRegionId(segment)) return <RegionApp key={segment} region={REGIONS[segment]} />
   if (LEGACY.includes(segment)) {
     window.history.replaceState(null, '', `#/corse${window.location.hash.slice(1)}`)

@@ -8,7 +8,7 @@ import { useGame } from '../lib/game'
 import type { School } from '../lib/types'
 import { region } from '../lib/regions'
 
-type Filter = 'toutes' | 'auteur' | 'lectrice' | 'inactive' | 'a-valider'
+type Filter = 'toutes' | 'auteur' | 'lectrice' | 'exemples' | 'inactive' | 'a-valider'
 
 const isActive = (s: School) => s.active !== false
 const toApprove = ({ school, village }: AdminRow) =>
@@ -16,8 +16,9 @@ const toApprove = ({ school, village }: AdminRow) =>
 
 const FILTERS: Record<Filter, { label: string; test: (r: AdminRow) => boolean }> = {
   toutes: { label: 'Toutes', test: () => true },
-  auteur: { label: 'Auteurs', test: (r) => r.school.role === 'auteur' },
+  auteur: { label: 'Auteurs', test: (r) => r.school.role === 'auteur' && !r.school.sample },
   lectrice: { label: 'Lectrices', test: (r) => r.school.role === 'lectrice' },
+  exemples: { label: "Écoles d'exemple", test: (r) => !!r.school.sample },
   inactive: { label: 'Inactives', test: (r) => !isActive(r.school) },
   'a-valider': { label: 'Fiches à valider', test: toApprove },
 }
@@ -125,12 +126,14 @@ export default function AdminPage() {
             <li key={s.login} className={`card ${isActive(s) ? '' : 'inactive'}`}>
               <div>
                 <h2>{s.name}</h2>
-                <p>{s.commune} · {s.teacher}{s.email && <> · <a href={`mailto:${s.email}`}>{s.email}</a></>}</p>
+                <p>{s.commune}{s.teacher && <> · {s.teacher}</>}{s.email && <> · <a href={`mailto:${s.email}`}>{s.email}</a></>}</p>
                 {editingInfo === s.login && <SchoolInfoForm name={s.name} teacher={s.teacher} disabled={busy} onSave={(v) => saveInfo(s, v)} onCancel={() => setEditingInfo('')} />}
                 {editing === s.login && <EmailForm email={s.email} disabled={busy} onSave={(v) => saveEmail(s, v)} onCancel={() => setEditing('')} />}
-                <p className="muted">
+                {s.sample ? (
+                  <p className="muted">École d'exemple : autrice d'un village fourni avec le site, sans compte de connexion.</p>
+                ) : <p className="muted">
                   Inscrite le {new Date(s.createdAt).toLocaleDateString('fr-FR')} · {completed} village{completed > 1 ? 's' : ''} réussi{completed > 1 ? 's' : ''}
-                </p>
+                </p>}
                 {village && (
                   <p>
                     {s.role !== 'auteur' || !isActive(s)
@@ -145,7 +148,7 @@ export default function AdminPage() {
                 )}
                 {note?.login === s.login && <p className="notice" role="status">{note.text}</p>}
               </div>
-              {!s.demo && (
+              {!s.demo && !s.sample && (
                 <ActionMenu
                   label={`Actions pour ${s.name}`}
                   disabled={busy}
@@ -157,25 +160,27 @@ export default function AdminPage() {
                   ]}
                 />
               )}
-              <div className="admin-actions">
-                <label>
-                  Droits
-                  <select value={s.role} disabled={busy} onChange={(e) => { const role = e.target.value as School['role']; run(() => setSchoolRights(s, { role, active: isActive(s) })) }}>
-                    <option value="lectrice">Lectrice</option>
-                    <option value="auteur">Auteur (et lectrice)</option>
-                  </select>
-                </label>
-                <label className="check">
-                  <input type="checkbox" checked={isActive(s)} disabled={busy} onChange={(e) => { const active = e.target.checked; run(() => setSchoolRights(s, { role: s.role, active })) }} />
-                  Compte actif
-                </label>
-                {REMOTE && village && (
-                  <label className="check">
-                    <input type="checkbox" checked={!!village.approved} disabled={busy} onChange={(e) => { const ok = e.target.checked; run(() => setVillageApproved(village.id, ok)) }} />
-                    Fiche validée
+              {!s.sample && (
+                <div className="admin-actions">
+                  <label>
+                    Droits
+                    <select value={s.role} disabled={busy} onChange={(e) => { const role = e.target.value as School['role']; run(() => setSchoolRights(s, { role, active: isActive(s) })) }}>
+                      <option value="lectrice">Lectrice</option>
+                      <option value="auteur">Auteur (et lectrice)</option>
+                    </select>
                   </label>
-                )}
-              </div>
+                  <label className="check">
+                    <input type="checkbox" checked={isActive(s)} disabled={busy} onChange={(e) => { const active = e.target.checked; run(() => setSchoolRights(s, { role: s.role, active })) }} />
+                    Compte actif
+                  </label>
+                  {REMOTE && village && (
+                    <label className="check">
+                      <input type="checkbox" checked={!!village.approved} disabled={busy} onChange={(e) => { const ok = e.target.checked; run(() => setVillageApproved(village.id, ok)) }} />
+                      Fiche validée
+                    </label>
+                  )}
+                </div>
+              )}
             </li>
           )
         })}
