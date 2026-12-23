@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import ActionMenu from '../components/ActionMenu'
 import EmailForm from '../components/EmailForm'
-import { REMOTE, createPassword, deleteAccount, getAdminRows, missingParts, requestPasswordReset, setAccountEmail, setSchoolRights, setVillageApproved, type AdminRow } from '../lib/api'
+import SchoolInfoForm from '../components/SchoolInfoForm'
+import { REMOTE, createPassword, deleteAccount, getAdminRows, missingParts, requestPasswordReset, setAccountEmail, setSchoolInfo, setSchoolRights, setVillageApproved, type AdminRow } from '../lib/api'
 import { useGame } from '../lib/game'
 import type { School } from '../lib/types'
 import { region } from '../lib/regions'
@@ -32,6 +33,8 @@ export default function AdminPage() {
   const [err, setErr] = useState('')
   /** École dont l'e-mail est en cours de modification. */
   const [editing, setEditing] = useState('')
+  /** École dont le nom et le référent sont en cours de modification. */
+  const [editingInfo, setEditingInfo] = useState('')
   /** Résultat de la dernière action du menu, affiché sur la carte de l'école. */
   const [note, setNote] = useState<{ login: string; text: string } | null>(null)
 
@@ -77,6 +80,15 @@ export default function AdminPage() {
     })
   }
 
+  const saveInfo = (s: School, info: { name: string; teacher: string }) => {
+    setNote(null)
+    run(async () => {
+      await setSchoolInfo(s, info)
+      setEditingInfo('')
+      setNote({ login: s.login, text: 'Nom et référent modifiés.' })
+    })
+  }
+
   const remove = (s: School) => {
     if (window.confirm(`Supprimer définitivement ${s.name}, sa fiche, ses fichiers et sa progression ? Pour un retrait temporaire, décochez plutôt « Compte actif ».`))
       run(() => deleteAccount(s))
@@ -114,6 +126,7 @@ export default function AdminPage() {
               <div>
                 <h2>{s.name}</h2>
                 <p>{s.commune} · {s.teacher}{s.email && <> · <a href={`mailto:${s.email}`}>{s.email}</a></>}</p>
+                {editingInfo === s.login && <SchoolInfoForm name={s.name} teacher={s.teacher} disabled={busy} onSave={(v) => saveInfo(s, v)} onCancel={() => setEditingInfo('')} />}
                 {editing === s.login && <EmailForm email={s.email} disabled={busy} onSave={(v) => saveEmail(s, v)} onCancel={() => setEditing('')} />}
                 <p className="muted">
                   Inscrite le {new Date(s.createdAt).toLocaleDateString('fr-FR')} · {completed} village{completed > 1 ? 's' : ''} réussi{completed > 1 ? 's' : ''}
@@ -139,6 +152,7 @@ export default function AdminPage() {
                   actions={[
                     { label: REMOTE ? 'Envoyer un lien de mot de passe' : 'Nouveau mot de passe', onSelect: () => resetPassword(s) },
                     { label: "Modifier l'e-mail", onSelect: () => setEditing(s.login) },
+                    ...(!REMOTE ? [{ label: 'Modifier le nom et le référent', onSelect: () => setEditingInfo(s.login) }] : []),
                     ...(me?.superAdmin ? [{ label: "Supprimer l'école", danger: true, onSelect: () => remove(s) }] : []),
                   ]}
                 />

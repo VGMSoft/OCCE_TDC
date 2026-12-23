@@ -121,7 +121,8 @@ inscrites, avec recherche et filtres, et permet de :
 - relire une fiche et la **valider** (mode partagé) ;
 - dépanner un **mot de passe oublié** : envoi d'un lien par e-mail (mode partagé) ou création
   d'un nouveau mot de passe à transmettre à l'école (mode navigateur) ;
-- modifier l'**e-mail** d'une école, par le menu « … ».
+- modifier l'**e-mail** d'une école, ou son **nom et son référent** (mode navigateur), par le menu
+  « … » : utile pour distinguer deux écoles d'une même commune, le nom restant unique dans la commune.
 
 La fiche d'une école inactive ou redevenue lectrice est masquée, mais conservée.
 
@@ -130,7 +131,9 @@ La fiche d'une école inactive ou redevenue lectrice est masquée, mais conserv�
 Le super administrateur est **commun aux trois espaces** : il se connecte depuis n'importe quel espace
 avec `super_admin` et reste connecté dans les autres. Sa page **Tous les comptes** (`#/<espace>/comptes`)
 rassemble les écoles et les administrateurs OCCE de tous les espaces, avec filtres par espace et par type
-de compte, recherche, et un lien « Gérer » vers l'espace concerné. Elle signale aussi les **doublons
+de compte et recherche. Le menu « … » de chaque compte permet, sans changer d'espace : **nouveau mot de
+passe**, modification de l'e-mail, du nom et du référent (écoles), passage en école auteur ou lectrice,
+désactivation ou réactivation, suppression. « Espace → » ouvre l'administration de l'espace concerné. Elle signale aussi les **doublons
 possibles** (même nom, même commune) inscrits avant la règle d'unicité.
 
 En mode navigateur, l'ancien `super_admin` de l'espace Corse est repris (avec son mot de passe, s'il avait

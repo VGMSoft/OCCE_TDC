@@ -10,13 +10,15 @@ interface Props {
 /** Bouton « … » qui ouvre un petit menu d'actions. */
 export default function ActionMenu({ label, disabled, actions }: Props) {
   const [open, setOpen] = useState(false)
+  /** Position du menu à l'écran : il s'affiche par-dessus tout, même dans un tableau qui défile. */
+  const [pos, setPos] = useState<{ top?: number | 'auto'; bottom?: number; right: number } | null>(null)
   const root = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (!open) return
     const items = () => [...(root.current?.querySelectorAll<HTMLElement>('[role=menuitem]') ?? [])]
-    items()[0]?.focus()
+    items()[0]?.focus({ preventScroll: true })
     const onPointer = (e: PointerEvent) => {
       if (!root.current?.contains(e.target as Node)) setOpen(false)
     }
@@ -29,26 +31,41 @@ export default function ActionMenu({ label, disabled, actions }: Props) {
         e.preventDefault()
         const list = items()
         const at = list.indexOf(document.activeElement as HTMLElement)
-        list[(at + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length]?.focus()
+        list[(at + (e.key === "ArrowDown" ? 1 : -1) + list.length) % list.length]?.focus({ preventScroll: true })
       }
+    }
+    // le menu est placé à l'écran : on le ferme si la page défile ou change de taille
+    const close = (e: Event) => {
+      if (!root.current?.contains(e.target as Node)) setOpen(false)
     }
     document.addEventListener('pointerdown', onPointer)
     document.addEventListener('keydown', onKey)
+    window.addEventListener('scroll', close, true)
+    window.addEventListener('resize', close)
     return () => {
       document.removeEventListener('pointerdown', onPointer)
       document.removeEventListener('keydown', onKey)
+      window.removeEventListener('scroll', close, true)
+      window.removeEventListener('resize', close)
     }
   }, [open])
 
   return (
     <div className="menu" ref={root}>
-      <button ref={button} type="button" className="menu-btn" aria-label={label} aria-haspopup="menu" aria-expanded={open} disabled={disabled} onClick={() => setOpen(!open)}>
+      <button ref={button} type="button" className="menu-btn" aria-label={label} aria-haspopup="menu" aria-expanded={open} disabled={disabled} onClick={() => {
+          const r = button.current!.getBoundingClientRect()
+          const right = Math.max(8, window.innerWidth - r.right)
+          // vers le haut s'il n'y a pas la place en dessous (environ 46 px par action)
+          const below = window.innerHeight - r.bottom > actions.length * 46 + 16
+          setPos(below ? { top: r.bottom + 4, right } : { top: 'auto', bottom: window.innerHeight - r.top + 4, right })
+          setOpen(!open)
+        }}>
         <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
           <circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" />
         </svg>
       </button>
       {open && (
-        <div className="menu-list" role="menu" aria-label={label}>
+        <div className="menu-list" role="menu" aria-label={label} style={pos ? { position: 'fixed', ...pos } : undefined}>
           {actions.map((a) => (
             <button key={a.label} type="button" role="menuitem" className={a.danger ? 'danger' : ''} onClick={() => { setOpen(false); a.onSelect() }}>
               {a.label}
