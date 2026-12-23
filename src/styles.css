@@ -259,3 +259,13 @@ button.remove:hover, button.remove:focus-visible { background: #fdecee; }
 .flag-title i { color: var(--encre); }
 .flag-go { color: var(--accent); font-weight: 600; font-size: .95rem; white-space: nowrap; }
 .home-foot { text-align: center; color: var(--granit); font-size: .9rem; margin-top: 1.8rem; }
+
+/* ------------------------------------------- tous les comptes (super admin) */
+.page.wide { max-width: 1250px; }
+.accounts td { vertical-align: top; font-size: .92rem; }
+.accounts td.space-cell { white-space: nowrap; }
+.accounts tr.inactive { background: #f3f4f6; color: var(--granit); }
+.mini-flag { width: 24px; height: 16px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.15); vertical-align: -3px; margin-right: .3rem; }
+.warn { color: #9a5b00; font-size: .85rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.accounts td:last-child { white-space: nowrap; }
