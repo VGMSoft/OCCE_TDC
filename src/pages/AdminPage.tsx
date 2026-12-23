@@ -5,6 +5,7 @@ import EmailForm from '../components/EmailForm'
 import { REMOTE, createPassword, deleteAccount, getAdminRows, missingParts, requestPasswordReset, setAccountEmail, setSchoolRights, setVillageApproved, type AdminRow } from '../lib/api'
 import { useGame } from '../lib/game'
 import type { School } from '../lib/types'
+import { region } from '../lib/regions'
 
 type Filter = 'toutes' | 'auteur' | 'lectrice' | 'inactive' | 'a-valider'
 
@@ -81,7 +82,7 @@ export default function AdminPage() {
       run(() => deleteAccount(s))
   }
 
-  if (!rows) return <div className="page"><h1>Administration OCCE</h1>{err ? <p className="error" role="alert">{err}</p> : <p>Chargement…</p>}</div>
+  if (!rows) return <div className="page"><h1>Administration {region().occe}</h1>{err ? <p className="error" role="alert">{err}</p> : <p>Chargement…</p>}</div>
 
   const shown = rows.filter(
     (r) => FILTERS[filter].test(r) && plain(`${r.school.name} ${r.school.commune} ${r.school.teacher} ${r.school.email}`).includes(plain(search.trim())),
@@ -89,7 +90,7 @@ export default function AdminPage() {
 
   return (
     <div className="page">
-      <h1>Administration OCCE</h1>
+      <h1>Administration {region().occe}</h1>
       {!REMOTE && <p className="notice">Mode navigateur : seules les écoles inscrites sur cet appareil apparaissent ici.</p>}
       <div className="form">
         <label>Rechercher une école<input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Nom, commune, référent…" /></label>

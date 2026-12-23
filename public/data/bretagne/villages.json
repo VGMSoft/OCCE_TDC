@@ -1,0 +1,668 @@
+[
+  {
+    "id": "rennes",
+    "name": "Rennes",
+    "nameCo": "Roazhon",
+    "coords": [
+      -1.6778,
+      48.1173
+    ],
+    "order": 1,
+    "authorSchool": "École de Rennes (contenu d'exemple)",
+    "sample": true,
+    "documents": [
+      {
+        "id": "histoire",
+        "kind": "histoire",
+        "title": "Le grand incendie de 1720",
+        "lang": "fr",
+        "paragraphs": [
+          "En décembre 1720, un immense incendie a détruit une grande partie du centre de Rennes, construit en bois.",
+          "La ville a été reconstruite avec des immeubles en pierre et de grandes places. Le Parlement de Bretagne, un bâtiment du XVIIe siècle, a été épargné."
+        ]
+      },
+      {
+        "id": "geographie",
+        "kind": "geographie",
+        "title": "La capitale de la Bretagne",
+        "lang": "fr",
+        "paragraphs": [
+          "Rennes est la capitale de la région Bretagne et la préfecture de l'Ille-et-Vilaine.",
+          "Elle se trouve à l'est de la Bretagne, au confluent de deux rivières : l'Ille et la Vilaine."
+        ]
+      },
+      {
+        "id": "ecole",
+        "kind": "ecole",
+        "title": "Notre école à Rennes",
+        "lang": "fr",
+        "paragraphs": [
+          "Ce document sera écrit par les élèves de l'école auteur de Rennes.",
+          "Ils y présenteront leur école : le nombre de classes et d'élèves, les bâtiments, la cour, la cantine, les projets de l'année, ce qu'ils aiment apprendre…",
+          "Ajoutez des photos ou des dessins réalisés en classe !"
+        ]
+      },
+      {
+        "id": "particularite",
+        "kind": "particularite",
+        "title": "Le marché des Lices",
+        "lang": "fr",
+        "paragraphs": [
+          "Chaque samedi matin, le marché des Lices réunit des centaines de producteurs sur une grande place bordée de maisons à pans de bois.",
+          "C'est l'un des plus grands marchés de France."
+        ]
+      },
+      {
+        "id": "lingua",
+        "kind": "langue-corse",
+        "title": "Roazhon, e brezhoneg",
+        "lang": "br",
+        "paragraphs": [
+          "Écoute le document enregistré par les élèves, puis lis le texte."
+        ],
+        "media": {
+          "type": "audio",
+          "transcript": "Roazhon eo kêr-benn Breizh. Ar stêr Il hag ar stêr Gwilen a ya an eil en egile e Roazhon.",
+          "translation": "Rennes est la capitale de la Bretagne. L'Ille et la Vilaine se rejoignent à Rennes."
+        }
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Quelle catastrophe a frappé Rennes en 1720 ?",
+        "choices": [
+          "Une inondation",
+          "Un grand incendie",
+          "Un tremblement de terre",
+          "Une tempête de neige"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Quelles rivières se rejoignent à Rennes ?",
+        "choices": [
+          "L'Ille et la Vilaine",
+          "La Loire et l'Erdre",
+          "L'Odet et le Steir",
+          "La Rance et le Couesnon"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "Quel jour a lieu le marché des Lices ?",
+        "choices": [
+          "Le lundi",
+          "Le mercredi",
+          "Le samedi",
+          "Le dimanche"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "Comment dit-on « Rennes » en breton ?",
+        "choices": [
+          "Kemper",
+          "Roazhon",
+          "Karnag",
+          "Brest"
+        ],
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "saint-malo",
+    "name": "Saint-Malo",
+    "nameCo": "Sant-Maloù",
+    "coords": [
+      -2.0257,
+      48.6493
+    ],
+    "order": 2,
+    "authorSchool": "École de Saint-Malo (contenu d'exemple)",
+    "sample": true,
+    "documents": [
+      {
+        "id": "histoire",
+        "kind": "histoire",
+        "title": "La cité corsaire",
+        "lang": "fr",
+        "paragraphs": [
+          "Saint-Malo est célèbre pour ses corsaires, des marins autorisés par le roi à attaquer les navires ennemis, comme Robert Surcouf.",
+          "L'explorateur Jacques Cartier, né à Saint-Malo, est parti en 1534 explorer le Canada."
+        ]
+      },
+      {
+        "id": "geographie",
+        "kind": "geographie",
+        "title": "Une ville entourée par la mer",
+        "lang": "fr",
+        "paragraphs": [
+          "Saint-Malo est au bord de la Manche, à l'embouchure de la Rance.",
+          "On y observe certaines des plus grandes marées d'Europe : la mer peut monter de plus de 12 mètres."
+        ]
+      },
+      {
+        "id": "ecole",
+        "kind": "ecole",
+        "title": "Notre école à Saint-Malo",
+        "lang": "fr",
+        "paragraphs": [
+          "Ce document sera écrit par les élèves de l'école auteur de Saint-Malo.",
+          "Ils y présenteront leur école : le nombre de classes et d'élèves, les bâtiments, la cour, la cantine, les projets de l'année, ce qu'ils aiment apprendre…",
+          "Ajoutez des photos ou des dessins réalisés en classe !"
+        ]
+      },
+      {
+        "id": "particularite",
+        "kind": "particularite",
+        "title": "Les remparts",
+        "lang": "fr",
+        "paragraphs": [
+          "La vieille ville, appelée « intra-muros », est entourée de remparts sur lesquels on peut se promener.",
+          "Détruite en grande partie en 1944, elle a été reconstruite pierre par pierre."
+        ]
+      },
+      {
+        "id": "lingua",
+        "kind": "langue-corse",
+        "title": "Sant-Maloù, e brezhoneg",
+        "lang": "br",
+        "paragraphs": [
+          "Écoute le document enregistré par les élèves, puis lis le texte."
+        ],
+        "media": {
+          "type": "audio",
+          "transcript": "Sant-Maloù zo ur gêr e bord ar mor. Bras-bras eo ar mareoù eno.",
+          "translation": "Saint-Malo est une ville au bord de la mer. Les marées y sont très grandes."
+        }
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Quel explorateur né à Saint-Malo est parti explorer le Canada ?",
+        "choices": [
+          "Christophe Colomb",
+          "Jacques Cartier",
+          "Magellan",
+          "Marco Polo"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Comment appelle-t-on la vieille ville entourée de remparts ?",
+        "choices": [
+          "Intra-muros",
+          "La casbah",
+          "Le donjon",
+          "La bastide"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "Que peut-on observer de spectaculaire à Saint-Malo ?",
+        "choices": [
+          "Des volcans",
+          "Des geysers",
+          "De très grandes marées",
+          "Des glaciers"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "Que veut dire « mor » en breton ?",
+        "choices": [
+          "La mer",
+          "La maison",
+          "Le vent",
+          "La ville"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "perros-guirec",
+    "name": "Perros-Guirec",
+    "nameCo": "Perroz-Gireg",
+    "coords": [
+      -3.4436,
+      48.8146
+    ],
+    "order": 3,
+    "authorSchool": "École de Perros-Guirec (contenu d'exemple)",
+    "sample": true,
+    "documents": [
+      {
+        "id": "histoire",
+        "kind": "histoire",
+        "title": "Saint Guirec",
+        "lang": "fr",
+        "paragraphs": [
+          "Selon la tradition, le moine Guirec, venu de Grande-Bretagne, a débarqué sur la plage de Ploumanac'h au VIe siècle.",
+          "Un petit oratoire en granite lui est dédié, au bord de la plage : à marée haute, il est entouré par la mer."
+        ]
+      },
+      {
+        "id": "geographie",
+        "kind": "geographie",
+        "title": "La Côte de granit rose",
+        "lang": "fr",
+        "paragraphs": [
+          "Perros-Guirec se trouve dans les Côtes-d'Armor, au bord de la Manche.",
+          "Sa côte est formée d'énormes rochers de granit rose, sculptés par le vent et la mer."
+        ]
+      },
+      {
+        "id": "ecole",
+        "kind": "ecole",
+        "title": "Notre école à Perros-Guirec",
+        "lang": "fr",
+        "paragraphs": [
+          "Ce document sera écrit par les élèves de l'école auteur de Perros-Guirec.",
+          "Ils y présenteront leur école : le nombre de classes et d'élèves, les bâtiments, la cour, la cantine, les projets de l'année, ce qu'ils aiment apprendre…",
+          "Ajoutez des photos ou des dessins réalisés en classe !"
+        ]
+      },
+      {
+        "id": "particularite",
+        "kind": "particularite",
+        "title": "Le sentier des douaniers",
+        "lang": "fr",
+        "paragraphs": [
+          "Le sentier des douaniers longe la côte entre Perros-Guirec et Ploumanac'h.",
+          "On y découvre des rochers aux formes étonnantes, qui ressemblent à des animaux ou à des objets, et le phare de Mean Ruz, construit en granit rose."
+        ]
+      },
+      {
+        "id": "lingua",
+        "kind": "langue-corse",
+        "title": "Perroz-Gireg, e brezhoneg",
+        "lang": "br",
+        "paragraphs": [
+          "Écoute le document enregistré par les élèves, puis lis le texte."
+        ],
+        "media": {
+          "type": "audio",
+          "transcript": "E Perroz-Gireg eo roz ar reier. Ar mor hag an avel o deus kizellet anezho.",
+          "translation": "À Perros-Guirec, les rochers sont roses. La mer et le vent les ont sculptés."
+        }
+      }
+    ],
+    "quiz": [
+      {
+        "question": "De quelle couleur est le granit de la côte de Perros-Guirec ?",
+        "choices": [
+          "Noir",
+          "Rose",
+          "Vert",
+          "Bleu"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Comment s'appelle le chemin qui longe la côte ?",
+        "choices": [
+          "Le sentier des douaniers",
+          "La route des vins",
+          "Le chemin de halage",
+          "La voie romaine"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "Qu'est-ce qui a sculpté les rochers ?",
+        "choices": [
+          "Les hommes",
+          "Les glaciers",
+          "Le vent et la mer",
+          "Les volcans"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "Que veut dire « avel » en breton ?",
+        "choices": [
+          "La mer",
+          "Le soleil",
+          "Le vent",
+          "La pluie"
+        ],
+        "answer": 2
+      }
+    ]
+  },
+  {
+    "id": "locronan",
+    "name": "Locronan",
+    "nameCo": "Lokorn",
+    "coords": [
+      -4.2083,
+      48.0975
+    ],
+    "order": 4,
+    "authorSchool": "École de Locronan (contenu d'exemple)",
+    "sample": true,
+    "documents": [
+      {
+        "id": "histoire",
+        "kind": "histoire",
+        "title": "La ville de la toile",
+        "lang": "fr",
+        "paragraphs": [
+          "Aux XVIe et XVIIe siècles, Locronan fabriquait de la toile de chanvre pour les voiles des bateaux.",
+          "Grâce à ce commerce, les marchands ont construit de belles maisons en granit autour de la place, toujours visibles aujourd'hui."
+        ]
+      },
+      {
+        "id": "geographie",
+        "kind": "geographie",
+        "title": "Entre la montagne et la mer",
+        "lang": "fr",
+        "paragraphs": [
+          "Locronan est un petit bourg du Finistère, au pied d'une colline appelée la montagne de Locronan.",
+          "Du sommet, on aperçoit la baie de Douarnenez."
+        ]
+      },
+      {
+        "id": "ecole",
+        "kind": "ecole",
+        "title": "Notre école à Locronan",
+        "lang": "fr",
+        "paragraphs": [
+          "Ce document sera écrit par les élèves de l'école auteur de Locronan.",
+          "Ils y présenteront leur école : le nombre de classes et d'élèves, les bâtiments, la cour, la cantine, les projets de l'année, ce qu'ils aiment apprendre…",
+          "Ajoutez des photos ou des dessins réalisés en classe !"
+        ]
+      },
+      {
+        "id": "particularite",
+        "kind": "particularite",
+        "title": "La Troménie",
+        "lang": "fr",
+        "paragraphs": [
+          "La Troménie est une grande procession en l'honneur de saint Ronan, qui a donné son nom au village.",
+          "La petite Troménie a lieu chaque année, et la grande Troménie tous les six ans : les marcheurs parcourent environ 12 kilomètres autour de Locronan."
+        ]
+      },
+      {
+        "id": "lingua",
+        "kind": "langue-corse",
+        "title": "Lokorn, e brezhoneg",
+        "lang": "br",
+        "paragraphs": [
+          "Écoute le document enregistré par les élèves, puis lis le texte."
+        ],
+        "media": {
+          "type": "audio",
+          "transcript": "Lokorn zo ur bourc'h kozh e Penn-ar-Bed. An tiez a zo graet gant maen-greunit.",
+          "translation": "Locronan est un vieux bourg du Finistère. Les maisons sont faites en granit."
+        }
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Que fabriquait-on autrefois à Locronan ?",
+        "choices": [
+          "Des chaussures",
+          "De la toile pour les voiles",
+          "Du chocolat",
+          "Des poteries"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Quelle baie voit-on depuis la montagne de Locronan ?",
+        "choices": [
+          "La baie de Douarnenez",
+          "La baie de Somme",
+          "La baie d'Arcachon",
+          "La baie du Mont-Saint-Michel"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "Tous les combien d'années a lieu la grande Troménie ?",
+        "choices": [
+          "Tous les ans",
+          "Tous les deux ans",
+          "Tous les six ans",
+          "Tous les cent ans"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "En quelle pierre sont construites les maisons de Locronan ?",
+        "choices": [
+          "En brique",
+          "En granit",
+          "En marbre",
+          "En bois"
+        ],
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "quimper",
+    "name": "Quimper",
+    "nameCo": "Kemper",
+    "coords": [
+      -4.1024,
+      47.996
+    ],
+    "order": 5,
+    "authorSchool": "École de Quimper (contenu d'exemple)",
+    "sample": true,
+    "documents": [
+      {
+        "id": "histoire",
+        "kind": "histoire",
+        "title": "La ville de saint Corentin",
+        "lang": "fr",
+        "paragraphs": [
+          "Quimper est la capitale historique de la Cornouaille. Selon la tradition, saint Corentin en a été le premier évêque.",
+          "Sa cathédrale gothique, la cathédrale Saint-Corentin, a été construite à partir du XIIIe siècle."
+        ]
+      },
+      {
+        "id": "geographie",
+        "kind": "geographie",
+        "title": "Le confluent",
+        "lang": "fr",
+        "paragraphs": [
+          "En breton, « kemper » veut dire « confluent » : la ville est construite là où le Steir se jette dans l'Odet.",
+          "Quimper est la préfecture du Finistère."
+        ]
+      },
+      {
+        "id": "ecole",
+        "kind": "ecole",
+        "title": "Notre école à Quimper",
+        "lang": "fr",
+        "paragraphs": [
+          "Ce document sera écrit par les élèves de l'école auteur de Quimper.",
+          "Ils y présenteront leur école : le nombre de classes et d'élèves, les bâtiments, la cour, la cantine, les projets de l'année, ce qu'ils aiment apprendre…",
+          "Ajoutez des photos ou des dessins réalisés en classe !"
+        ]
+      },
+      {
+        "id": "particularite",
+        "kind": "particularite",
+        "title": "La faïence de Quimper",
+        "lang": "fr",
+        "paragraphs": [
+          "Depuis plus de trois siècles, on fabrique à Quimper de la faïence : des assiettes et des bols décorés à la main.",
+          "On y voit souvent des personnages en costume breton, des fleurs et des oiseaux peints en bleu, jaune et vert."
+        ]
+      },
+      {
+        "id": "lingua",
+        "kind": "langue-corse",
+        "title": "Kemper, e brezhoneg",
+        "lang": "br",
+        "paragraphs": [
+          "Écoute le document enregistré par les élèves, puis lis le texte."
+        ],
+        "media": {
+          "type": "audio",
+          "transcript": "Kemper zo ur gêr e Penn-ar-Bed. Ar Steir a ya en Oded e Kemper.",
+          "translation": "Quimper est une ville du Finistère. Le Steir se jette dans l'Odet à Quimper."
+        }
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Que veut dire « kemper » en breton ?",
+        "choices": [
+          "Château",
+          "Confluent",
+          "Montagne",
+          "Port"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Quel saint aurait été le premier évêque de Quimper ?",
+        "choices": [
+          "Saint Malo",
+          "Saint Ronan",
+          "Saint Corentin",
+          "Saint Guirec"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "Que fabrique-t-on à Quimper depuis plus de trois siècles ?",
+        "choices": [
+          "De la faïence",
+          "Des voitures",
+          "Des avions",
+          "Du papier"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "Comment dit-on « Finistère » en breton ?",
+        "choices": [
+          "Penn-ar-Bed",
+          "Breizh",
+          "Roazhon",
+          "Karnag"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  {
+    "id": "carnac",
+    "name": "Carnac",
+    "nameCo": "Karnag",
+    "coords": [
+      -3.0786,
+      47.5843
+    ],
+    "order": 6,
+    "authorSchool": "École de Carnac (contenu d'exemple)",
+    "sample": true,
+    "documents": [
+      {
+        "id": "histoire",
+        "kind": "histoire",
+        "title": "Des milliers de menhirs",
+        "lang": "fr",
+        "paragraphs": [
+          "À Carnac, près de 3 000 menhirs ont été dressés il y a plus de 6 000 ans, pendant le Néolithique.",
+          "Ils forment de longues files de pierres appelées « alignements ». On ne sait pas encore exactement à quoi ils servaient."
+        ]
+      },
+      {
+        "id": "geographie",
+        "kind": "geographie",
+        "title": "Au bord de la baie de Quiberon",
+        "lang": "fr",
+        "paragraphs": [
+          "Carnac se trouve dans le Morbihan, au sud de la Bretagne, au bord de l'océan Atlantique.",
+          "La commune a un bourg à l'intérieur des terres et une station balnéaire avec de grandes plages, Carnac-Plage."
+        ]
+      },
+      {
+        "id": "ecole",
+        "kind": "ecole",
+        "title": "Notre école à Carnac",
+        "lang": "fr",
+        "paragraphs": [
+          "Ce document sera écrit par les élèves de l'école auteur de Carnac.",
+          "Ils y présenteront leur école : le nombre de classes et d'élèves, les bâtiments, la cour, la cantine, les projets de l'année, ce qu'ils aiment apprendre…",
+          "Ajoutez des photos ou des dessins réalisés en classe !"
+        ]
+      },
+      {
+        "id": "particularite",
+        "kind": "particularite",
+        "title": "Le tumulus Saint-Michel",
+        "lang": "fr",
+        "paragraphs": [
+          "Le tumulus Saint-Michel est une immense colline construite par les hommes de la Préhistoire pour abriter des tombes.",
+          "Une petite chapelle a été bâtie à son sommet, d'où l'on voit toute la baie."
+        ]
+      },
+      {
+        "id": "lingua",
+        "kind": "langue-corse",
+        "title": "Karnag, e brezhoneg",
+        "lang": "br",
+        "paragraphs": [
+          "Écoute le document enregistré par les élèves, puis lis le texte."
+        ],
+        "media": {
+          "type": "audio",
+          "transcript": "E Karnag ez eus mil ha mil a vein-hir. Kozh-kozh int.",
+          "translation": "À Carnac, il y a des milliers de menhirs. Ils sont très très vieux."
+        }
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Combien de menhirs environ ont été dressés à Carnac ?",
+        "choices": [
+          "30",
+          "300",
+          "3 000",
+          "3 millions"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "Comment appelle-t-on les longues files de menhirs ?",
+        "choices": [
+          "Des alignements",
+          "Des remparts",
+          "Des allées couvertes",
+          "Des cercles"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "Dans quel département se trouve Carnac ?",
+        "choices": [
+          "Le Finistère",
+          "Le Morbihan",
+          "Les Côtes-d'Armor",
+          "L'Ille-et-Vilaine"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Comment dit-on « menhirs » en breton ?",
+        "choices": [
+          "Mein-hir",
+          "Kêr",
+          "Mor",
+          "Avel"
+        ],
+        "answer": 0
+      }
+    ]
+  }
+]

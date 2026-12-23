@@ -1,27 +1,41 @@
 /**
  * Couche d'accès aux données.
  *
- * Si Supabase est configuré (REMOTE), tout passe par remote.ts. Sinon, version
- * autonome pour les essais : comptes, fiches et progression restent dans le
- * localStorage de ce navigateur.
+ * Si Supabase est configuré et branché sur l'espace en cours (REMOTE), tout passe
+ * par remote.ts. Sinon, version autonome : comptes, fiches et progression restent
+ * dans le localStorage de ce navigateur.
+ *
+ * Chaque espace (Corse, Pays basque, Bretagne) a ses propres clés de stockage :
+ * écoles, fiches, progression et comptes de l'OCCE ne se mélangent pas.
  */
 import type { Commune, Progress, QuizAttempt, School, Village, VillageContent, VillageDocument } from './types'
 import { DOC_LABELS, REQUIRED_DOCS } from './types'
 import * as remote from './remote'
-import { REMOTE, signIn, signOut, signUp } from './supabase'
+import { REMOTE, setRemoteEnabled, signIn, signOut, signUp } from './supabase'
+import { region, setActiveRegion, type Region } from './regions'
 
 export { REMOTE }
 export { canSetPassword, linkExpired, requestPasswordReset, setNewPassword } from './supabase'
 
-const K_SCHOOLS = 'occe-tdc:schools'
-const K_VILLAGES = 'occe-tdc:villages'
+/** Ouvre un espace : à appeler avant d'afficher ses pages. */
+export function openRegion(r: Region) {
+  setActiveRegion(r)
+  setRemoteEnabled(r.remote)
+}
+
+/** Clé de stockage propre à l'espace en cours. */
+const key = (name: string) => `${region().storagePrefix}${name}`
+const K_SCHOOLS = () => key('schools')
+const K_VILLAGES = () => key('villages')
 /** Comptes fournis que le super administrateur a supprimés : à ne pas recréer. */
-const K_REMOVED = 'occe-tdc:removed-accounts'
-const K_SESSION = 'occe-tdc:session'
+const K_REMOVED = () => key('removed-accounts')
+const K_SESSION = () => key('session')
+const kProgress = (login: string) => key(`progress:${login}`)
 /** Identifiants provisoires de l'OCCE (mot de passe identique), en mode navigateur uniquement. */
 const SUPER_ADMIN = 'super_admin'
-const ADMIN = 'admin_occe'
-const kProgress = (login: string) => `occe-tdc:progress:${login}`
+const ADMIN = () => region().adminLogin
+/** Ancien identifiant de l'administrateur de Corse, remplacé par admin_occe2A. */
+const LEGACY_ADMIN = 'admin_occe'
 
 const read = <T,>(key: string, fallback: T): T => {
   try {
@@ -48,29 +62,38 @@ async function sha256(text: string): Promise<string> {
 
 /* ------------------------------------------------------------------ villages */
 
-let staticVillages: Promise<Village[]> | null = null
+const staticVillages = new Map<string, Promise<Village[]>>()
+/** Villages fournis avec le site pour l'espace en cours. */
+function getStaticVillages(): Promise<Village[]> {
+  const { id, dataUrl } = region()
+  if (!staticVillages.has(id))
+    staticVillages.set(
+      id,
+      fetch(`${import.meta.env.BASE_URL}${dataUrl}`).then((r) => {
+        if (!r.ok) throw new Error('Impossible de charger les villages')
+        return r.json() as Promise<Village[]>
+      }),
+    )
+  return staticVillages.get(id)!
+}
+
 /** Villages fournis avec le site + fiches créées par les écoles auteurs. */
 export async function getVillages(): Promise<Village[]> {
-  staticVillages ??= fetch(`${import.meta.env.BASE_URL}data/villages.json`)
-    .then((r) => {
-      if (!r.ok) throw new Error('Impossible de charger les villages')
-      return r.json() as Promise<Village[]>
-    })
   const schoolVillages = REMOTE ? await remote.getVillages() : await localVillages()
-  return [...(await staticVillages), ...schoolVillages].sort((a, b) => a.order - b.order)
+  return [...(await getStaticVillages()), ...schoolVillages].sort((a, b) => a.order - b.order)
 }
 
 /** Fiches de ce navigateur ; celles des écoles inactives ou redevenues lectrices sont masquées. */
 async function localVillages(): Promise<Village[]> {
-  const list = read<Village[]>(K_VILLAGES, [])
+  const list = read<Village[]>(K_VILLAGES(), [])
   if ((await currentSchool())?.admin) return list
-  const authors = new Set(read<School[]>(K_SCHOOLS, []).filter((s) => s.active !== false && s.role === 'auteur').map((s) => s.login))
+  const authors = new Set(read<School[]>(K_SCHOOLS(), []).filter((s) => s.active !== false && s.role === 'auteur').map((s) => s.login))
   return list.filter((v) => authors.has(v.ownerLogin!))
 }
 
 /** Crée la fiche vide du village d'une école, placée sur la carte. */
 async function addVillage(school: School, commune: Commune) {
-  const all = [...(await getVillages()), ...read<Village[]>(K_VILLAGES, [])]
+  const all = [...(await getVillages()), ...read<Village[]>(K_VILLAGES(), [])]
   if (all.some((v) => v.ownerLogin === school.login)) return
   const village: Village = {
     id: `ecole-${school.login}`,
@@ -84,7 +107,7 @@ async function addVillage(school: School, commune: Commune) {
     documents: REQUIRED_DOCS.map((d) => ({ ...d, title: '', paragraphs: [] })),
     quiz: [],
   }
-  write(K_VILLAGES, [...read<Village[]>(K_VILLAGES, []), village])
+  write(K_VILLAGES(), [...read<Village[]>(K_VILLAGES(), []), village])
 }
 
 /** L'école connectée devient « école auteur » et son village est ajouté à la carte. */
@@ -94,9 +117,9 @@ export async function createMyVillage(commune: Commune): Promise<void> {
   if (!school || school.demo || school.admin) throw new Error('Connectez-vous avec le compte de votre école.')
   if (school.role !== 'auteur' && school.roleLocked) throw new Error("L'OCCE a retiré le droit auteur à votre école.")
   await addVillage(school, commune)
-  const schools = read<School[]>(K_SCHOOLS, [])
+  const schools = read<School[]>(K_SCHOOLS(), [])
   write(
-    K_SCHOOLS,
+    K_SCHOOLS(),
     schools.map((s) =>
       s.login === school.login ? { ...s, role: 'auteur', commune: commune.name, communeCode: commune.code } : s,
     ),
@@ -110,37 +133,46 @@ export const canEdit = (village: Village, school: School | null): boolean =>
 export async function saveVillage(villageId: string, content: VillageContent): Promise<void> {
   if (REMOTE) return remote.saveVillage(villageId, content)
   const school = await currentSchool()
-  const villages = read<Village[]>(K_VILLAGES, [])
+  const villages = read<Village[]>(K_VILLAGES(), [])
   const i = villages.findIndex((v) => v.id === villageId)
   if (i < 0 || !canEdit(villages[i], school)) throw new Error("Seul le compte de l'école peut modifier cette fiche.")
   const { name, nameCo, coords, documents, quiz } = content
   villages[i] = { ...villages[i], name, nameCo, coords, documents, quiz }
-  write(K_VILLAGES, villages)
+  write(K_VILLAGES(), villages)
 }
 
 /* ------------------------------------------------------------------- écoles */
 
 /** Comptes fournis en mode navigateur : la démonstration et l'administration (provisoire). */
 async function ensureBuiltInAccounts() {
-  const schools = read<School[]>(K_SCHOOLS, [])
+  let schools = read<School[]>(K_SCHOOLS(), [])
+  const { adminLogin, occe, seat } = region()
+  // l'ancien « admin_occe » de Corse (mot de passe provisoire inchangé) devient admin_occe2A
+  const legacy = schools.find((s) => s.login === LEGACY_ADMIN && s.admin && !s.superAdmin)
+  const migrate = legacy && legacy.passwordHash === (await sha256(`${LEGACY_ADMIN}:${LEGACY_ADMIN}`))
+  if (migrate) schools = schools.filter((s) => s !== legacy)
   const builtIn: Pick<School, 'login' | 'name' | 'teacher' | 'demo' | 'admin' | 'superAdmin'>[] = [
-    { login: SUPER_ADMIN, name: 'Super administrateur', teacher: '', admin: true, superAdmin: true },
-    { login: ADMIN, name: 'OCCE 2A', teacher: '', admin: true },
+    { login: SUPER_ADMIN, name: `Super administrateur ${occe}`, teacher: '', admin: true, superAdmin: true },
+    { login: adminLogin, name: occe, teacher: '', admin: true },
     { login: 'demo', name: 'École de démonstration', teacher: 'Compte de test', demo: true },
   ]
-  const removed = read<string[]>(K_REMOVED, [])
+  const removed = read<string[]>(K_REMOVED(), [])
+  if (removed.includes(LEGACY_ADMIN)) removed.push(adminLogin)
   const missing = builtIn.filter((b) => !removed.includes(b.login) && !schools.some((s) => s.login === b.login))
-  if (!missing.length) return
+  if (!missing.length) {
+    if (migrate) write(K_SCHOOLS(), schools)
+    return
+  }
   for (const account of missing)
     schools.push({
       ...account,
-      commune: 'Ajaccio',
+      commune: seat,
       email: '',
       role: 'lectrice',
       passwordHash: await sha256(`${account.login}:${account.login}`),
       createdAt: new Date().toISOString(),
     })
-  write(K_SCHOOLS, schools)
+  write(K_SCHOOLS(), schools)
 }
 
 /** Toutes les écoles et leur progression, pour le tableau de bord. */
@@ -151,7 +183,7 @@ export async function getBoard(): Promise<{ school: School; progress: Progress }
 async function allSchools(): Promise<{ school: School; progress: Progress }[]> {
   if (REMOTE) return (await remote.getBoard()).map((r) => ({ ...r, progress: r.progress ?? emptyProgress() }))
   await ensureBuiltInAccounts()
-  return Promise.all(read<School[]>(K_SCHOOLS, []).map(async (school) => ({ school, progress: await getProgress(school.login) })))
+  return Promise.all(read<School[]>(K_SCHOOLS(), []).map(async (school) => ({ school, progress: await getProgress(school.login) })))
 }
 
 const slug = (s: string) =>
@@ -164,7 +196,7 @@ const slug = (s: string) =>
 
 function randomPassword(): string {
   // mots simples + chiffres : facile à noter pour une classe
-  const words = ['maquis', 'castagna', 'muvra', 'granitu', 'mare', 'monte', 'filetta', 'altu', 'ventu', 'sole']
+  const words = region().passwordWords
   const n = crypto.getRandomValues(new Uint32Array(4))
   const word = (i: number) => words[n[i] % words.length]
   return `${word(0)}-${word(1)}-${word(2)}-${(n[3] % 9000) + 1000}`
@@ -196,7 +228,7 @@ export async function registerSchool({ place, ...input }: RegisterInput): Promis
     return { login: email, password, confirmEmail: await signUp(email, password, { ...data, place }) }
   }
   await ensureBuiltInAccounts()
-  const schools = read<School[]>(K_SCHOOLS, [])
+  const schools = read<School[]>(K_SCHOOLS(), [])
   const base = slug(input.commune)
   let login = base
   for (let i = 2; schools.some((s) => s.login === login); i++) login = `${base}${i}`
@@ -209,7 +241,7 @@ export async function registerSchool({ place, ...input }: RegisterInput): Promis
     createdAt: new Date().toISOString(),
   }
   schools.push(school)
-  write(K_SCHOOLS, schools)
+  write(K_SCHOOLS(), schools)
   if (school.role === 'auteur' && place) await addVillage(school, place)
   return { login, password }
 }
@@ -226,21 +258,22 @@ export async function login(loginName: string, password: string): Promise<School
     throw new Error(INACTIVE)
   }
   await ensureBuiltInAccounts()
-  const hash = await sha256(`${l}:${password}`)
-  const school = read<School[]>(K_SCHOOLS, []).find((s) => s.login === l && s.passwordHash === hash)
+  // identifiant sans tenir compte des majuscules (admin_occe2A)
+  const found = read<School[]>(K_SCHOOLS(), []).find((s) => s.login.toLowerCase() === l)
+  const school = found && found.passwordHash === (await sha256(`${found.login}:${password}`)) ? found : undefined
   if (school?.active === false) throw new Error(INACTIVE)
-  if (school) write(K_SESSION, school.login)
+  if (school) write(K_SESSION(), school.login)
   return school ?? null
 }
 
 export function logout() {
   if (REMOTE) return signOut()
-  localStorage.removeItem(K_SESSION)
+  localStorage.removeItem(K_SESSION())
 }
 
 export async function currentSchool(): Promise<School | null> {
-  const l = read<string | null>(K_SESSION, null)
-  const school = REMOTE ? await remote.currentSchool() : read<School[]>(K_SCHOOLS, []).find((s) => s.login === l)
+  const l = read<string | null>(K_SESSION(), null)
+  const school = REMOTE ? await remote.currentSchool() : read<School[]>(K_SCHOOLS(), []).find((s) => s.login === l)
   if (school?.active !== false) return school ?? null
   logout()
   return null
@@ -277,8 +310,8 @@ export async function setSchoolRights(target: School, { role, active }: { role: 
   await requireAdmin()
   if (REMOTE) return remote.setSchoolRights(target.login, role, active)
   write(
-    K_SCHOOLS,
-    read<School[]>(K_SCHOOLS, []).map((s) =>
+    K_SCHOOLS(),
+    read<School[]>(K_SCHOOLS(), []).map((s) =>
       s.login === target.login && !s.admin ? { ...s, role, active, roleLocked: s.roleLocked || s.role !== role } : s,
     ),
   )
@@ -303,20 +336,20 @@ export async function createAdmin(name: string, email: string): Promise<Credenti
     await remote.makeAdmin(created.login)
     return created
   }
-  const schools = read<School[]>(K_SCHOOLS, [])
+  const schools = read<School[]>(K_SCHOOLS(), [])
   const base = `admin_${slug(name)}`
   let login = base
   for (let i = 2; schools.some((s) => s.login === login); i++) login = `${base}${i}`
   const password = randomPassword()
   const passwordHash = await sha256(`${login}:${password}`)
-  write(K_SCHOOLS, [...schools, { ...account, email: email.trim(), login, passwordHash, admin: true, createdAt: new Date().toISOString() }])
+  write(K_SCHOOLS(), [...schools, { ...account, email: email.trim(), login, passwordHash, admin: true, createdAt: new Date().toISOString() }])
   return { login, password }
 }
 
 export async function setAdminActive(target: School, active: boolean): Promise<void> {
   await requireSuperAdmin()
   if (REMOTE) return remote.setAdminActive(target.login, active)
-  write(K_SCHOOLS, read<School[]>(K_SCHOOLS, []).map((s) => (s.login === target.login && s.admin && !s.superAdmin ? { ...s, active } : s)))
+  write(K_SCHOOLS(), read<School[]>(K_SCHOOLS(), []).map((s) => (s.login === target.login && s.admin && !s.superAdmin ? { ...s, active } : s)))
 }
 
 /** Un administrateur gère les écoles ; seul le super administrateur gère les administrateurs. */
@@ -326,18 +359,18 @@ const isTarget = (s: School, target: School) => s.login === target.login && !!s.
 export async function setAccountEmail(target: School, email: string): Promise<void> {
   await requireRightsOn(target)
   if (REMOTE) return remote.setAccountEmail(target, email)
-  write(K_SCHOOLS, read<School[]>(K_SCHOOLS, []).map((s) => (isTarget(s, target) ? { ...s, email } : s)))
+  write(K_SCHOOLS(), read<School[]>(K_SCHOOLS(), []).map((s) => (isTarget(s, target) ? { ...s, email } : s)))
 }
 
 /** Supprime définitivement un compte, avec sa fiche, ses fichiers et sa progression. Réservé au super administrateur. */
 export async function deleteAccount(target: School): Promise<void> {
   await requireSuperAdmin()
   if (REMOTE) return remote.deleteAccount(target)
-  const schools = read<School[]>(K_SCHOOLS, [])
+  const schools = read<School[]>(K_SCHOOLS(), [])
   if (!schools.some((s) => isTarget(s, target))) throw new Error('Compte introuvable.')
-  if (target.login === ADMIN) write(K_REMOVED, [ADMIN])
-  write(K_SCHOOLS, schools.filter((s) => !isTarget(s, target)))
-  write(K_VILLAGES, read<Village[]>(K_VILLAGES, []).filter((v) => v.ownerLogin !== target.login))
+  if (target.login === ADMIN()) write(K_REMOVED(), [...read<string[]>(K_REMOVED(), []), ADMIN()])
+  write(K_SCHOOLS(), schools.filter((s) => !isTarget(s, target)))
+  write(K_VILLAGES(), read<Village[]>(K_VILLAGES(), []).filter((v) => v.ownerLogin !== target.login))
   localStorage.removeItem(kProgress(target.login))
 }
 
@@ -349,7 +382,7 @@ export async function createPassword(target: School): Promise<Credentials> {
   await requireRightsOn(target)
   const password = randomPassword()
   const passwordHash = await sha256(`${target.login}:${password}`)
-  write(K_SCHOOLS, read<School[]>(K_SCHOOLS, []).map((s) => (isTarget(s, target) ? { ...s, passwordHash } : s)))
+  write(K_SCHOOLS(), read<School[]>(K_SCHOOLS(), []).map((s) => (isTarget(s, target) ? { ...s, passwordHash } : s)))
   return { login: target.login, password }
 }
 

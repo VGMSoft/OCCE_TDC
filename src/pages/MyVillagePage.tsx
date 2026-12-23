@@ -8,6 +8,7 @@ import { canEdit, createMyVillage, missingParts, saveVillage } from '../lib/api'
 import { ATTACHMENTS, storeAttachments } from '../lib/files'
 import { useGame } from '../lib/game'
 import type { Commune, QuizQuestion, Village, VillageContent, VillageDocument } from '../lib/types'
+import { region } from '../lib/regions'
 
 export default function MyVillagePage() {
   const { villages, school } = useGame()
@@ -97,7 +98,7 @@ function VillageEditor({ village }: { village: Village }) {
 
   return (
     <div className="page editor">
-      <Link to="/" className="back">← Carte de Corse</Link>
+      <Link to="/" className="back">← {region().mapTitle}</Link>
       <h1>Notre fiche : {village.name}</h1>
       <p className="muted">Seul le compte de {village.authorSchool} peut modifier cette fiche.</p>
       {missing.length ? (
@@ -127,10 +128,10 @@ function VillageEditor({ village }: { village: Village }) {
         <h2>📍 Le village</h2>
         <div className="form card">
           <label>Nom du village ou du quartier<input value={f.name} onChange={(e) => update((x) => ({ ...x, name: e.target.value }))} required /></label>
-          <label>Nom en langue corse<input lang="co" value={f.nameCo} onChange={(e) => update((x) => ({ ...x, nameCo: e.target.value }))} /></label>
+          <label>Nom {region().language.inLanguage}<input lang={region().language.code} value={f.nameCo} onChange={(e) => update((x) => ({ ...x, nameCo: e.target.value }))} /></label>
           <div className="coords">
-            <label>Latitude<input type="number" step="any" min={41.3} max={43.1} defaultValue={f.coords[1]} onChange={setCoord(1)} required /></label>
-            <label>Longitude<input type="number" step="any" min={8.4} max={9.7} defaultValue={f.coords[0]} onChange={setCoord(0)} required /></label>
+            <label>Latitude<input type="number" step="any" min={region().maxBounds[0][1]} max={region().maxBounds[1][1]} defaultValue={f.coords[1]} onChange={setCoord(1)} required /></label>
+            <label>Longitude<input type="number" step="any" min={region().maxBounds[0][0]} max={region().maxBounds[1][0]} defaultValue={f.coords[0]} onChange={setCoord(0)} required /></label>
           </div>
           <p className="hint">Position de la mairie par défaut. À ajuster pour un hameau ou un quartier.</p>
         </div>

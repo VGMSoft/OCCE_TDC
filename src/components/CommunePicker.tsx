@@ -1,3 +1,4 @@
+import { region } from '../lib/regions'
 import { useEffect, useId, useState } from 'react'
 import { searchCommunes } from '../lib/communes'
 import type { Commune } from '../lib/types'
@@ -80,7 +81,7 @@ export default function CommunePicker({ label, text, selected, onChange, onUnava
               : status === 'done'
                 ? list.length
                   ? 'Choisissez votre commune dans la liste.'
-                  : 'Aucune commune de Corse ne porte ce nom.'
+                  : `Aucune commune ${region().communes.label} ne porte ce nom.`
                 : ''}
       </p>
     </div>

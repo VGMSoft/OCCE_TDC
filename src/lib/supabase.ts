@@ -3,8 +3,16 @@
 const URL_ = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.replace(/\/+$/, '')
 const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined
 
-/** Vrai si un serveur est configuré ; sinon tout reste dans le navigateur. */
-export const REMOTE = !!URL_ && !!KEY
+/** Vrai si un serveur est configuré au build. */
+export const CONFIGURED = !!URL_ && !!KEY
+/**
+ * Vrai si l'espace en cours utilise le serveur ; sinon tout reste dans le navigateur.
+ * Liaison « vivante » : mise à jour par setRemoteEnabled quand on change d'espace.
+ */
+export let REMOTE = CONFIGURED
+export function setRemoteEnabled(on: boolean) {
+  REMOTE = CONFIGURED && on
+}
 
 const K_AUTH = 'occe-tdc:auth'
 const BUCKET = 'fiches'
@@ -142,10 +150,10 @@ export function readEmailLink() {
   let page = ''
   if (h.has('error') || h.has('error_code')) {
     expiredLink = true
-    page = '/mot-de-passe-oublie'
+    page = '/corse/mot-de-passe-oublie'
   } else if (h.has('access_token')) {
     if (h.get('type') === 'recovery') recoveryToken = h.get('access_token')
-    page = recoveryToken ? '/nouveau-mot-de-passe' : '/connexion'
+    page = recoveryToken ? '/corse/nouveau-mot-de-passe' : '/corse/connexion'
   }
   // efface aussi le jeton de l'adresse et de l'historique
   if (page) window.history.replaceState(null, '', `#${page}`)

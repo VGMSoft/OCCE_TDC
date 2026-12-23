@@ -5,6 +5,7 @@ import Quiz from '../components/Quiz'
 import { allConsulted, canEdit, docFilled, isPlayable, markConsulted, recordAttempt, unlockedIds } from '../lib/api'
 import { useGame } from '../lib/game'
 import { DOC_LABELS, type Progress } from '../lib/types'
+import { region } from '../lib/regions'
 
 export default function VillagePage() {
   const { id } = useParams()
@@ -63,9 +64,9 @@ export default function VillagePage() {
 
   return (
     <div className="page village">
-      <Link to="/" className="back">← Carte de Corse</Link>
+      <Link to="/" className="back">← {region().mapTitle}</Link>
       <header className="village-head">
-        <h1>{village.name} <span className="co">{village.nameCo}</span></h1>
+        <h1>{village.name} <span className="co" lang={region().language.code}>{village.nameCo}</span></h1>
         <p className="muted">Documents réalisés par : {village.authorSchool}</p>
         {mine && (
           <p className="notice">

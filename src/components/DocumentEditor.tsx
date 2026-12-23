@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { docFilled } from '../lib/api'
-import { ATTACHMENTS, MAX_FILE_MB, storeAttachments, storeAudio } from '../lib/files'
+import { ATTACHMENTS, maxFileMb, storeAttachments, storeAudio } from '../lib/files'
 import { STORED } from '../lib/supabase'
 import FilePicker from './FilePicker'
 import Media from './Media'
 import PdfLink from './PdfLink'
 import TrashButton from './TrashButton'
 import { DOC_LABELS, type VillageDocument } from '../lib/types'
+import { region } from '../lib/regions'
 
 interface Props {
   doc: VillageDocument
@@ -39,7 +40,7 @@ export default function DocumentEditor({ doc, onChange, onRemove, isNew }: Props
             Langue du texte
             <select value={doc.lang} onChange={(e) => patch({ lang: e.target.value })}>
               <option value="fr">Français</option>
-              <option value="co">Corse</option>
+              <option value={region().language.code}>{region().language.name[0].toUpperCase() + region().language.name.slice(1)}</option>
             </select>
           </label>
           <label>
@@ -57,7 +58,7 @@ export default function DocumentEditor({ doc, onChange, onRemove, isNew }: Props
                 onChange((d) => ({ ...d, images: [...(d.images ?? []), ...images], files: [...(d.files ?? []), ...files] }))
               }}
             />
-            <p className="hint">Photos ou dessins, PDF de {MAX_FILE_MB} Mo maximum.</p>
+            <p className="hint">Photos ou dessins, PDF de {maxFileMb()} Mo maximum.</p>
           </div>
           {doc.files?.map((f, i) => (
             <div className="editor-file" key={i}>
@@ -97,7 +98,7 @@ export default function DocumentEditor({ doc, onChange, onRemove, isNew }: Props
                   {media.type === 'audio' && (
                     <div>
                       <FilePicker label="🎙️ Choisir un enregistrement" onPick={async ([f]) => patchMedia({ src: await storeAudio(f) })} />
-                      <p className="hint">Fichier audio (.m4a, .mp3, .wav…), {MAX_FILE_MB} Mo maximum.</p>
+                      <p className="hint">Fichier audio (.m4a, .mp3, .wav…), {maxFileMb()} Mo maximum.</p>
                     </div>
                   )}
                   <label>
@@ -114,7 +115,7 @@ export default function DocumentEditor({ doc, onChange, onRemove, isNew }: Props
                   </label>
                 </>
               )}
-              <label>Texte de l'enregistrement en corse<textarea rows={3} lang="co" value={media.transcript ?? ''} onChange={(e) => patchMedia({ transcript: e.target.value })} /></label>
+              <label>Texte de l'enregistrement {region().language.inLanguage}<textarea rows={3} lang={region().language.code} value={media.transcript ?? ''} onChange={(e) => patchMedia({ transcript: e.target.value })} /></label>
               <label>Traduction en français<textarea rows={3} value={media.translation ?? ''} onChange={(e) => patchMedia({ translation: e.target.value })} /></label>
             </>
           )}

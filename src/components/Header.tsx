@@ -1,21 +1,28 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import { REMOTE, isPlayable } from '../lib/api'
 import { useGame } from '../lib/game'
+import { useRegion } from '../lib/regions'
+import Flag from './Flag'
 
 export default function Header() {
   const { school, villages, progress, logout } = useGame()
   const nav = useNavigate()
+  const r = useRegion()
   const playable = villages.filter(isPlayable)
   const done = playable.filter((v) => progress.completed[v.id]).length
   return (
     <header className="topbar">
-      <NavLink to="/" className="brand">
-        <span className="brand-pin">📍</span>
-        <span>
-          <strong>U giru di e scole</strong>
-          <small>Le tour de Corse des écoles · OCCE 2A</small>
-        </span>
-      </NavLink>
+      <div className="brand-wrap">
+        <a href="#/" className="brand-home" title="Tous les espaces (Corse, Pays basque, Bretagne)">
+          <Flag region={r.id} className="brand-flag" />
+        </a>
+        <NavLink to="/" className="brand">
+          <span>
+            <strong lang={r.language.code}>{r.gameTitle}</strong>
+            <small>{r.subtitle} · {r.occe}</small>
+          </span>
+        </NavLink>
+      </div>
       <nav>
         {school ? (
           <>

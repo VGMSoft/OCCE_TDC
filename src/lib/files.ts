@@ -1,9 +1,11 @@
 /** Préparation des fichiers déposés : envoyés au serveur, ou en data URL s'il n'y en a pas. */
+import { region } from './regions'
 import { REMOTE, upload } from './supabase'
 import type { VillageDocument } from './types'
 
 const MAX_SIDE = 1000
-export const MAX_FILE_MB = REMOTE ? 10 : 1
+/** Taille maximale d'un fichier, selon que l'espace utilise le serveur ou le navigateur. */
+export const maxFileMb = () => (REMOTE ? 10 : 1)
 
 const readAsDataUrl = (file: Blob) =>
   new Promise<string>((resolve, reject) => {
@@ -38,7 +40,7 @@ export async function storeImage(file: File): Promise<string> {
 
 async function storePdf(file: File) {
   const name = file.name.replace(/\.pdf$/i, '')
-  if (file.size > MAX_FILE_MB * 1_000_000) throw new Error(`« ${name} » dépasse ${MAX_FILE_MB} Mo : réduisez le PDF ou découpez-le.`)
+  if (file.size > maxFileMb() * 1_000_000) throw new Error(`« ${name} » dépasse ${maxFileMb()} Mo : réduisez le PDF ou découpez-le.`)
   if (!(await file.slice(0, 1024).text()).includes('%PDF')) throw new Error(`« ${name} » n'est pas un PDF lisible.`)
   return { src: await store(new Blob([file], { type: 'application/pdf' })), name }
 }
@@ -53,7 +55,7 @@ export async function storeAttachments(files: File[]): Promise<Required<Pick<Vil
     const ext = f.name.split('.').pop()?.toLowerCase() ?? ''
     if (f.type === 'application/pdf' || ext === 'pdf') added.files.push(await storePdf(f))
     else if (f.type.startsWith('image/') || ['heic', 'heif'].includes(ext)) added.images.push({ src: await storeImage(f), caption: '' })
-    else if (f.type.startsWith('audio/') || ext in AUDIO_TYPES) throw new Error('Les enregistrements se déposent dans le document « In lingua corsa ».')
+    else if (f.type.startsWith('audio/') || ext in AUDIO_TYPES) throw new Error(`Les enregistrements se déposent dans le document « ${region().language.docLabel} ».`)
     else throw new Error(`« ${f.name} » n'est ni une photo ni un PDF. Pour un fichier Word ou Pages, exportez-le d'abord en PDF.`)
   }
   return added
@@ -74,8 +76,8 @@ export async function storeAudio(file: File): Promise<string> {
   const isVideo = file.type.startsWith('video/') && ext !== 'm4a'
   const type = isVideo ? '' : (AUDIO_TYPES[ext] ?? (file.type.startsWith('audio/') ? file.type : ''))
   if (!type) throw new Error("Ce fichier n'est pas un enregistrement audio : choisissez un fichier .m4a, .mp3 ou .wav.")
-  if (file.size > MAX_FILE_MB * 1_000_000)
-    throw new Error(`L'enregistrement dépasse ${MAX_FILE_MB} Mo : raccourcissez-le ou indiquez plutôt l'adresse du fichier en ligne.`)
+  if (file.size > maxFileMb() * 1_000_000)
+    throw new Error(`L'enregistrement dépasse ${maxFileMb()} Mo : raccourcissez-le ou indiquez plutôt l'adresse du fichier en ligne.`)
   // selon l'appareil, le type annoncé est absent ou inhabituel : on fixe le bon
   return store(new Blob([file], { type }))
 }
