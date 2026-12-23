@@ -239,17 +239,23 @@ button.remove:hover, button.remove:focus-visible { background: #fdecee; }
 .login-head p { margin: .2rem 0 0; }
 .login-flag { width: 84px; height: auto; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,.25); flex: none; }
 
-.home { max-width: 1050px; margin: 0 auto; padding: 2.5rem 1.2rem 4rem; }
-.home-head { text-align: center; margin-bottom: 2rem; }
-.home-head h1 { font-size: 2.4rem; margin: 0 0 .5rem; color: var(--mer); }
-.home-head p { font-size: 1.15rem; max-width: 640px; margin: 0 auto; }
-.home-flags { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.4rem; }
+.home { max-width: 680px; margin: 0 auto; padding: 3rem 1.2rem; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }
+.home-head { text-align: center; margin-bottom: 2.2rem; }
+.home-kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .78rem; font-weight: 600; color: var(--terre); margin: 0 0 .6rem; }
+.home-head h1 { font-size: 2.2rem; margin: 0 0 .7rem; color: var(--encre); }
+.home-head p { font-size: 1.05rem; line-height: 1.55; color: var(--granit); max-width: 520px; margin: 0 auto; }
+.home-choose { font-size: .85rem; font-weight: 600; color: var(--granit); text-transform: uppercase; letter-spacing: .08em; margin: 0 0 .7rem; }
+.home-flags { list-style: none; padding: 0; margin: 0; display: grid; gap: .7rem; }
 .flag-card {
-  display: grid; justify-items: center; gap: .45rem; padding: 1.4rem 1.2rem; background: #fff; border-radius: var(--radius);
-  box-shadow: 0 1px 6px rgba(0,0,0,.1); text-decoration: none; color: inherit; border: 2px solid transparent; transition: transform .15s, border-color .15s;
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.1rem;
+  padding: .9rem 1.1rem; background: #fff; border-radius: var(--radius); text-decoration: none; color: inherit;
+  border: 1px solid #e7e2d8; border-left: 4px solid var(--accent); transition: box-shadow .15s, transform .15s;
 }
-.flag-card:hover, .flag-card:focus-visible { transform: translateY(-3px); border-color: var(--accent); }
-.flag-card .flag { height: 150px; width: auto; max-width: 100%; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
-.flag-name { font-size: 1.5rem; font-weight: 700; }
-.flag-title { font-style: italic; color: var(--granit); }
-.flag-card .btn { background: var(--accent); margin-top: .4rem; }
+.flag-card:hover, .flag-card:focus-visible { box-shadow: 0 4px 14px rgba(0,0,0,.08); transform: translateX(2px); }
+.flag-card .flag { width: 54px; height: 36px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0,0,0,.12); display: block; }
+.flag-text { display: grid; gap: .1rem; }
+.flag-name { font-size: 1.1rem; font-weight: 700; }
+.flag-title { font-size: .9rem; color: var(--granit); }
+.flag-title i { color: var(--encre); }
+.flag-go { color: var(--accent); font-weight: 600; font-size: .95rem; white-space: nowrap; }
+.home-foot { text-align: center; color: var(--granit); font-size: .9rem; margin-top: 1.8rem; }

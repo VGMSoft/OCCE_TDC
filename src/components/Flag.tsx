@@ -5,7 +5,7 @@ import type { RegionId } from '../lib/regions'
  * La tête de Maure corse est une version simplifiée.
  */
 export default function Flag({ region, className }: { region: RegionId; className?: string }) {
-  const common = { className, role: 'img' as const, xmlns: 'http://www.w3.org/2000/svg' }
+  const common = { className, role: 'img' as const, xmlns: 'http://www.w3.org/2000/svg', preserveAspectRatio: 'xMidYMid slice' }
   if (region === 'pays-basque')
     // Ikurriña : fond rouge, sautoir vert, croix blanche
     return (
