@@ -22,7 +22,7 @@ function AdminMenu() {
     <details className="home-admin" ref={menu}>
       <summary>Administration</summary>
       <ul>
-        <li><a href="#/occe/connexion"><span className="occe-logo mini-logo"><OcceLogo /></span><span><b>Espace OCCE</b><small>Super administration · tous les espaces</small></span></a></li>
+        <li><a href="#/occe/connexion"><span className="occe-logo mini-logo"><OcceLogo /></span><span><b>Espace administrateur</b><small>Administration globale</small></span></a></li>
         {REGION_IDS.map((id) => (
           <li key={id}>
             <a href={`#/${id}/connexion`}>
