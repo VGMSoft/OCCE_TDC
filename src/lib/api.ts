@@ -36,7 +36,6 @@ const K_SUPER = 'occe-tdc:global:super-admin'
 const K_SUPER_SESSION = 'occe-tdc:global:session'
 /** Identifiants provisoires de l'OCCE (mot de passe identique), en mode navigateur uniquement. */
 const SUPER_ADMIN = 'super_admin'
-const ADMIN = () => region().adminLogin
 /** Ancien identifiant de l'administrateur de Corse, remplacé par admin_occe2A. */
 const LEGACY_ADMIN = 'admin_occe'
 
@@ -224,9 +223,9 @@ const slug = (s: string) =>
     .replace(/[^a-z0-9]+/g, '')
     .slice(0, 12) || 'ecole'
 
-function randomPassword(): string {
+function randomPassword(r: Region = region()): string {
   // mots simples + chiffres : facile à noter pour une classe
-  const words = region().passwordWords
+  const words = r.passwordWords
   const n = crypto.getRandomValues(new Uint32Array(4))
   const word = (i: number) => words[n[i] % words.length]
   return `${word(0)}-${word(1)}-${word(2)}-${(n[3] % 9000) + 1000}`
@@ -336,10 +335,11 @@ export function sameSchool(a: { name: string; commune: string; communeCode?: str
  * Une école est identifiée par son nom et sa commune : deux écoles d'une même commune
  * doivent avoir des noms différents (« École du Centre », « École des Cannes »…).
  */
-function assertUniqueSchool(schools: School[], name: string, commune: { name: string; code?: string }, self?: string) {
+function assertUniqueSchool(schools: School[], name: string, commune: { name: string; code?: string }, self?: string, byOcce = false) {
   const twin = schools.find(
     (s) => !s.admin && !s.demo && s.login !== self && sameSchool(s, { name, commune: commune.name, communeCode: commune.code }),
   )
+  if (twin && byOcce) throw new Error(`Une autre école de ${twin.commune} s'appelle déjà « ${twin.name} » : choisissez un autre nom.`)
   if (twin)
     throw new Error(
       `Une école « ${twin.name} » est déjà inscrite à ${twin.commune}. Si c'est la vôtre, connectez-vous ` +
@@ -374,12 +374,22 @@ export async function getAdminRows(): Promise<AdminRow[]> {
     .sort((a, b) => b.school.createdAt.localeCompare(a.school.createdAt))
 }
 
-export async function setSchoolRights(target: School, { role, active }: { role: School['role']; active: boolean }): Promise<void> {
-  await requireAdmin()
-  if (REMOTE) return remote.setSchoolRights(target.login, role, active)
+/*
+ * Actions sur un compte. Sans `r`, elles s'appliquent à l'espace en cours. Le super administrateur
+ * peut passer un autre espace (`r`) depuis la page « Tous les comptes ».
+ */
+
+/** Vrai si l'espace utilise le serveur (sinon : données du navigateur). */
+const remoteIn = (r?: Region) => (r ? r.remote && CONFIGURED : REMOTE)
+/** Agir dans un autre espace que celui en cours est réservé au super administrateur. */
+const otherSpace = (r?: Region) => !!r && r.id !== region().id
+
+export async function setSchoolRights(target: School, { role, active }: { role: School['role']; active: boolean }, r?: Region): Promise<void> {
+  await (otherSpace(r) ? requireSuperAdmin() : requireAdmin())
+  if (remoteIn(r)) return remote.setSchoolRights(target.login, role, active)
   write(
-    K_SCHOOLS(),
-    read<School[]>(K_SCHOOLS(), []).map((s) =>
+    K_SCHOOLS(r),
+    read<School[]>(K_SCHOOLS(r), []).map((s) =>
       s.login === target.login && !s.admin ? { ...s, role, active, roleLocked: s.roleLocked || s.role !== role } : s,
     ),
   )
@@ -414,43 +424,62 @@ export async function createAdmin(name: string, email: string): Promise<Credenti
   return { login, password }
 }
 
-export async function setAdminActive(target: School, active: boolean): Promise<void> {
+export async function setAdminActive(target: School, active: boolean, r?: Region): Promise<void> {
   await requireSuperAdmin()
-  if (REMOTE) return remote.setAdminActive(target.login, active)
-  write(K_SCHOOLS(), read<School[]>(K_SCHOOLS(), []).map((s) => (s.login === target.login && s.admin && !s.superAdmin ? { ...s, active } : s)))
+  if (remoteIn(r)) return remote.setAdminActive(target.login, active)
+  write(K_SCHOOLS(r), read<School[]>(K_SCHOOLS(r), []).map((s) => (s.login === target.login && s.admin && !s.superAdmin ? { ...s, active } : s)))
 }
 
-/** Un administrateur gère les écoles ; seul le super administrateur gère les administrateurs. */
-const requireRightsOn = (target: School) => (target.admin ? requireSuperAdmin() : requireAdmin())
+/** Un administrateur gère les écoles de son espace ; seul le super administrateur gère les administrateurs et les autres espaces. */
+const requireRightsOn = (target: School, r?: Region) => (target.admin || otherSpace(r) ? requireSuperAdmin() : requireAdmin())
 const isTarget = (s: School, target: School) => s.login === target.login && !!s.admin === !!target.admin && !s.superAdmin
 
-export async function setAccountEmail(target: School, email: string): Promise<void> {
-  await requireRightsOn(target)
-  if (REMOTE) return remote.setAccountEmail(target, email)
-  write(K_SCHOOLS(), read<School[]>(K_SCHOOLS(), []).map((s) => (isTarget(s, target) ? { ...s, email } : s)))
+export async function setAccountEmail(target: School, email: string, r?: Region): Promise<void> {
+  await requireRightsOn(target, r)
+  if (remoteIn(r)) return remote.setAccountEmail(target, email)
+  write(K_SCHOOLS(r), read<School[]>(K_SCHOOLS(r), []).map((s) => (isTarget(s, target) ? { ...s, email } : s)))
+}
+
+/**
+ * Corrige le nom et le référent d'une école (mode navigateur), par exemple pour distinguer
+ * deux écoles d'une même commune. Le nom reste unique dans la commune.
+ */
+export async function setSchoolInfo(target: School, info: { name: string; teacher: string }, r?: Region): Promise<void> {
+  await requireRightsOn(target, r)
+  if (remoteIn(r)) throw new Error("Avec le serveur partagé, le nom d'une école se corrige dans Supabase (Table Editor → schools).")
+  const name = info.name.trim()
+  if (!name) throw new Error("Le nom de l'école est obligatoire.")
+  const schools = read<School[]>(K_SCHOOLS(r), [])
+  assertUniqueSchool(schools, name, { name: target.commune, code: target.communeCode }, target.login, true)
+  write(K_SCHOOLS(r), schools.map((s) => (isTarget(s, target) ? { ...s, name, teacher: info.teacher.trim() } : s)))
+  // le nom de l'école apparaît aussi sur sa fiche
+  write(K_VILLAGES(r), read<Village[]>(K_VILLAGES(r), []).map((v) => (v.ownerLogin === target.login ? { ...v, authorSchool: name } : v)))
 }
 
 /** Supprime définitivement un compte, avec sa fiche, ses fichiers et sa progression. Réservé au super administrateur. */
-export async function deleteAccount(target: School): Promise<void> {
+export async function deleteAccount(target: School, r?: Region): Promise<void> {
   await requireSuperAdmin()
-  if (REMOTE) return remote.deleteAccount(target)
-  const schools = read<School[]>(K_SCHOOLS(), [])
+  if (remoteIn(r)) return remote.deleteAccount(target)
+  const space = r ?? region()
+  const schools = read<School[]>(K_SCHOOLS(space), [])
   if (!schools.some((s) => isTarget(s, target))) throw new Error('Compte introuvable.')
-  if (target.login === ADMIN()) write(K_REMOVED(), [...read<string[]>(K_REMOVED(), []), ADMIN()])
-  write(K_SCHOOLS(), schools.filter((s) => !isTarget(s, target)))
-  write(K_VILLAGES(), read<Village[]>(K_VILLAGES(), []).filter((v) => v.ownerLogin !== target.login))
-  localStorage.removeItem(kProgress(target.login))
+  if (target.login === space.adminLogin) write(K_REMOVED(space), [...read<string[]>(K_REMOVED(space), []), space.adminLogin])
+  write(K_SCHOOLS(space), schools.filter((s) => !isTarget(s, target)))
+  write(K_VILLAGES(space), read<Village[]>(K_VILLAGES(space), []).filter((v) => v.ownerLogin !== target.login))
+  localStorage.removeItem(kProgress(target.login, space))
 }
 
 /**
  * Mode navigateur seulement (pas d'e-mail possible) : crée un nouveau mot de passe à transmettre.
  * Celui d'un administrateur ne peut être changé que par le super administrateur.
  */
-export async function createPassword(target: School): Promise<Credentials> {
-  await requireRightsOn(target)
-  const password = randomPassword()
+export async function createPassword(target: School, r?: Region): Promise<Credentials> {
+  await requireRightsOn(target, r)
+  const schools = read<School[]>(K_SCHOOLS(r), [])
+  if (!schools.some((s) => isTarget(s, target))) throw new Error('Compte introuvable.')
+  const password = randomPassword(r)
   const passwordHash = await sha256(`${target.login}:${password}`)
-  write(K_SCHOOLS(), read<School[]>(K_SCHOOLS(), []).map((s) => (isTarget(s, target) ? { ...s, passwordHash } : s)))
+  write(K_SCHOOLS(r), schools.map((s) => (isTarget(s, target) ? { ...s, passwordHash } : s)))
   return { login: target.login, password }
 }
 

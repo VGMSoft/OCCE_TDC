@@ -1,6 +1,13 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
+import ActionMenu from '../components/ActionMenu'
+import EmailForm from '../components/EmailForm'
 import Flag from '../components/Flag'
-import { getAllAccounts, sameSchool, type AccountRow } from '../lib/api'
+import SchoolInfoForm from '../components/SchoolInfoForm'
+import {
+  createPassword, deleteAccount, getAllAccounts, sameSchool, setAccountEmail, setAdminActive, setSchoolInfo, setSchoolRights,
+  type AccountRow,
+} from '../lib/api'
+import type { School } from '../lib/types'
 import { REGIONS, REGION_IDS, type Region, type RegionId } from '../lib/regions'
 
 type Kind = 'tous' | 'admins' | 'auteurs' | 'lectrices' | 'inactifs' | 'doublons'
@@ -18,10 +25,80 @@ export default function AllAccountsPage() {
   const [space, setSpace] = useState<RegionId | 'tous'>('tous')
   const [kind, setKind] = useState<Kind>('tous')
   const [search, setSearch] = useState('')
+  const [busy, setBusy] = useState(false)
+  /** Compte en cours de modification : e-mail ou nom et référent. */
+  const [editing, setEditing] = useState<{ id: string; what: 'email' | 'info' } | null>(null)
+  /** Résultat de la dernière action, affiché sous la ligne du compte. */
+  const [note, setNote] = useState<{ id: string; text: string } | null>(null)
 
-  useEffect(() => {
-    getAllAccounts().then(setData).catch((e: Error) => setErr(e.message))
-  }, [])
+  const load = useCallback(async () => setData(await getAllAccounts()), [])
+  useEffect(() => { load().catch((e: Error) => setErr(e.message)) }, [load])
+
+  /** Applique une action sur un compte, affiche son résultat sous la ligne, puis relit les comptes. */
+  const run = async (id: string, action: () => Promise<string>) => {
+    setBusy(true)
+    setErr('')
+    setNote(null)
+    try {
+      const text = await action()
+      setEditing(null)
+      setNote({ id, text })
+      await load()
+    } catch (e) {
+      setNote({ id, text: `⚠️ ${(e as Error).message}` })
+    }
+    setBusy(false)
+  }
+
+  /** Les actions du menu « … », selon le type de compte. */
+  const actionsFor = (row: AccountRow, id: string) => {
+    const { school: s, region: r } = row
+    const who = `${s.name} (${r.name})`
+    const active = s.active !== false
+    const password = {
+      label: 'Nouveau mot de passe',
+      onSelect: () => {
+        if (!window.confirm(`Créer un nouveau mot de passe pour ${who} ? L'ancien ne fonctionnera plus.`)) return
+        run(id, async () => {
+          const c = await createPassword(s, r)
+          return `🔑 À transmettre (affiché une seule fois) – identifiant : ${c.login}, mot de passe : ${c.password}`
+        })
+      },
+    }
+    const email = { label: "Modifier l'e-mail", onSelect: () => setEditing({ id, what: 'email' }) }
+    const toggle = {
+      label: active ? 'Désactiver le compte' : 'Réactiver le compte',
+      onSelect: () =>
+        run(id, async () => {
+          if (s.admin) await setAdminActive(s, !active, r)
+          else await setSchoolRights(s, { role: s.role, active: !active }, r)
+          return active ? 'Compte désactivé : il ne peut plus se connecter.' : 'Compte réactivé.'
+        }),
+    }
+    const remove = {
+      label: s.admin ? "Supprimer l'administrateur" : "Supprimer l'école",
+      danger: true,
+      onSelect: () => {
+        const what = s.admin ? `le compte de ${who}` : `${who}, sa fiche et sa progression`
+        if (!window.confirm(`Supprimer définitivement ${what} ? Pour un retrait temporaire, désactivez plutôt le compte.`)) return
+        run(id, async () => {
+          await deleteAccount(s, r)
+          return `${s.name} supprimé.`
+        })
+      },
+    }
+    if (s.admin) return [password, email, toggle, remove]
+    const role = {
+      label: s.role === 'auteur' ? 'Passer en école lectrice' : 'Passer en école auteur',
+      onSelect: () =>
+        run(id, async () => {
+          const next: School['role'] = s.role === 'auteur' ? 'lectrice' : 'auteur'
+          await setSchoolRights(s, { role: next, active }, r)
+          return next === 'auteur' ? 'Droits : école auteur (et lectrice).' : 'Droits : école lectrice. Sa fiche est masquée, mais conservée.'
+        }),
+    }
+    return [password, email, { label: 'Modifier le nom et le référent', onSelect: () => setEditing({ id, what: 'info' }) }, role, toggle, remove]
+  }
 
   /** Écoles d'un même espace portant le même nom dans la même commune (inscrites avant la règle d'unicité). */
   const twins = useMemo(() => {
@@ -53,7 +130,7 @@ export default function AllAccountsPage() {
   return (
     <div className="page wide">
       <h1>Tous les comptes</h1>
-      <p>Écoles et administrateurs de l'OCCE des trois espaces. Pour agir sur un compte, ouvrez « Gérer » : vous restez connecté en super administrateur dans chaque espace.</p>
+      <p>Écoles et administrateurs de l'OCCE des trois espaces. Le menu « … » de chaque compte permet de créer un nouveau mot de passe, de modifier l'e-mail, les droits ou le nom, de désactiver ou de supprimer le compte. « Espace → » ouvre l'administration de l'espace, où vous restez connecté.</p>
       <p className="notice">Mode navigateur : seuls les comptes créés sur cet appareil apparaissent ici.</p>
       {data.remoteRegions.map((r) => (
         <p key={r.id} className="notice">Les comptes de l'espace {r.name} sont sur le serveur : consultez-les dans <a href={`#/${r.id}/admin`}>l'administration {r.occe}</a>.</p>
@@ -81,7 +158,7 @@ export default function AllAccountsPage() {
       {!shown.length ? (
         <p className="muted">Aucun compte ne correspond.</p>
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap accounts-wrap">
           <table className="board accounts">
             <thead>
               <tr>
@@ -92,15 +169,18 @@ export default function AllAccountsPage() {
                 <th>Contact</th>
                 <th>Statut</th>
                 <th>Villages réussis</th>
-                <th><span className="sr-only">Action</span></th>
+                <th><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
             <tbody>
               {shown.map((r) => {
                 const { school: s, region } = r
-                const twin = twins.has(`${region.id}:${s.login}`)
+                const id = `${region.id}:${s.login}`
+                const twin = twins.has(id)
+                const open = editing?.id === id || note?.id === id
                 return (
-                  <tr key={`${region.id}:${s.login}`} className={isActive(r) ? '' : 'inactive'}>
+                  <Fragment key={id}>
+                  <tr className={`${isActive(r) ? '' : 'inactive'} ${open ? 'has-detail' : ''}`}>
                     <td className="space-cell">
                       <Flag region={region.id} className="mini-flag" /> {region.name}
                     </td>
@@ -117,10 +197,25 @@ export default function AllAccountsPage() {
                     </td>
                     <td>{isActive(r) ? 'Actif' : 'Inactif'}</td>
                     <td>{s.admin ? '–' : r.completed}</td>
-                    <td>
-                      <a href={`#/${region.id}/${s.admin ? 'super-admin' : 'admin'}`}>Gérer →</a>
+                    <td className="actions-cell">
+                      {!s.demo && <ActionMenu label={`Actions pour ${s.name} (${region.name})`} disabled={busy} actions={actionsFor(r, id)} />}
+                      <a href={`#/${region.id}/${s.admin ? 'super-admin' : 'admin'}`} title={`Ouvrir l'administration ${region.occe}`}>Espace →</a>
                     </td>
                   </tr>
+                  {open && (
+                    <tr className="detail-row">
+                      <td colSpan={8}>
+                        {editing?.id === id && editing.what === 'email' && (
+                          <EmailForm email={s.email} disabled={busy} onSave={(v) => run(id, async () => { await setAccountEmail(s, v, region); return 'E-mail modifié.' })} onCancel={() => setEditing(null)} />
+                        )}
+                        {editing?.id === id && editing.what === 'info' && (
+                          <SchoolInfoForm name={s.name} teacher={s.teacher} disabled={busy} onSave={(v) => run(id, async () => { await setSchoolInfo(s, v, region); return 'Nom et référent modifiés.' })} onCancel={() => setEditing(null)} />
+                        )}
+                        {note?.id === id && <p className="notice" role="status">{note.text}</p>}
+                      </td>
+                    </tr>
+                  )}
+                  </Fragment>
                 )
               })}
             </tbody>
