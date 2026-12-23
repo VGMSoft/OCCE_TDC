@@ -133,7 +133,9 @@ button.link { background: none; border: 0; color: var(--mer); cursor: pointer; f
 .quiz-result.retry .score { color: var(--terre); }
 
 /* tableau de bord */
-.table-wrap { overflow-x: auto; }
+/* position: relative contient aussi les éléments en position absolue (.sr-only) : sinon ils élargissent
+   toute la page, et Safari dézoome sur téléphone */
+.table-wrap { position: relative; overflow-x: auto; }
 .board { border-collapse: collapse; width: 100%; background: #fff; border-radius: var(--radius); overflow: hidden; }
 .board th, .board td { padding: .6rem .7rem; border-bottom: 1px solid #eee; text-align: left; }
 .board th { background: var(--mer); color: #fff; font-weight: 600; font-size: .9rem; }
