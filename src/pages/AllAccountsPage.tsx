@@ -4,19 +4,19 @@ import EmailForm from '../components/EmailForm'
 import Flag from '../components/Flag'
 import SchoolInfoForm from '../components/SchoolInfoForm'
 import {
-  createPassword, deleteAccount, getAllAccounts, sameSchool, setAccountEmail, setAdminActive, setSchoolInfo, setSchoolRights,
+  createAdmin, createPassword, deleteAccount, getAllAccounts, sameSchool, setAccountEmail, setAdminActive, setSchoolInfo, setSchoolRights,
   type AccountRow,
 } from '../lib/api'
 import type { School } from '../lib/types'
 import { REGIONS, REGION_IDS, type Region, type RegionId } from '../lib/regions'
 
-type Kind = 'tous' | 'admins' | 'auteurs' | 'lectrices' | 'inactifs' | 'doublons'
+type Kind = 'tous' | 'admins' | 'auteurs' | 'lectrices' | 'exemples' | 'inactifs' | 'doublons'
 
 const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 const isActive = (r: AccountRow) => r.school.active !== false
 
 const typeLabel = ({ school: s }: AccountRow) =>
-  s.admin ? 'Admin OCCE' : s.demo ? 'Démonstration' : s.role === 'auteur' ? 'École auteur' : 'École lectrice'
+  s.admin ? 'Admin OCCE' : s.demo ? 'Démonstration' : s.sample ? 'École exemple' : s.role === 'auteur' ? 'École auteur' : 'École lectrice'
 
 /** Vue d'ensemble du super administrateur : tous les comptes, dans tous les espaces. */
 export default function AllAccountsPage() {
@@ -30,6 +30,8 @@ export default function AllAccountsPage() {
   const [editing, setEditing] = useState<{ id: string; what: 'email' | 'info' } | null>(null)
   /** Résultat de la dernière action, affiché sous la ligne du compte. */
   const [note, setNote] = useState<{ id: string; text: string } | null>(null)
+  /** Nouvel administrateur OCCE : espace, nom, e-mail. */
+  const [newAdmin, setNewAdmin] = useState<{ region: RegionId; name: string; email: string }>({ region: 'corse', name: '', email: '' })
 
   const load = useCallback(async () => setData(await getAllAccounts()), [])
   useEffect(() => { load().catch((e: Error) => setErr(e.message)) }, [load])
@@ -103,7 +105,7 @@ export default function AllAccountsPage() {
   /** Écoles d'un même espace portant le même nom dans la même commune (inscrites avant la règle d'unicité). */
   const twins = useMemo(() => {
     const set = new Set<string>()
-    const schools = (data?.rows ?? []).filter((r) => !r.school.admin && !r.school.demo)
+    const schools = (data?.rows ?? []).filter((r) => !r.school.admin && !r.school.demo && !r.school.sample)
     for (const a of schools)
       for (const b of schools)
         if (a !== b && a.region.id === b.region.id && sameSchool(a.school, b.school)) set.add(`${a.region.id}:${a.school.login}`)
@@ -115,8 +117,9 @@ export default function AllAccountsPage() {
   const KINDS: Record<Kind, { label: string; test: (r: AccountRow) => boolean }> = {
     tous: { label: 'Tous', test: () => true },
     admins: { label: 'Admins OCCE', test: (r) => !!r.school.admin },
-    auteurs: { label: 'Écoles auteurs', test: (r) => !r.school.admin && r.school.role === 'auteur' },
+    auteurs: { label: 'Écoles auteurs', test: (r) => !r.school.admin && !r.school.sample && r.school.role === 'auteur' },
     lectrices: { label: 'Écoles lectrices', test: (r) => !r.school.admin && r.school.role !== 'auteur' },
+    exemples: { label: "Écoles d'exemple", test: (r) => !!r.school.sample },
     inactifs: { label: 'Inactifs', test: (r) => !isActive(r) },
     doublons: { label: 'Doublons possibles', test: (r) => twins.has(`${r.region.id}:${r.school.login}`) },
   }
@@ -130,7 +133,7 @@ export default function AllAccountsPage() {
   return (
     <div className="page wide">
       <h1>Tous les comptes</h1>
-      <p>Écoles et administrateurs de l'OCCE des trois espaces. Le menu « … » de chaque compte permet de créer un nouveau mot de passe, de modifier l'e-mail, les droits ou le nom, de désactiver ou de supprimer le compte. « Espace → » ouvre l'administration de l'espace, où vous restez connecté.</p>
+      <p>Écoles et administrateurs de l'OCCE des trois espaces. Le menu « … » de chaque compte permet de créer un nouveau mot de passe, de modifier l'e-mail, les droits ou le nom, de désactiver ou de supprimer le compte. « Espace → » ouvre l'administration de l'espace, où vous restez connecté. Les écoles d'exemple sont les autrices des villages fournis avec le site : on ne peut pas s'y connecter.</p>
       <p className="notice">Mode navigateur : seuls les comptes créés sur cet appareil apparaissent ici.</p>
       {data.remoteRegions.map((r) => (
         <p key={r.id} className="notice">Les comptes de l'espace {r.name} sont sur le serveur : consultez-les dans <a href={`#/${r.id}/admin`}>l'administration {r.occe}</a>.</p>
@@ -186,7 +189,7 @@ export default function AllAccountsPage() {
                     </td>
                     <td>
                       <b>{s.name}</b>
-                      <br /><code>{s.login}</code>
+                      {!s.sample && <><br /><code>{s.login}</code></>}
                       {twin && <><br /><span className="warn">⚠️ Même nom et même commune qu'une autre école</span></>}
                     </td>
                     <td>{typeLabel(r)}</td>
@@ -195,11 +198,12 @@ export default function AllAccountsPage() {
                       {s.teacher && <>{s.teacher}<br /></>}
                       {s.email ? <a href={`mailto:${s.email}`}>{s.email}</a> : <span className="muted">–</span>}
                     </td>
-                    <td>{isActive(r) ? 'Actif' : 'Inactif'}</td>
-                    <td>{s.admin ? '–' : r.completed}</td>
+                    <td>{s.sample ? 'Contenu fourni' : isActive(r) ? 'Actif' : 'Inactif'}</td>
+                    <td>{s.admin || s.sample ? '–' : r.completed}</td>
                     <td className="actions-cell">
-                      {!s.demo && <ActionMenu label={`Actions pour ${s.name} (${region.name})`} disabled={busy} actions={actionsFor(r, id)} />}
-                      <a href={`#/${region.id}/${s.admin ? 'super-admin' : 'admin'}`} title={`Ouvrir l'administration ${region.occe}`}>Espace →</a>
+                      {s.sample && r.village && <a href={`#/${region.id}/village/${r.village.id}`}>Fiche →</a>}
+                      {!s.demo && !s.sample && <ActionMenu label={`Actions pour ${s.name} (${region.name})`} disabled={busy} actions={actionsFor(r, id)} />}
+                      {!s.sample && <a href={`#/${region.id}/admin`} title={`Ouvrir l'administration ${region.occe}`}>Espace →</a>}
                     </td>
                   </tr>
                   {open && (
@@ -222,6 +226,33 @@ export default function AllAccountsPage() {
           </table>
         </div>
       )}
+
+      <h2>Ajouter un admin OCCE</h2>
+      {note?.id === 'nouvel-admin' && <p className="notice" role="status">{note.text}</p>}
+      <form
+        className="form card new-admin"
+        onSubmit={(e) => {
+          e.preventDefault()
+          const r = REGIONS[newAdmin.region]
+          run('nouvel-admin', async () => {
+            const c = await createAdmin(newAdmin.name.trim(), newAdmin.email.trim(), r)
+            setNewAdmin({ ...newAdmin, name: '', email: '' })
+            return `🔑 Admin ${r.occe} créé – à transmettre (affiché une seule fois) – identifiant : ${c.login}, mot de passe : ${c.password}`
+          })
+        }}
+      >
+        <label>
+          Espace
+          <select value={newAdmin.region} onChange={(e) => setNewAdmin({ ...newAdmin, region: e.target.value as RegionId })}>
+            {REGION_IDS.filter((id) => !data.remoteRegions.some((r) => r.id === id)).map((id) => (
+              <option key={id} value={id}>{REGIONS[id].name} · {REGIONS[id].occe}</option>
+            ))}
+          </select>
+        </label>
+        <label>Nom<input value={newAdmin.name} onChange={(e) => setNewAdmin({ ...newAdmin, name: e.target.value })} placeholder="ex. Marie Dupont" maxLength={200} required /></label>
+        <label>E-mail<input type="email" value={newAdmin.email} onChange={(e) => setNewAdmin({ ...newAdmin, email: e.target.value })} required /></label>
+        <button className="btn big" disabled={busy}>Créer le compte</button>
+      </form>
     </div>
   )
 }

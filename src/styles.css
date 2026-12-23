@@ -277,3 +277,9 @@ button.remove:hover, button.remove:focus-visible { background: #fdecee; }
 .accounts tr.detail-row td { background: #fbfaf6; padding-top: 0; }
 .accounts tr.detail-row .notice { margin: .3rem 0; overflow-wrap: anywhere; }
 .accounts tr.detail-row .form { max-width: 460px; }
+/* espace OCCE neutre (super administration) : gris, sans drapeau */
+.occe-logo { display: inline-grid; place-items: center; width: 52px; height: 34px; border-radius: 4px; background: #fff; color: #4b5560; font: 800 .8rem/1 system-ui, sans-serif; letter-spacing: .08em; text-decoration: none; box-shadow: 0 0 0 1px rgba(255,255,255,.6); }
+.login-head .occe-logo { width: 84px; height: 56px; font-size: 1.05rem; background: #4b5560; color: #fff; }
+.home-occe { text-align: center; font-size: .85rem; margin-top: .6rem; }
+.home-occe a { color: var(--granit); }
+.new-admin { max-width: 560px; }

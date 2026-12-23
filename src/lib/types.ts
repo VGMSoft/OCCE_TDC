@@ -86,6 +86,8 @@ export interface School {
   active?: boolean
   /** Vrai si l'OCCE a fixé le rôle : l'école ne peut plus redevenir auteur seule. */
   roleLocked?: boolean
+  /** École d'exemple, autrice d'un village fourni avec le site : affichée dans les listes, sans connexion possible. */
+  sample?: boolean
 }
 
 export interface QuizAttempt {

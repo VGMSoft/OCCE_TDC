@@ -44,7 +44,7 @@ Le site fonctionne dans l'un de ces deux modes, choisi au moment du build :
 | Compte `demo` / `demo` | oui | non |
 | « Seule l'école modifie sa fiche » | contrôlé par l'application (contournable) | contrôlé par la base |
 | Administrateur de l'OCCE | `admin_occe2A`, `admin_occe64`, `admin_occebzh` (mot de passe provisoire identique) | comptes créés par le super admin |
-| Super administrateur | `super_admin` / `super_admin` dans chaque espace (provisoire) | un compte désigné dans la base |
+| Super administrateur | `super_admin` / `super_admin`, espace OCCE ou n'importe quel espace (provisoire) | un compte désigné dans la base |
 | Espaces concernés | les trois | **Corse uniquement** pour l'instant (voir plus bas) |
 | Validation des fiches par l'OCCE | non | oui |
 | PDF et enregistrement audio | 1 Mo maximum | 10 Mo maximum |
@@ -128,22 +128,28 @@ La fiche d'une école inactive ou redevenue lectrice est masquée, mais conserv�
 
 ### Super administrateur
 
-Le super administrateur est **commun aux trois espaces** : il se connecte depuis n'importe quel espace
-avec `super_admin` et reste connecté dans les autres. Sa page **Tous les comptes** (`#/<espace>/comptes`)
-rassemble les écoles et les administrateurs OCCE de tous les espaces, avec filtres par espace et par type
-de compte et recherche. Le menu « … » de chaque compte permet, sans changer d'espace : **nouveau mot de
-passe**, modification de l'e-mail, du nom et du référent (écoles), passage en école auteur ou lectrice,
-désactivation ou réactivation, suppression. « Espace → » ouvre l'administration de l'espace concerné. Elle signale aussi les **doublons
+Le super administrateur est **commun aux trois espaces** et dispose d'un **espace OCCE neutre**
+(`#/occe/…`, en gris, sans drapeau), accessible par le lien « Espace OCCE » en bas de la page d'accueil.
+Il s'y connecte avec `super_admin` ; s'il se connecte depuis un espace, il y est envoyé directement.
+Les autres comptes ne peuvent pas entrer dans l'espace OCCE.
+
+Sa page **Tous les comptes** (`#/occe/comptes`) rassemble les écoles et les administrateurs OCCE de tous
+les espaces, avec filtres par espace et par type de compte et recherche. Le menu « … » de chaque compte
+permet, sans changer d'espace : **nouveau mot de passe**, modification de l'e-mail, du nom et du référent
+(écoles), passage en école auteur ou lectrice, désactivation ou réactivation, suppression. Un formulaire
+en bas de page crée un **admin OCCE** dans l'espace choisi. La page signale aussi les **doublons
 possibles** (même nom, même commune) inscrits avant la règle d'unicité.
+
+Les liens Corse, Pays basque et Bretagne de son en-tête ouvrent l'Administration de chaque espace, où il
+reste connecté ; lui seul peut y **supprimer une école**. Dans un espace, son menu propose « Espace OCCE »
+pour revenir.
+
+Les **écoles d'exemple** (autrices des villages fournis avec le site) apparaissent dans l'Administration
+de chaque espace et dans Tous les comptes, avec un lien vers leur fiche. Elles ne sont pas des comptes :
+on ne peut ni s'y connecter ni les modifier.
 
 En mode navigateur, l'ancien `super_admin` de l'espace Corse est repris (avec son mot de passe, s'il avait
 été changé) ; ceux créés dans les autres espaces disparaissent.
-
-Il a tous les droits d'un administrateur et dispose en plus, dans chaque espace, de la page **Super admin**
-(`#/super-admin`) pour gérer les comptes administrateurs : en créer, les activer ou les
-désactiver et, par le menu « … », changer leur mot de passe, modifier leur e-mail ou supprimer
-leur compte définitivement. Lui seul peut aussi **supprimer une école**, depuis le menu « … » de
-la page Administration. Un administrateur n'a pas accès à cette page.
 
 > Les mots de passe provisoires des comptes `admin_occe2A`, `admin_occe64`, `admin_occebzh` et
 > `super_admin` sont publics (ils sont dans ce dépôt). Ils n'existent qu'en mode navigateur, où
@@ -197,6 +203,7 @@ Les textes en corse, en basque et en breton sont à faire relire par un enseigna
 src/
   Root.tsx            aiguillage : page d'accueil (#/) ou espace (#/<espace>/…)
   RegionApp.tsx       un espace : son routeur, ses couleurs, ses données
+  OcceApp.tsx         espace OCCE neutre (#/occe) : super administration de tous les espaces
   lib/regions.ts      configuration des espaces (Corse, Pays basque, Bretagne)
   lib/types.ts        modèle de données (village, document, QCM, école, progression)
   lib/api.ts          accès aux données (choix du mode) + règles du jeu (déblocage, QCM)
@@ -207,7 +214,7 @@ src/
   lib/files.ts        préparation des photos et des enregistrements
   lib/useMediaUrl.ts  adresse affichable d'un média
   components/         carte (RegionMap), drapeaux, choix de commune, QCM, documents, éditeurs, en-tête
-  pages/              accueil (drapeaux), tous les comptes (super admin), connexion, inscription, carte, village, ma fiche, tableau de bord, administration, super admin, mot de passe, le jeu
+  pages/              accueil (drapeaux), tous les comptes et connexion de l'espace OCCE (super admin), connexion, inscription, carte, village, ma fiche, tableau de bord, administration, mot de passe, le jeu
 public/data/<espace>/ contenu des villages fournis avec le site
 supabase/             base du mode partagé : schema.sql (tables, droits, fichiers), admin.sql et super-admin.sql (OCCE), unique-school.sql (école unique par commune)
 ```

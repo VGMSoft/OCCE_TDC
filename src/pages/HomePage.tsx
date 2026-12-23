@@ -33,6 +33,7 @@ export default function HomePage() {
         })}
       </ul>
       <p className="home-foot">Chaque espace a ses écoles, sa carte, sa langue et son équipe OCCE.</p>
+      <p className="home-occe"><a href="#/occe/connexion">Espace OCCE · super administration</a></p>
     </div>
   )
 }
