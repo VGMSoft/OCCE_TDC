@@ -60,7 +60,7 @@ export default function DashboardPage() {
                   <td><b>{n}</b>/{villages.length}</td>
                   <td>
                     {s.email && s.login !== me?.login ? (
-                      <a href={`mailto:${s.email}?subject=${encodeURIComponent(`${region().subtitle} – entraide`)}`}>✉️ Écrire</a>
+                      <a className="mail-icon" href={`mailto:${s.email}?subject=${encodeURIComponent(`${region().subtitle} – entraide`)}`} aria-label={`Écrire à ${s.name}`} title={`Écrire à ${s.name}`}>✉️</a>
                     ) : (
                       <span className="muted">–</span>
                     )}

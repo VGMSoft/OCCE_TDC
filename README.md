@@ -112,7 +112,8 @@ des URL en `#/…`, aucune configuration serveur n'est nécessaire.
 
 ## Administration (OCCE)
 
-La page **Administration** (`#/admin`) est réservée aux comptes de l'OCCE. Elle liste les écoles
+La page **Administration** (`#/admin`) est réservée aux comptes de l'OCCE. Elle s'ouvre à la connexion ; pour y
+revenir, passer par le drapeau (accueil) puis le menu « Administration », sans retaper le mot de passe. Elle liste les écoles
 inscrites, avec recherche et filtres, et permet de :
 
 - changer les **droits** d'une école (lectrice ou auteur). Une école dont l'OCCE a retiré le

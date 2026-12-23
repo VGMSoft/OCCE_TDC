@@ -1,18 +1,22 @@
 import { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { REMOTE } from '../lib/api'
 import { useGame } from '../lib/game'
 import { useRegion } from '../lib/regions'
 import Flag from '../components/Flag'
 
 export default function LoginPage() {
-  const { login } = useGame()
+  const { login, ready, school } = useGame()
   const nav = useNavigate()
   const loc = useLocation() as { state?: { from?: string; login?: string; message?: string } }
   const [l, setL] = useState(loc.state?.login ?? '')
   const [p, setP] = useState('')
   const [err, setErr] = useState('')
+  const [submitted, setSubmitted] = useState(false)
   const r = useRegion()
+
+  // admin déjà connecté, venu du menu « Administration » de l'accueil : pas de mot de passe à retaper
+  if (ready && school?.admin && !submitted) return <Navigate to="/admin" replace />
 
   return (
     <div className="page narrow">
@@ -30,6 +34,7 @@ export default function LoginPage() {
         onSubmit={async (e) => {
           e.preventDefault()
           setErr('')
+          setSubmitted(true)
           try {
             const s = await login(l, p)
             if (s?.superAdmin) window.location.hash = '#/occe/comptes'

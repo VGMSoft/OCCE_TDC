@@ -1,16 +1,19 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import OcceLogo from '../components/OcceLogo'
 import { useGame } from '../lib/game'
 import { REGIONS, REGION_IDS } from '../lib/regions'
 
 /** Connexion à l'espace OCCE : seulement pour le super administrateur. */
 export default function OcceLoginPage() {
-  const { login, logout } = useGame()
+  const { login, logout, ready, school } = useGame()
   const nav = useNavigate()
   const [l, setL] = useState('')
   const [p, setP] = useState('')
   const [err, setErr] = useState('')
+  const [submitted, setSubmitted] = useState(false)
+
+  if (ready && school?.superAdmin && !submitted) return <Navigate to="/comptes" replace />
 
   return (
     <div className="page narrow">
@@ -26,6 +29,7 @@ export default function OcceLoginPage() {
         onSubmit={async (e) => {
           e.preventDefault()
           setErr('')
+          setSubmitted(true)
           // les autres comptes appartiennent à un espace : on ne les connecte pas ici
           if (l.trim().toLowerCase() !== 'super_admin') return setErr('Cet espace est réservé au super administrateur. Les écoles et les admins OCCE se connectent dans leur espace.')
           try {
