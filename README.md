@@ -129,7 +129,7 @@ La fiche d'une école inactive ou redevenue lectrice est masquée, mais conserv�
 ### Super administrateur
 
 Le super administrateur est **commun aux trois espaces** et dispose d'un **espace OCCE neutre**
-(`#/occe/…`, en gris, sans drapeau), accessible par le lien « Espace OCCE » en bas de la page d'accueil.
+(`#/occe/…`, en gris, sans drapeau), accessible par le menu « Administration » en haut de la page d'accueil.
 Il s'y connecte avec `super_admin` ; s'il se connecte depuis un espace, il y est envoyé directement.
 Les autres comptes ne peuvent pas entrer dans l'espace OCCE.
 

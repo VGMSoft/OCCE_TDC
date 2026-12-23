@@ -133,8 +133,8 @@ export default function AllAccountsPage() {
   return (
     <div className="page wide">
       <h1>Tous les comptes</h1>
-      <p>Écoles et administrateurs de l'OCCE des trois espaces. Le menu « … » de chaque compte permet de créer un nouveau mot de passe, de modifier l'e-mail, les droits ou le nom, de désactiver ou de supprimer le compte. « Espace → » ouvre l'administration de l'espace, où vous restez connecté. Les écoles d'exemple sont les autrices des villages fournis avec le site : on ne peut pas s'y connecter.</p>
       <p className="notice">Mode navigateur : seuls les comptes créés sur cet appareil apparaissent ici.</p>
+      <p className="notice">Les écoles d'exemple sont les autrices des villages fournis avec le site : on ne peut pas s'y connecter.</p>
       {data.remoteRegions.map((r) => (
         <p key={r.id} className="notice">Les comptes de l'espace {r.name} sont sur le serveur : consultez-les dans <a href={`#/${r.id}/admin`}>l'administration {r.occe}</a>.</p>
       ))}
