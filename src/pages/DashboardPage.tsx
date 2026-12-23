@@ -28,7 +28,7 @@ export default function DashboardPage() {
         <table className="board">
           <thead>
             <tr>
-              <th>École</th>
+              <th className="fixed-col">École</th>
               {villages.map((v) => <th key={v.id} title={v.nameCo}>{v.name}</th>)}
               <th>Total</th>
               <th>Contact</th>
@@ -39,7 +39,7 @@ export default function DashboardPage() {
               const n = villages.filter((v) => p.completed[v.id]).length
               return (
                 <tr key={s.login} className={s.login === me?.login ? 'me' : ''}>
-                  <td>
+                  <td className="fixed-col">
                     <b>{s.name}</b>
                     <br /><small>{s.commune} · {s.role === 'auteur' ? 'auteur & lectrice' : 'lectrice'}</small>
                   </td>

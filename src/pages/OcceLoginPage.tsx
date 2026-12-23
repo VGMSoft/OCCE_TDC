@@ -14,6 +14,7 @@ export default function OcceLoginPage() {
 
   return (
     <div className="page narrow">
+      <a className="btn outline other-space" href="#/">← Retour à l'accueil</a>
       <div className="login-head">
         <span className="occe-logo login-flag"><OcceLogo /></span>
         <div>
@@ -48,7 +49,6 @@ export default function OcceLoginPage() {
         Les écoles et les admins OCCE se connectent dans leur espace :{' '}
         {REGION_IDS.map((id, i) => <span key={id}>{i > 0 && ' · '}<a href={`#/${id}/connexion`}>{REGIONS[id].name}</a></span>)}.
       </p>
-      <p className="muted"><a href="#/">← Page d'accueil</a></p>
     </div>
   )
 }

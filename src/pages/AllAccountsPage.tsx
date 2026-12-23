@@ -171,7 +171,7 @@ export default function AllAccountsPage() {
             <thead>
               <tr>
                 <th>Espace</th>
-                <th>Compte</th>
+                <th className="fixed-col">Compte</th>
                 <th>Type</th>
                 <th>Commune</th>
                 <th>Contact</th>
@@ -190,10 +190,11 @@ export default function AllAccountsPage() {
                 return (
                   <Fragment key={id}>
                   <tr className={`${isActive(r) ? '' : 'inactive'} ${open ? 'has-detail' : ''}`}>
-                    <td className="space-cell">
-                      <Flag region={region.id} className="mini-flag" /> {region.name}
+                    <td className="space-cell" title={region.name}>
+                      <Flag region={region.id} className="mini-flag" />
+                      <span className="sr-only">{region.name}</span>
                     </td>
-                    <td>
+                    <td className="fixed-col">
                       <b>{s.name}</b> {s.demo && <span className="badge demo">Démo</span>}
                       {!s.sample && <><br /><code>{s.login}</code></>}
                       {twin && <><br /><span className="warn">⚠️ Même nom et même commune qu'une autre école</span></>}

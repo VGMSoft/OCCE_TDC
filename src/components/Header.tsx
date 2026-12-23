@@ -1,4 +1,4 @@
-import { NavLink, useNavigate } from 'react-router-dom'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { REMOTE, isPlayable } from '../lib/api'
 import { useGame } from '../lib/game'
 import { useRegion } from '../lib/regions'
@@ -7,6 +7,7 @@ import Flag from './Flag'
 export default function Header() {
   const { school, villages, progress, logout } = useGame()
   const nav = useNavigate()
+  const { pathname } = useLocation()
   const r = useRegion()
   const playable = villages.filter(isPlayable)
   const done = playable.filter((v) => progress.completed[v.id]).length
@@ -40,8 +41,8 @@ export default function Header() {
         ) : (
           <>
             <NavLink to="/a-propos">Le jeu</NavLink>
-            <NavLink to="/connexion">Connexion</NavLink>
-            <NavLink to="/inscription">Inscription</NavLink>
+            {/* la page de connexion a déjà ses boutons « S'inscrire » et « Se connecter » */}
+            {pathname !== '/connexion' && <NavLink to="/connexion">Connexion</NavLink>}
           </>
         )}
       </nav>
