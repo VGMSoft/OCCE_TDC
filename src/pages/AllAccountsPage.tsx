@@ -57,6 +57,13 @@ export default function AllAccountsPage() {
     const { school: s, region: r } = row
     const who = `${s.name} (${r.name})`
     const active = s.active !== false
+    const goTo = (path: string) => () => { window.location.hash = `#/${r.id}${path}` }
+    const links = [
+      // la fiche d'une école démo masquée n'est pas consultable dans son espace
+      ...(row.village && !row.hidden ? [{ label: 'Voir la fiche', onSelect: goTo(`/village/${row.village.id}`) }] : []),
+      { label: `Ouvrir l'espace ${r.name}`, onSelect: goTo('/admin') },
+    ]
+    if (s.demo) return links
     const password = {
       label: 'Nouveau mot de passe',
       onSelect: () => {
@@ -89,7 +96,7 @@ export default function AllAccountsPage() {
         })
       },
     }
-    if (s.admin) return [password, email, toggle, remove]
+    if (s.admin) return [...links, password, email, toggle, remove]
     const role = {
       label: s.role === 'auteur' ? 'Passer en école lectrice' : 'Passer en école auteur',
       onSelect: () =>
@@ -99,7 +106,7 @@ export default function AllAccountsPage() {
           return next === 'auteur' ? 'Droits : école auteur (et lectrice).' : 'Droits : école lectrice. Sa fiche est masquée, mais conservée.'
         }),
     }
-    return [password, email, { label: 'Modifier le nom et le référent', onSelect: () => setEditing({ id, what: 'info' }) }, role, toggle, remove]
+    return [...links, password, email, { label: 'Modifier le nom et le référent', onSelect: () => setEditing({ id, what: 'info' }) }, role, toggle, remove]
   }
 
   /** Écoles d'un même espace portant le même nom dans la même commune (inscrites avant la règle d'unicité). */
@@ -201,9 +208,7 @@ export default function AllAccountsPage() {
                     <td>{r.hidden ? 'Masquée' : s.sample ? 'Contenu fourni' : isActive(r) ? 'Actif' : 'Inactif'}</td>
                     <td>{s.admin || s.sample ? '–' : r.completed}</td>
                     <td className="actions-cell">
-                      {s.sample && r.village && !r.hidden && <a href={`#/${region.id}/village/${r.village.id}`}>Fiche →</a>}
-                      {!s.demo && !s.sample && <ActionMenu label={`Actions pour ${s.name} (${region.name})`} disabled={busy} actions={actionsFor(r, id)} />}
-                      {(!s.sample || r.hidden) && <a href={`#/${region.id}/admin`} title={`Ouvrir l'administration ${region.occe}`}>Espace →</a>}
+                      <ActionMenu label={`Actions pour ${s.name} (${region.name})`} disabled={busy} actions={actionsFor(r, id)} />
                     </td>
                   </tr>
                   {open && (

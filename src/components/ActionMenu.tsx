@@ -55,9 +55,12 @@ export default function ActionMenu({ label, disabled, actions }: Props) {
       <button ref={button} type="button" className="menu-btn" aria-label={label} aria-haspopup="menu" aria-expanded={open} disabled={disabled} onClick={() => {
           const r = button.current!.getBoundingClientRect()
           const right = Math.max(8, window.innerWidth - r.right)
-          // vers le haut s'il n'y a pas la place en dessous (environ 46 px par action)
-          const below = window.innerHeight - r.bottom > actions.length * 46 + 16
-          setPos(below ? { top: r.bottom + 4, right } : { top: 'auto', bottom: window.innerHeight - r.top + 4, right })
+          // environ 50 px par action ; un menu plus haut que l'écran défile à l'intérieur
+          const height = Math.min(actions.length * 50 + 16, window.innerHeight - 16)
+          if (window.innerHeight - r.bottom > height + 8) setPos({ top: r.bottom + 4, right })
+          else if (r.top > height + 8) setPos({ top: 'auto', bottom: window.innerHeight - r.top + 4, right })
+          // ni dessous ni dessus (téléphone à l'horizontale) : à gauche du bouton, sur toute la hauteur utile
+          else setPos({ top: window.innerHeight - height - 8, right: right + r.width + 4 })
           setOpen(!open)
         }}>
         <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">

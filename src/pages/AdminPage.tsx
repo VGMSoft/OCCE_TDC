@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import ActionMenu from '../components/ActionMenu'
 import EmailForm from '../components/EmailForm'
 import SchoolInfoForm from '../components/SchoolInfoForm'
@@ -27,6 +27,7 @@ const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').
 
 export default function AdminPage() {
   const { refresh, school: me, settings } = useGame()
+  const nav = useNavigate()
   const [rows, setRows] = useState<AdminRow[] | null>(null)
   const [filter, setFilter] = useState<Filter>('toutes')
   const [search, setSearch] = useState('')
@@ -142,6 +143,15 @@ export default function AdminPage() {
         {shown.map((r) => {
           const { school: s, village, completed } = r
           const missing = village ? missingParts(village) : []
+          const actions = [
+            ...(village ? [{ label: 'Voir la fiche', onSelect: () => nav(`/village/${village.id}`) }] : []),
+            ...(s.demo ? [] : [
+              { label: REMOTE ? 'Envoyer un lien de mot de passe' : 'Nouveau mot de passe', onSelect: () => resetPassword(s) },
+              { label: "Modifier l'e-mail", onSelect: () => setEditing(s.login) },
+              ...(!REMOTE ? [{ label: 'Modifier le nom et le référent', onSelect: () => setEditingInfo(s.login) }] : []),
+              ...(me?.superAdmin ? [{ label: "Supprimer l'école", danger: true, onSelect: () => remove(s) }] : []),
+            ]),
+          ]
           return (
             <li key={s.login} className={`card ${isActive(s) ? '' : 'inactive'}`}>
               <div>
@@ -163,23 +173,11 @@ export default function AdminPage() {
                         : REMOTE && !s.demo && !village.approved
                           ? '⏳ Fiche à valider'
                           : '✅ Fiche en ligne'}
-                    {' · '}<Link to={`/village/${village.id}`}>Voir la fiche</Link>
                   </p>
                 )}
                 {note?.login === s.login && <p className="notice" role="status">{note.text}</p>}
               </div>
-              {!s.demo && !s.sample && (
-                <ActionMenu
-                  label={`Actions pour ${s.name}`}
-                  disabled={busy}
-                  actions={[
-                    { label: REMOTE ? 'Envoyer un lien de mot de passe' : 'Nouveau mot de passe', onSelect: () => resetPassword(s) },
-                    { label: "Modifier l'e-mail", onSelect: () => setEditing(s.login) },
-                    ...(!REMOTE ? [{ label: 'Modifier le nom et le référent', onSelect: () => setEditingInfo(s.login) }] : []),
-                    ...(me?.superAdmin ? [{ label: "Supprimer l'école", danger: true, onSelect: () => remove(s) }] : []),
-                  ]}
-                />
-              )}
+              {actions.length > 0 && <ActionMenu label={`Actions pour ${s.name}`} disabled={busy} actions={actions} />}
               {!s.sample && (
                 <div className="admin-actions">
                   <label>
