@@ -18,7 +18,6 @@ export default function OcceLoginPage() {
         <span className="occe-logo login-flag"><OcceLogo /></span>
         <div>
           <h1>Espace administrateur</h1>
-          <p className="muted">Super administration des trois espaces</p>
         </div>
       </div>
       <form
