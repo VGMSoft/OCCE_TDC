@@ -51,7 +51,7 @@ export interface Village {
   /** École auteur des documents. */
   authorSchool: string
   /** Vrai tant que les documents sont des exemples à remplacer par les productions des élèves. */
-  sample?: boolean
+  demo?: boolean
   /** Identifiant de l'école propriétaire : le seul compte qui peut modifier la fiche. */
   ownerLogin?: string
   /** Code Insee de la commune. */
@@ -77,6 +77,7 @@ export interface School {
   /** Seulement dans la version sans serveur. */
   passwordHash?: string
   createdAt: string
+  /** École démo : compte de démonstration ou autrice d'un village fourni. Affichée selon le paramètre de l'OCCE. */
   demo?: boolean
   /** Compte de l'OCCE, qui gère les écoles. */
   admin?: boolean
@@ -86,7 +87,7 @@ export interface School {
   active?: boolean
   /** Vrai si l'OCCE a fixé le rôle : l'école ne peut plus redevenir auteur seule. */
   roleLocked?: boolean
-  /** École d'exemple, autrice d'un village fourni avec le site : affichée dans les listes, sans connexion possible. */
+  /** École démo sans compte (autrice d'un village fourni avec le site) : pas de connexion possible. */
   sample?: boolean
 }
 

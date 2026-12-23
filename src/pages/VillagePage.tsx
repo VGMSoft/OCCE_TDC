@@ -74,7 +74,7 @@ export default function VillagePage() {
             <Link to="/ma-fiche">✏️ Modifier la fiche</Link>
           </p>
         )}
-        {village.sample && (
+        {village.demo && (
           <p className="notice">Contenu d'exemple : il sera remplacé par les documents créés par les élèves de l'école auteur.</p>
         )}
       </header>

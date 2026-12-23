@@ -30,13 +30,13 @@ export function openOcceSpace() {
 }
 
 /**
- * Écoles d'exemple : une par village fourni avec le site, pour qu'elles apparaissent dans les listes
+ * Écoles démo : une par village fourni avec le site, pour qu'elles apparaissent dans les listes
  * d'administration. Elles ne sont pas enregistrées et on ne peut pas s'y connecter.
  */
 async function sampleRows(r: Region = region()): Promise<{ school: School; village: Village }[]> {
   const villages = await getStaticVillages(r).catch(() => [] as Village[])
   return villages
-    .filter((v) => v.sample)
+    .filter((v) => v.demo)
     .map((v) => ({
       village: v,
       school: {
@@ -47,6 +47,7 @@ async function sampleRows(r: Region = region()): Promise<{ school: School; villa
         email: '',
         role: 'auteur' as const,
         createdAt: '',
+        demo: true,
         sample: true,
       },
     }))
@@ -58,6 +59,7 @@ const K_SCHOOLS = (r?: Region) => key('schools', r)
 const K_VILLAGES = (r?: Region) => key('villages', r)
 /** Comptes fournis que le super administrateur a supprimés : à ne pas recréer. */
 const K_REMOVED = (r?: Region) => key('removed-accounts', r)
+const K_SETTINGS = (r?: Region) => key('settings', r)
 const K_SESSION = () => key('session')
 const kProgress = (login: string, r?: Region) => key(`progress:${login}`, r)
 /** Super administrateur commun à tous les espaces (mode navigateur) et sa session. */
@@ -91,6 +93,27 @@ async function sha256(text: string): Promise<string> {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
+/* ---------------------------------------------------------------- paramètres */
+
+/** Paramètres d'un espace, réglés par l'OCCE. */
+export interface Settings {
+  /** Affiche les écoles démo et leurs villages (carte, tableau de bord, administration). */
+  showDemo: boolean
+}
+
+const DEFAULT_SETTINGS: Settings = { showDemo: true }
+const localSettings = (r?: Region): Settings => ({ ...DEFAULT_SETTINGS, ...read<Partial<Settings>>(K_SETTINGS(r), {}) })
+
+export async function getSettings(): Promise<Settings> {
+  return REMOTE ? { showDemo: (await remote.getShowDemo()) ?? DEFAULT_SETTINGS.showDemo } : localSettings()
+}
+
+export async function setShowDemo(showDemo: boolean): Promise<void> {
+  await requireAdmin()
+  if (REMOTE) return remote.setShowDemo(showDemo)
+  write(K_SETTINGS(), { ...localSettings(), showDemo })
+}
+
 /* ------------------------------------------------------------------ villages */
 
 const staticVillages = new Map<string, Promise<Village[]>>()
@@ -110,8 +133,9 @@ function getStaticVillages(r: Region = region()): Promise<Village[]> {
 
 /** Villages fournis avec le site + fiches créées par les écoles auteurs. */
 export async function getVillages(): Promise<Village[]> {
-  const schoolVillages = REMOTE ? await remote.getVillages() : await localVillages()
-  return [...(await getStaticVillages()), ...schoolVillages].sort((a, b) => a.order - b.order)
+  const [schoolVillages, { showDemo }] = await Promise.all([REMOTE ? remote.getVillages() : localVillages(), getSettings()])
+  const provided = (await getStaticVillages()).filter((v) => showDemo || !v.demo)
+  return [...provided, ...schoolVillages].sort((a, b) => a.order - b.order)
 }
 
 /** Fiches de ce navigateur ; celles des écoles inactives ou redevenues lectrices sont masquées. */
@@ -124,7 +148,8 @@ async function localVillages(): Promise<Village[]> {
 
 /** Crée la fiche vide du village d'une école, placée sur la carte. */
 async function addVillage(school: School, commune: Commune) {
-  const all = [...(await getVillages()), ...read<Village[]>(K_VILLAGES(), [])]
+  // villages démo compris, même masqués : leur rang dans le jeu reste réservé
+  const all = [...(await getStaticVillages()), ...read<Village[]>(K_VILLAGES(), [])]
   if (all.some((v) => v.ownerLogin === school.login)) return
   const village: Village = {
     id: `ecole-${school.login}`,
@@ -235,7 +260,8 @@ async function ensureSuperAdmin(): Promise<School> {
 
 /** Toutes les écoles et leur progression, pour le tableau de bord. */
 export async function getBoard(): Promise<{ school: School; progress: Progress }[]> {
-  return (await allSchools()).filter(({ school }) => !school.admin && school.active !== false)
+  const [all, { showDemo }] = await Promise.all([allSchools(), getSettings()])
+  return all.filter(({ school }) => !school.admin && school.active !== false && (showDemo || !school.demo))
 }
 
 async function allSchools(): Promise<{ school: School; progress: Progress }[]> {
@@ -389,19 +415,20 @@ async function requireAdmin() {
   if (!(await currentSchool())?.admin) throw new Error("Réservé à l'OCCE.")
 }
 
-/** Toutes les écoles inscrites, actives ou non, les plus récentes d'abord. */
+/** Toutes les écoles inscrites, actives ou non, les plus récentes d'abord, puis les écoles démo si elles sont affichées. */
 export async function getAdminRows(): Promise<AdminRow[]> {
   await requireAdmin()
-  const [all, villages] = await Promise.all([allSchools(), getVillages()])
+  const [all, villages, { showDemo }] = await Promise.all([allSchools(), getVillages(), getSettings()])
+  const samples = showDemo ? await sampleRows() : []
   return all
-    .filter(({ school }) => !school.admin)
+    .filter(({ school }) => !school.admin && (showDemo || !school.demo))
     .map(({ school, progress }) => ({
       school,
       village: villages.find((v) => v.ownerLogin === school.login) ?? null,
       completed: Object.keys(progress.completed).length,
     }))
     .sort((a, b) => b.school.createdAt.localeCompare(a.school.createdAt))
-    .concat(REMOTE ? [] : (await sampleRows()).map((x) => ({ ...x, completed: 0 })))
+    .concat(samples.map((x) => ({ ...x, completed: 0 })))
 }
 
 /*
@@ -524,6 +551,8 @@ export interface AccountRow {
   school: School
   village: Village | null
   completed: number
+  /** École démo que l'OCCE a choisi de ne pas afficher dans son espace. */
+  hidden: boolean
 }
 
 /**
@@ -542,6 +571,7 @@ export async function getAllAccounts(): Promise<{ rows: AccountRow[]; remoteRegi
     }
     await ensureBuiltInAccounts(r)
     const villages = read<Village[]>(K_VILLAGES(r), [])
+    const { showDemo } = localSettings(r)
     for (const school of read<School[]>(K_SCHOOLS(r), [])) {
       const progress = read<Progress>(kProgress(school.login, r), emptyProgress())
       rows.push({
@@ -549,9 +579,10 @@ export async function getAllAccounts(): Promise<{ rows: AccountRow[]; remoteRegi
         school,
         village: villages.find((v) => v.ownerLogin === school.login) ?? null,
         completed: Object.keys(progress.completed ?? {}).length,
+        hidden: !!school.demo && !showDemo,
       })
     }
-    for (const x of await sampleRows(r)) rows.push({ region: r, ...x, completed: 0 })
+    for (const x of await sampleRows(r)) rows.push({ region: r, ...x, completed: 0, hidden: !showDemo })
   }
   return { rows, remoteRegions }
 }

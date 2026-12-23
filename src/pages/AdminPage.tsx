@@ -3,12 +3,12 @@ import { Link } from 'react-router-dom'
 import ActionMenu from '../components/ActionMenu'
 import EmailForm from '../components/EmailForm'
 import SchoolInfoForm from '../components/SchoolInfoForm'
-import { REMOTE, createPassword, deleteAccount, getAdminRows, missingParts, requestPasswordReset, setAccountEmail, setSchoolInfo, setSchoolRights, setVillageApproved, type AdminRow } from '../lib/api'
+import { REMOTE, createPassword, deleteAccount, getAdminRows, missingParts, requestPasswordReset, setAccountEmail, setSchoolInfo, setSchoolRights, setShowDemo, setVillageApproved, type AdminRow } from '../lib/api'
 import { useGame } from '../lib/game'
 import type { School } from '../lib/types'
 import { region } from '../lib/regions'
 
-type Filter = 'toutes' | 'auteur' | 'lectrice' | 'exemples' | 'inactive' | 'a-valider'
+type Filter = 'toutes' | 'auteur' | 'lectrice' | 'demo' | 'inactive' | 'a-valider'
 
 const isActive = (s: School) => s.active !== false
 const toApprove = ({ school, village }: AdminRow) =>
@@ -16,9 +16,9 @@ const toApprove = ({ school, village }: AdminRow) =>
 
 const FILTERS: Record<Filter, { label: string; test: (r: AdminRow) => boolean }> = {
   toutes: { label: 'Toutes', test: () => true },
-  auteur: { label: 'Auteurs', test: (r) => r.school.role === 'auteur' && !r.school.sample },
-  lectrice: { label: 'Lectrices', test: (r) => r.school.role === 'lectrice' },
-  exemples: { label: "Écoles d'exemple", test: (r) => !!r.school.sample },
+  auteur: { label: 'Auteurs', test: (r) => r.school.role === 'auteur' && !r.school.demo },
+  lectrice: { label: 'Lectrices', test: (r) => r.school.role === 'lectrice' && !r.school.demo },
+  demo: { label: 'Écoles démo', test: (r) => !!r.school.demo },
   inactive: { label: 'Inactives', test: (r) => !isActive(r.school) },
   'a-valider': { label: 'Fiches à valider', test: toApprove },
 }
@@ -26,7 +26,7 @@ const FILTERS: Record<Filter, { label: string; test: (r: AdminRow) => boolean }>
 const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
 export default function AdminPage() {
-  const { refresh, school: me } = useGame()
+  const { refresh, school: me, settings } = useGame()
   const [rows, setRows] = useState<AdminRow[] | null>(null)
   const [filter, setFilter] = useState<Filter>('toutes')
   const [search, setSearch] = useState('')
@@ -105,11 +105,31 @@ export default function AdminPage() {
     <div className="page">
       <h1>Administration {region().occe}</h1>
       {!REMOTE && <p className="notice">Mode navigateur : seules les écoles inscrites sur cet appareil apparaissent ici.</p>}
+      <section className="card settings">
+        <h2>Paramètres de l'espace</h2>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={settings.showDemo}
+            disabled={busy}
+            aria-describedby="demo-hint"
+            onChange={(e) => {
+              const show = e.target.checked
+              if (!show && filter === 'demo') setFilter('toutes')
+              run(() => setShowDemo(show))
+            }}
+          />
+          Afficher les écoles démo
+        </label>
+        <p id="demo-hint" className="hint">
+          Décochée, cette case masque les écoles démo et leurs villages pour tout l'espace : carte, tableau de bord et administration. Rien n'est supprimé.
+        </p>
+      </section>
       <div className="form">
         <label>Rechercher une école<input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Nom, commune, référent…" /></label>
       </div>
       <div className="filters" role="group" aria-label="Filtrer les écoles">
-        {(Object.keys(FILTERS) as Filter[]).filter((k) => REMOTE || k !== 'a-valider').map((k) => (
+        {(Object.keys(FILTERS) as Filter[]).filter((k) => (REMOTE || k !== 'a-valider') && (settings.showDemo || k !== 'demo')).map((k) => (
           <button key={k} aria-pressed={filter === k} onClick={() => setFilter(k)}>
             {FILTERS[k].label} ({rows.filter(FILTERS[k].test).length})
           </button>
@@ -125,12 +145,12 @@ export default function AdminPage() {
           return (
             <li key={s.login} className={`card ${isActive(s) ? '' : 'inactive'}`}>
               <div>
-                <h2>{s.name}</h2>
+                <h2>{s.name} {s.demo && <span className="badge demo">Démo</span>}</h2>
                 <p>{s.commune}{s.teacher && <> · {s.teacher}</>}{s.email && <> · <a href={`mailto:${s.email}`}>{s.email}</a></>}</p>
                 {editingInfo === s.login && <SchoolInfoForm name={s.name} teacher={s.teacher} disabled={busy} onSave={(v) => saveInfo(s, v)} onCancel={() => setEditingInfo('')} />}
                 {editing === s.login && <EmailForm email={s.email} disabled={busy} onSave={(v) => saveEmail(s, v)} onCancel={() => setEditing('')} />}
                 {s.sample ? (
-                  <p className="muted">École d'exemple : autrice d'un village fourni avec le site, sans compte de connexion.</p>
+                  <p className="muted">École démo : autrice d'un village fourni avec le site, sans compte de connexion.</p>
                 ) : <p className="muted">
                   Inscrite le {new Date(s.createdAt).toLocaleDateString('fr-FR')} · {completed} village{completed > 1 ? 's' : ''} réussi{completed > 1 ? 's' : ''}
                 </p>}
@@ -140,7 +160,7 @@ export default function AdminPage() {
                       ? '🙈 Fiche masquée'
                       : missing.length
                         ? '🚧 Fiche en préparation'
-                        : REMOTE && !village.approved
+                        : REMOTE && !s.demo && !village.approved
                           ? '⏳ Fiche à valider'
                           : '✅ Fiche en ligne'}
                     {' · '}<Link to={`/village/${village.id}`}>Voir la fiche</Link>

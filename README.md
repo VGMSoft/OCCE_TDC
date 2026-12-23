@@ -144,9 +144,19 @@ Les liens Corse, Pays basque et Bretagne de son en-tête ouvrent l'Administratio
 reste connecté ; lui seul peut y **supprimer une école**. Dans un espace, son menu propose « Espace OCCE »
 pour revenir.
 
-Les **écoles d'exemple** (autrices des villages fournis avec le site) apparaissent dans l'Administration
-de chaque espace et dans Tous les comptes, avec un lien vers leur fiche. Elles ne sont pas des comptes :
-on ne peut ni s'y connecter ni les modifier.
+Les **écoles démo** sont le compte de démonstration (`demo`) et les autrices des villages fournis avec
+le site. Un indicateur `demo` (vrai ou faux) les signale, et un badge « Démo » les accompagne dans
+l'Administration de chaque espace et dans Tous les comptes. Les autrices ne sont pas des comptes : on ne
+peut ni s'y connecter ni les modifier.
+
+### Paramètre « Afficher les écoles démo »
+
+Chaque administration OCCE a ce réglage, propre à son espace et coché par défaut. Décoché, il masque les
+écoles démo **et leurs villages** pour tout l'espace : carte, progression, tableau de bord et
+Administration. Rien n'est supprimé, et la progression déjà faite revient si on le recoche. Le super
+administrateur continue de voir ces écoles dans Tous les comptes, avec le statut « Masquée ».
+
+Il est enregistré dans le navigateur, ou dans la table `settings` (clé `show_demo_schools`) en mode partagé.
 
 En mode navigateur, l'ancien `super_admin` de l'espace Corse est repris (avec son mot de passe, s'il avait
 été changé) ; ceux créés dans les autres espaces disparaissent.
@@ -170,6 +180,7 @@ enregistrements vont dans `public/media/<village>/`.
   "coords": [8.7386, 41.9192],     // [longitude, latitude]
   "order": 1,                      // ordre de déblocage sur la carte
   "authorSchool": "École … d'Ajaccio",
+  "demo": true,                    // village démo, masquable par l'OCCE ; à retirer pour un vrai contenu
   "documents": [
     {
       "id": "histoire",
@@ -188,7 +199,7 @@ enregistrements vont dans `public/media/<village>/`.
 }
 ```
 
-Les villages fournis sont des **contenus d'exemple** (`"sample": true`) à remplacer par les
+Les villages fournis sont des **contenus d'exemple** (`"demo": true`) à remplacer par les
 productions des écoles auteurs :
 
 - Corse : Ajaccio, Cargèse, Bastelica, Sartène, Zonza, Bonifacio ;
@@ -216,7 +227,7 @@ src/
   components/         carte (RegionMap), drapeaux, choix de commune, QCM, documents, éditeurs, en-tête
   pages/              accueil (drapeaux), tous les comptes et connexion de l'espace OCCE (super admin), connexion, inscription, carte, village, ma fiche, tableau de bord, administration, mot de passe, le jeu
 public/data/<espace>/ contenu des villages fournis avec le site
-supabase/             base du mode partagé : schema.sql (tables, droits, fichiers), admin.sql et super-admin.sql (OCCE), unique-school.sql (école unique par commune)
+supabase/             base du mode partagé : schema.sql (tables, droits, fichiers), admin.sql et super-admin.sql (OCCE), unique-school.sql (école unique par commune), settings.sql (paramètres)
 ```
 
 ## Serveur partagé (Supabase)
@@ -233,8 +244,9 @@ Pour passer du mode navigateur au mode partagé :
 2. **SQL Editor** : coller et exécuter [`supabase/schema.sql`](supabase/schema.sql),
    puis [`supabase/admin.sql`](supabase/admin.sql), puis
    [`supabase/super-admin.sql`](supabase/super-admin.sql), puis
-   [`supabase/unique-school.sql`](supabase/unique-school.sql) (une seule fois chacun, dans cet ordre).
-   Ce dernier interdit deux écoles de même nom dans la même commune ; sur une base existante, il
+   [`supabase/unique-school.sql`](supabase/unique-school.sql), puis
+   [`supabase/settings.sql`](supabase/settings.sql) (une seule fois chacun, dans cet ordre).
+   `unique-school.sql` interdit deux écoles de même nom dans la même commune ; sur une base existante, il
    échoue tant que des doublons existent.
 3. **Authentication → Sign In / Providers → Email** : désactiver *Confirm email*, ou bien
    configurer un serveur SMTP. Le service d'e-mail intégré de Supabase n'écrit qu'aux
@@ -293,6 +305,10 @@ erDiagram
     jsonb completed "villages réussis"
     jsonb attempts "essais au QCM"
   }
+  SETTINGS["settings"] {
+    text key PK "show_demo_schools"
+    jsonb value
+  }
   FICHIERS["stockage : fiches"] {
     text dossier_ecole
     text fichier
@@ -300,6 +316,7 @@ erDiagram
 ```
 
 - `schools` contient une ligne par compte, administrateurs compris.
+- `settings` contient les paramètres réglés par l'OCCE, sans lien avec les autres tables.
 - Le stockage `fiches` (photos, PDF, sons) n'est pas une table : chaque école y a un dossier
   qui porte son identifiant.
 - Supprimer une école depuis le site (super administrateur) efface aussi sa fiche, sa progression et ses

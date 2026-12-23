@@ -9,6 +9,8 @@ interface GameState {
   school: School | null
   villages: Village[]
   progress: Progress
+  /** Paramètres de l'espace, réglés par l'OCCE. */
+  settings: api.Settings
   login: (l: string, p: string) => Promise<School | null>
   logout: () => void
   setProgress: (p: Progress) => void
@@ -23,10 +25,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState('')
   const [school, setSchool] = useState<School | null>(null)
   const [villages, setVillages] = useState<Village[]>([])
+  const [settings, setSettings] = useState<api.Settings>({ showDemo: true })
   const [progress, setProgress] = useState<Progress>(api.emptyProgress())
 
   useEffect(() => {
-    Promise.all([api.getVillages(), api.currentSchool()]).then(async ([v, s]) => {
+    Promise.all([api.getVillages(), api.currentSchool(), api.getSettings()]).then(async ([v, s, set]) => {
+      setSettings(set)
       setVillages(v)
       setSchool(s)
       if (s) setProgress(await api.getProgress(s.login))
@@ -38,6 +42,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const s = await api.login(l, p)
     if (!s) return null
     setVillages(await api.getVillages())
+    setSettings(await api.getSettings())
     setSchool(s)
     setProgress(await api.getProgress(s.login))
     return s
@@ -45,6 +50,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(async () => {
     setVillages(await api.getVillages())
+    setSettings(await api.getSettings())
     setSchool(await api.currentSchool())
   }, [])
 
@@ -55,7 +61,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, [])
 
   return (
-    <Ctx.Provider value={{ ready, error, school, villages, progress, login, logout, setProgress, refresh }}>
+    <Ctx.Provider value={{ ready, error, school, villages, progress, settings, login, logout, setProgress, refresh }}>
       {children}
     </Ctx.Provider>
   )

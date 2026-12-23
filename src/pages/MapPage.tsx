@@ -38,6 +38,7 @@ export default function MapPage() {
             <div className="card success">🏆 Bravo ! Vous avez découvert tous les villages de la carte.</div>
           )
         )}
+        {!villages.length && <p className="card">Aucun village sur la carte pour l'instant.</p>}
         <ol className="village-list">
           {villages.map((v) => {
             const s = stateOf(v)

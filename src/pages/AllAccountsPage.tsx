@@ -10,13 +10,13 @@ import {
 import type { School } from '../lib/types'
 import { REGIONS, REGION_IDS, type Region, type RegionId } from '../lib/regions'
 
-type Kind = 'tous' | 'admins' | 'auteurs' | 'lectrices' | 'exemples' | 'inactifs' | 'doublons'
+type Kind = 'tous' | 'admins' | 'auteurs' | 'lectrices' | 'demo' | 'inactifs' | 'doublons'
 
 const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 const isActive = (r: AccountRow) => r.school.active !== false
 
 const typeLabel = ({ school: s }: AccountRow) =>
-  s.admin ? 'Admin OCCE' : s.demo ? 'Démonstration' : s.sample ? 'École exemple' : s.role === 'auteur' ? 'École auteur' : 'École lectrice'
+  s.admin ? 'Admin OCCE' : s.demo ? 'École démo' : s.role === 'auteur' ? 'École auteur' : 'École lectrice'
 
 /** Vue d'ensemble du super administrateur : tous les comptes, dans tous les espaces. */
 export default function AllAccountsPage() {
@@ -105,7 +105,7 @@ export default function AllAccountsPage() {
   /** Écoles d'un même espace portant le même nom dans la même commune (inscrites avant la règle d'unicité). */
   const twins = useMemo(() => {
     const set = new Set<string>()
-    const schools = (data?.rows ?? []).filter((r) => !r.school.admin && !r.school.demo && !r.school.sample)
+    const schools = (data?.rows ?? []).filter((r) => !r.school.admin && !r.school.demo)
     for (const a of schools)
       for (const b of schools)
         if (a !== b && a.region.id === b.region.id && sameSchool(a.school, b.school)) set.add(`${a.region.id}:${a.school.login}`)
@@ -117,9 +117,9 @@ export default function AllAccountsPage() {
   const KINDS: Record<Kind, { label: string; test: (r: AccountRow) => boolean }> = {
     tous: { label: 'Tous', test: () => true },
     admins: { label: 'Admins OCCE', test: (r) => !!r.school.admin },
-    auteurs: { label: 'Écoles auteurs', test: (r) => !r.school.admin && !r.school.sample && r.school.role === 'auteur' },
-    lectrices: { label: 'Écoles lectrices', test: (r) => !r.school.admin && r.school.role !== 'auteur' },
-    exemples: { label: "Écoles d'exemple", test: (r) => !!r.school.sample },
+    auteurs: { label: 'Écoles auteurs', test: (r) => !r.school.admin && !r.school.demo && r.school.role === 'auteur' },
+    lectrices: { label: 'Écoles lectrices', test: (r) => !r.school.admin && !r.school.demo && r.school.role !== 'auteur' },
+    demo: { label: 'Écoles démo', test: (r) => !!r.school.demo },
     inactifs: { label: 'Inactifs', test: (r) => !isActive(r) },
     doublons: { label: 'Doublons possibles', test: (r) => twins.has(`${r.region.id}:${r.school.login}`) },
   }
@@ -134,7 +134,7 @@ export default function AllAccountsPage() {
     <div className="page wide">
       <h1>Tous les comptes</h1>
       <p className="notice">Mode navigateur : seuls les comptes créés sur cet appareil apparaissent ici.</p>
-      <p className="notice">Les écoles d'exemple sont les autrices des villages fournis avec le site : on ne peut pas s'y connecter.</p>
+      <p className="notice">Les écoles démo restent listées ici même si l'administration d'un espace a choisi de ne pas les afficher (« Masquée »).</p>
       {data.remoteRegions.map((r) => (
         <p key={r.id} className="notice">Les comptes de l'espace {r.name} sont sur le serveur : consultez-les dans <a href={`#/${r.id}/admin`}>l'administration {r.occe}</a>.</p>
       ))}
@@ -188,7 +188,7 @@ export default function AllAccountsPage() {
                       <Flag region={region.id} className="mini-flag" /> {region.name}
                     </td>
                     <td>
-                      <b>{s.name}</b>
+                      <b>{s.name}</b> {s.demo && <span className="badge demo">Démo</span>}
                       {!s.sample && <><br /><code>{s.login}</code></>}
                       {twin && <><br /><span className="warn">⚠️ Même nom et même commune qu'une autre école</span></>}
                     </td>
@@ -198,12 +198,12 @@ export default function AllAccountsPage() {
                       {s.teacher && <>{s.teacher}<br /></>}
                       {s.email ? <a href={`mailto:${s.email}`}>{s.email}</a> : <span className="muted">–</span>}
                     </td>
-                    <td>{s.sample ? 'Contenu fourni' : isActive(r) ? 'Actif' : 'Inactif'}</td>
+                    <td>{r.hidden ? 'Masquée' : s.sample ? 'Contenu fourni' : isActive(r) ? 'Actif' : 'Inactif'}</td>
                     <td>{s.admin || s.sample ? '–' : r.completed}</td>
                     <td className="actions-cell">
-                      {s.sample && r.village && <a href={`#/${region.id}/village/${r.village.id}`}>Fiche →</a>}
+                      {s.sample && r.village && !r.hidden && <a href={`#/${region.id}/village/${r.village.id}`}>Fiche →</a>}
                       {!s.demo && !s.sample && <ActionMenu label={`Actions pour ${s.name} (${region.name})`} disabled={busy} actions={actionsFor(r, id)} />}
-                      {!s.sample && <a href={`#/${region.id}/admin`} title={`Ouvrir l'administration ${region.occe}`}>Espace →</a>}
+                      {(!s.sample || r.hidden) && <a href={`#/${region.id}/admin`} title={`Ouvrir l'administration ${region.occe}`}>Espace →</a>}
                     </td>
                   </tr>
                   {open && (

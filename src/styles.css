@@ -296,3 +296,10 @@ button.remove:hover, button.remove:focus-visible { background: #fdecee; }
 .new-admin { max-width: 560px; }
 .occe-logo.mini-logo { width: 24px; height: 16px; padding: 0; box-shadow: none; border-radius: 0; background: none; flex: none; }
 .home-admin .mini-flag { margin-right: 0; flex: none; }
+
+/* écoles démo et paramètres de l'espace */
+.badge.demo { background: #f0d77b; color: #4a3a00; font-size: .75rem; font-weight: 600; }
+.settings h2 { margin: 0 0 .5rem; font-size: 1.1rem; }
+.settings .check { display: flex; align-items: center; gap: .6rem; font-weight: 600; }
+.settings .check input { width: 1.2rem; height: 1.2rem; flex: none; }
+.settings .hint { margin-top: .4rem; }

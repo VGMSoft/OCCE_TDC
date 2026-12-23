@@ -9,7 +9,7 @@
     ],
     "order": 1,
     "authorSchool": "École de Ajaccio (contenu d'exemple)",
-    "sample": true,
+    "demo": true,
     "documents": [
       {
         "id": "histoire",
@@ -122,7 +122,7 @@
     ],
     "order": 2,
     "authorSchool": "École de Cargèse (contenu d'exemple)",
-    "sample": true,
+    "demo": true,
     "documents": [
       {
         "id": "histoire",
@@ -233,7 +233,7 @@
     ],
     "order": 3,
     "authorSchool": "École de Bastelica (contenu d'exemple)",
-    "sample": true,
+    "demo": true,
     "documents": [
       {
         "id": "histoire",
@@ -344,7 +344,7 @@
     ],
     "order": 4,
     "authorSchool": "École de Sartène (contenu d'exemple)",
-    "sample": true,
+    "demo": true,
     "documents": [
       {
         "id": "histoire",
@@ -455,7 +455,7 @@
     ],
     "order": 5,
     "authorSchool": "École de Zonza (contenu d'exemple)",
-    "sample": true,
+    "demo": true,
     "documents": [
       {
         "id": "histoire",
@@ -566,7 +566,7 @@
     ],
     "order": 6,
     "authorSchool": "École de Bonifacio (contenu d'exemple)",
-    "sample": true,
+    "demo": true,
     "documents": [
       {
         "id": "histoire",

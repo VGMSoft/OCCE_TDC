@@ -6,7 +6,7 @@ import { useRegion } from '../lib/regions'
 import Flag from '../components/Flag'
 
 export default function LoginPage() {
-  const { login } = useGame()
+  const { login, settings } = useGame()
   const nav = useNavigate()
   const loc = useLocation() as { state?: { from?: string; login?: string; message?: string } }
   const [l, setL] = useState(loc.state?.login ?? '')
@@ -46,7 +46,7 @@ export default function LoginPage() {
       </form>
       <p><Link to="/mot-de-passe-oublie">Mot de passe oublié ?</Link></p>
       <p>Pas encore inscrit ? <Link to="/inscription">Inscrire mon école comme « école lectrice »</Link></p>
-      {!REMOTE && <p className="muted">Pour essayer : identifiant <code>demo</code>, mot de passe <code>demo</code>.</p>}
+      {!REMOTE && settings.showDemo && <p className="muted">Pour essayer : identifiant <code>demo</code>, mot de passe <code>demo</code>.</p>}
       <p className="muted"><a href="#/">← Choisir un autre espace</a></p>
     </div>
   )

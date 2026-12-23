@@ -35,6 +35,20 @@ export async function currentSchool(): Promise<School | null> {
   return row ? toSchool(row) : null
 }
 
+/** null si le paramètre n'est pas lisible : pas de session, ou settings.sql pas encore exécuté. */
+export async function getShowDemo(): Promise<boolean | null> {
+  if (!(await sb.getSession())) return null
+  try {
+    const [row] = await sb.select<{ value: boolean }>('settings', eq('key', 'show_demo_schools'))
+    return row?.value ?? null
+  } catch (e) {
+    if ((e as sb.ApiError).status === 404) return null
+    throw e
+  }
+}
+
+export const setShowDemo = async (value: boolean) => { await sb.upsert('settings', { key: 'show_demo_schools', value }) }
+
 export async function getVillages(): Promise<Village[]> {
   return (await sb.getSession()) ? (await sb.select<VillageRow>('villages')).map(toVillage) : []
 }

@@ -9,7 +9,7 @@
     ],
     "order": 1,
     "authorSchool": "École de Rennes (contenu d'exemple)",
-    "sample": true,
+    "demo": true,
     "documents": [
       {
         "id": "histoire",
@@ -120,7 +120,7 @@
     ],
     "order": 2,
     "authorSchool": "École de Saint-Malo (contenu d'exemple)",
-    "sample": true,
+    "demo": true,
     "documents": [
       {
         "id": "histoire",
@@ -231,7 +231,7 @@
     ],
     "order": 3,
     "authorSchool": "École de Perros-Guirec (contenu d'exemple)",
-    "sample": true,
+    "demo": true,
     "documents": [
       {
         "id": "histoire",
@@ -342,7 +342,7 @@
     ],
     "order": 4,
     "authorSchool": "École de Locronan (contenu d'exemple)",
-    "sample": true,
+    "demo": true,
     "documents": [
       {
         "id": "histoire",
@@ -453,7 +453,7 @@
     ],
     "order": 5,
     "authorSchool": "École de Quimper (contenu d'exemple)",
-    "sample": true,
+    "demo": true,
     "documents": [
       {
         "id": "histoire",
@@ -564,7 +564,7 @@
     ],
     "order": 6,
     "authorSchool": "École de Carnac (contenu d'exemple)",
-    "sample": true,
+    "demo": true,
     "documents": [
       {
         "id": "histoire",
