@@ -4,11 +4,11 @@ import EmailForm from '../components/EmailForm'
 import Flag from '../components/Flag'
 import SchoolInfoForm from '../components/SchoolInfoForm'
 import {
-  createAdmin, createPassword, deleteAccount, getAllAccounts, sameSchool, setAccountEmail, setAdminActive, setSchoolInfo, setSchoolRights,
+  REMOTE, createAdmin, createPassword, deleteAccount, getAllAccounts, requestPasswordReset, sameSchool, setAccountEmail, setAdminActive, setSchoolInfo, setSchoolRights,
   type AccountRow,
 } from '../lib/api'
 import type { School } from '../lib/types'
-import { REGIONS, REGION_IDS, type Region, type RegionId } from '../lib/regions'
+import { REGIONS, REGION_IDS, type RegionId } from '../lib/regions'
 
 type Kind = 'tous' | 'admins' | 'auteurs' | 'lectrices' | 'demo' | 'inactifs' | 'doublons'
 
@@ -20,7 +20,7 @@ const typeLabel = ({ school: s }: AccountRow) =>
 
 /** Vue d'ensemble du super administrateur : tous les comptes, dans tous les espaces. */
 export default function AllAccountsPage() {
-  const [data, setData] = useState<{ rows: AccountRow[]; remoteRegions: Region[] } | null>(null)
+  const [data, setData] = useState<AccountRow[] | null>(null)
   const [err, setErr] = useState('')
   const [space, setSpace] = useState<RegionId | 'tous'>('tous')
   const [kind, setKind] = useState<Kind>('tous')
@@ -63,10 +63,14 @@ export default function AllAccountsPage() {
     const sheet = row.village && !row.hidden ? [{ label: 'Voir la fiche', onSelect: goTo(`/village/${row.village.id}`) }] : []
     if (s.demo) return sheet
     const password = {
-      label: 'Nouveau mot de passe',
+      label: REMOTE ? 'Envoyer un lien de mot de passe' : 'Nouveau mot de passe',
       onSelect: () => {
-        if (!window.confirm(`Créer un nouveau mot de passe pour ${who} ? L'ancien ne fonctionnera plus.`)) return
+        if (!window.confirm(REMOTE ? `Envoyer un lien de changement de mot de passe à ${s.email} ?` : `Créer un nouveau mot de passe pour ${who} ? L'ancien ne fonctionnera plus.`)) return
         run(id, async () => {
+          if (REMOTE) {
+            await requestPasswordReset(s.email)
+            return `🔑 Lien envoyé à ${s.email}.`
+          }
           const c = await createPassword(s, r)
           return `🔑 À transmettre (affiché une seule fois) – identifiant : ${c.login}, mot de passe : ${c.password}`
         })
@@ -110,7 +114,7 @@ export default function AllAccountsPage() {
   /** Écoles d'un même espace portant le même nom dans la même commune (inscrites avant la règle d'unicité). */
   const twins = useMemo(() => {
     const set = new Set<string>()
-    const schools = (data?.rows ?? []).filter((r) => !r.school.admin && !r.school.demo)
+    const schools = (data ?? []).filter((r) => !r.school.admin && !r.school.demo)
     for (const a of schools)
       for (const b of schools)
         if (a !== b && a.region.id === b.region.id && sameSchool(a.school, b.school)) set.add(`${a.region.id}:${a.school.login}`)
@@ -129,7 +133,7 @@ export default function AllAccountsPage() {
     doublons: { label: 'Doublons possibles', test: (r) => twins.has(`${r.region.id}:${r.school.login}`) },
   }
 
-  const inSpace = data.rows.filter((r) => space === 'tous' || r.region.id === space)
+  const inSpace = data.filter((r) => space === 'tous' || r.region.id === space)
   const shown = inSpace
     .filter((r) => KINDS[kind].test(r))
     .filter((r) => plain(`${r.school.name} ${r.school.login} ${r.school.commune} ${r.school.teacher} ${r.school.email}`).includes(plain(search.trim())))
@@ -138,17 +142,14 @@ export default function AllAccountsPage() {
   return (
     <div className="page wide">
       <h1>Tous les comptes</h1>
-      <p className="notice">Mode navigateur : seuls les comptes créés sur cet appareil apparaissent ici.</p>
+      {!REMOTE && <p className="notice">Mode navigateur : seuls les comptes créés sur cet appareil apparaissent ici.</p>}
       <p className="notice">Les écoles démo restent listées ici même si l'administration d'un espace a choisi de ne pas les afficher (« Masquée »).</p>
-      {data.remoteRegions.map((r) => (
-        <p key={r.id} className="notice">Les comptes de l'espace {r.name} sont sur le serveur : consultez-les dans <a href={`#/${r.id}/admin`}>l'administration {r.occe}</a>.</p>
-      ))}
 
       <div className="filters" role="group" aria-label="Filtrer par espace">
-        <button aria-pressed={space === 'tous'} onClick={() => setSpace('tous')}>Tous les espaces ({data.rows.length})</button>
+        <button aria-pressed={space === 'tous'} onClick={() => setSpace('tous')}>Tous les espaces ({data.length})</button>
         {REGION_IDS.map((id) => (
           <button key={id} aria-pressed={space === id} onClick={() => setSpace(id)}>
-            {REGIONS[id].name} ({data.rows.filter((r) => r.region.id === id).length})
+            {REGIONS[id].name} ({data.filter((r) => r.region.id === id).length})
           </button>
         ))}
       </div>
@@ -196,7 +197,7 @@ export default function AllAccountsPage() {
                     </td>
                     <td className="fixed-col">
                       <b>{s.name}</b> {s.demo && <span className="badge demo">Démo</span>}
-                      {!s.sample && <><br /><code>{s.login}</code></>}
+                      {!s.sample && !REMOTE && <><br /><code>{s.login}</code></>}
                       {twin && <><br /><span className="warn">⚠️ Même nom et même commune qu'une autre école</span></>}
                     </td>
                     <td>{typeLabel(r)}</td>
@@ -215,7 +216,7 @@ export default function AllAccountsPage() {
                     <tr className="detail-row">
                       <td colSpan={8}>
                         {editing?.id === id && editing.what === 'email' && (
-                          <EmailForm email={s.email} disabled={busy} onSave={(v) => run(id, async () => { await setAccountEmail(s, v, region); return 'E-mail modifié.' })} onCancel={() => setEditing(null)} />
+                          <EmailForm email={s.email} disabled={busy} onSave={(v) => run(id, async () => { await setAccountEmail(s, v, region); return REMOTE ? `E-mail modifié : le compte se connecte désormais avec ${v.toLowerCase()}, sans changer de mot de passe.` : 'E-mail modifié.' })} onCancel={() => setEditing(null)} />
                         )}
                         {editing?.id === id && editing.what === 'info' && (
                           <SchoolInfoForm name={s.name} teacher={s.teacher} disabled={busy} onSave={(v) => run(id, async () => { await setSchoolInfo(s, v, region); return 'Nom et référent modifiés.' })} onCancel={() => setEditing(null)} />
@@ -242,14 +243,14 @@ export default function AllAccountsPage() {
           run('nouvel-admin', async () => {
             const c = await createAdmin(newAdmin.name.trim(), newAdmin.email.trim(), r)
             setNewAdmin({ ...newAdmin, name: '', email: '' })
-            return `🔑 Admin ${r.occe} créé – à transmettre (affiché une seule fois) – identifiant : ${c.login}, mot de passe : ${c.password}`
+            return `🔑 Admin ${r.occe} créé – à transmettre (affiché une seule fois) – identifiant : ${c.login}, mot de passe : ${c.password}${c.confirmEmail ? ". Il faut d'abord cliquer sur le lien reçu par e-mail." : ''}`
           })
         }}
       >
         <label>
           Espace
           <select value={newAdmin.region} onChange={(e) => setNewAdmin({ ...newAdmin, region: e.target.value as RegionId })}>
-            {REGION_IDS.filter((id) => !data.remoteRegions.some((r) => r.id === id)).map((id) => (
+            {REGION_IDS.map((id) => (
               <option key={id} value={id}>{REGIONS[id].name} · {REGIONS[id].occe}</option>
             ))}
           </select>

@@ -1,138 +1,398 @@
--- U giru di e scole : base de données partagée.
--- À exécuter une seule fois dans Supabase → SQL Editor (projet vide).
+-- Le tour des écoles (OCCE) : base partagée par tous les espaces.
+-- À exécuter une seule fois, en entier, dans Supabase → SQL Editor (projet vide).
 
--- ------------------------------------------------------------------- tables
+create extension if not exists unaccent with schema extensions;
 
-create table public.schools (
+-- Fonctions internes : ce schéma n'est pas exposé par l'API.
+create schema private;
+
+-- ==================================================================== tables
+
+-- Un espace du jeu. Les identifiants sont ceux de src/lib/regions.ts.
+create table public.regions (
+  id text primary key,
+  name text not null,
+  -- limites acceptées pour la position d'un village (maxBounds dans regions.ts)
+  west double precision not null,
+  south double precision not null,
+  east double precision not null,
+  north double precision not null,
+  -- paramètre réglé par l'OCCE dans la page Administration
+  show_demo_schools boolean not null default true
+);
+
+insert into public.regions (id, name, west, south, east, north) values
+  ('corse', 'Corse', 6.5, 40.5, 11.5, 43.9),
+  ('pays-basque', 'Pays basque', -3.6, 42.2, 1.0, 44.4),
+  ('bretagne', 'Bretagne', -7.5, 46.3, 1.2, 49.8);
+
+-- Comptes de l'OCCE. Sans espace (region_id vide) : super administrateur, qui gère tout.
+create table public.admins (
   id uuid primary key references auth.users (id) on delete cascade,
+  region_id text references public.regions (id),
   name text not null check (length(name) between 1 and 200),
-  commune text not null check (length(commune) between 1 and 200),
-  commune_code text,
-  teacher text not null check (length(teacher) <= 200),
   email text not null,
-  role text not null default 'lectrice' check (role in ('lectrice', 'auteur')),
+  active boolean not null default true,
   created_at timestamptz not null default now()
 );
 
+create table public.schools (
+  id uuid primary key references auth.users (id) on delete cascade,
+  region_id text not null references public.regions (id),
+  name text not null check (length(trim(name)) between 1 and 200),
+  commune text not null check (length(commune) between 1 and 200),
+  -- code Insee ; vide si le service des communes ne répondait pas à l'inscription
+  commune_code text check (length(commune_code) <= 5),
+  teacher text not null check (length(teacher) <= 200),
+  email text not null,
+  role text not null default 'lectrice' check (role in ('lectrice', 'auteur')),
+  -- vrai quand l'OCCE a changé le rôle : l'école ne peut plus redevenir auteur seule
+  role_locked boolean not null default false,
+  active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+-- Fiche d'une école auteur (une seule par école). Documents et QCM se lisent et
+-- s'enregistrent toujours d'un bloc : ils restent en JSON.
 create table public.villages (
-  id text primary key,
-  -- unique : une seule fiche par école
-  owner uuid not null unique references public.schools (id) on delete cascade,
+  school_id uuid primary key references public.schools (id) on delete cascade,
+  -- ordre d'entrée dans le jeu, après les villages fournis avec le site
   position integer generated always as identity (start with 101),
   name text not null check (length(name) between 1 and 200),
-  name_co text not null default '' check (length(name_co) <= 200),
-  -- emprise de la Corse
-  lng double precision not null check (lng between 8.4 and 9.7),
-  lat double precision not null check (lat between 41.3 and 43.1),
-  commune_code text,
-  author_school text not null,
+  name_regional text not null default '' check (length(name_regional) <= 200),
+  lng double precision not null,
+  lat double precision not null,
   documents jsonb not null default '[]' check (jsonb_typeof(documents) = 'array' and length(documents::text) < 300000),
   quiz jsonb not null default '[]' check (jsonb_typeof(quiz) = 'array' and length(quiz::text) < 100000),
-  -- L'inscription est ouverte à tous et le public est fait d'enfants : l'OCCE
-  -- coche cette case (Table Editor) avant que la fiche soit visible des autres.
+  -- l'inscription est ouverte à tous et le public est fait d'enfants : l'OCCE relit avant publication
   approved boolean not null default false
 );
 
-create table public.progress (
-  school uuid primary key references public.schools (id) on delete cascade,
-  consulted jsonb not null default '{}',
-  completed jsonb not null default '{}',
-  attempts jsonb not null default '{}'
+-- Progression : on ne fait qu'ajouter des lignes, donc plusieurs appareils d'une même
+-- classe peuvent jouer en même temps sans s'effacer. village_id n'est pas une clé
+-- étrangère : les villages fournis avec le site ne sont pas dans la base.
+create table public.document_reads (
+  school_id uuid not null references public.schools (id) on delete cascade,
+  village_id text not null check (length(village_id) between 1 and 100),
+  document_id text not null check (length(document_id) between 1 and 100),
+  read_at timestamptz not null default now(),
+  primary key (school_id, village_id, document_id)
 );
 
--- ------------------------------------------------- inscription d'une école
+create table public.quiz_attempts (
+  id bigint generated always as identity primary key,
+  school_id uuid not null references public.schools (id) on delete cascade,
+  village_id text not null check (length(village_id) between 1 and 100),
+  score integer not null,
+  total integer not null check (total > 0),
+  created_at timestamptz not null default now(),
+  check (score between 0 and total)
+);
+create index quiz_attempts_school on public.quiz_attempts (school_id, village_id);
 
-create function public.add_village(school_id uuid, place jsonb) returns void
-language sql security definer set search_path = '' as $$
-  insert into public.villages (id, owner, name, lng, lat, commune_code, author_school)
-  select 'ecole-' || s.id, s.id, place ->> 'name',
-         (place -> 'coords' ->> 0)::float8, (place -> 'coords' ->> 1)::float8,
-         place ->> 'code', s.name
-  from public.schools s where s.id = school_id
-  on conflict (owner) do nothing;
+-- Résultats par école et par village, pour le tableau de bord. Un village est réussi
+-- à la première tentative sans faute. Les droits de quiz_attempts s'appliquent.
+create view public.school_results with (security_invoker = true) as
+  select school_id, village_id, count(*)::integer as tries,
+         min(created_at) filter (where score = total) as completed_at
+  from public.quiz_attempts
+  group by school_id, village_id;
+
+-- Une école est identifiée par son nom et sa commune (sans majuscules, accents ni ponctuation).
+create function private.name_key(t text) returns text
+language sql immutable parallel safe set search_path = '' as $$
+  select trim(lower(regexp_replace(extensions.unaccent('extensions.unaccent'::regdictionary, t), '[^[:alnum:]]+', ' ', 'g')))
 $$;
-revoke execute on function public.add_village from public, anon, authenticated;
 
--- Crée la ligne de l'école (et son village) en même temps que le compte.
-create function public.handle_new_school() returns trigger
+create unique index schools_unique_name on public.schools
+  (region_id, private.name_key(name), coalesce(commune_code, private.name_key(commune)));
+
+-- ================================================ qui est le compte connecté ?
+
+-- Identifiant de l'école connectée, si elle est active.
+create function private.school() returns uuid
+language sql stable security definer set search_path = '' as $$
+  select id from public.schools where id = (select auth.uid()) and active;
+$$;
+
+-- Idem, seulement si elle est auteur.
+create function private.author() returns uuid
+language sql stable security definer set search_path = '' as $$
+  select id from public.schools where id = (select auth.uid()) and active and role = 'auteur';
+$$;
+
+create function private.is_super() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.admins where id = (select auth.uid()) and active and region_id is null);
+$$;
+
+-- Espaces que le compte administre.
+create function private.managed_regions() returns setof text
+language sql stable security definer set search_path = '' as $$
+  select r.id from public.regions r
+  join public.admins a on a.region_id is null or a.region_id = r.id
+  where a.id = (select auth.uid()) and a.active;
+$$;
+
+-- Espaces que le compte peut consulter : le sien, ou ceux qu'il administre.
+create function private.visible_regions() returns setof text
+language sql stable security definer set search_path = '' as $$
+  select region_id from public.schools where id = (select auth.uid()) and active
+  union
+  select private.managed_regions();
+$$;
+
+-- Refuse l'action si le compte n'administre pas l'espace de cette école.
+create function private.require_manager(target uuid) returns void
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not exists (
+    select 1 from public.schools where id = target and region_id in (select private.managed_regions())
+  ) then raise exception 'Réservé à l''OCCE de cet espace'; end if;
+end;
+$$;
+
+create function private.require_super() returns void
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not private.is_super() then raise exception 'Réservé au super administrateur'; end if;
+end;
+$$;
+
+-- ================================================================ déclencheurs
+
+create function private.add_village(school uuid, place jsonb) returns void
+language sql security definer set search_path = '' as $$
+  insert into public.villages (school_id, name, lng, lat)
+  values (school, place ->> 'name', (place -> 'coords' ->> 0)::float8, (place -> 'coords' ->> 1)::float8)
+  on conflict (school_id) do nothing;
+$$;
+
+-- À la création d'un compte par la page d'inscription, crée l'école (et son village).
+-- Un compte créé autrement, pour l'OCCE, n'a pas d'espace dans ses données : rien à faire.
+create function private.on_account_created() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare
   m jsonb := new.raw_user_meta_data;
-  has_place boolean := jsonb_typeof(m -> 'place') = 'object';
 begin
-  insert into public.schools (id, name, commune, commune_code, teacher, email, role)
-  values (new.id, m ->> 'name', m ->> 'commune', m -> 'place' ->> 'code', m ->> 'teacher', new.email, m ->> 'role');
-  if m ->> 'role' = 'auteur' and has_place then
-    perform public.add_village(new.id, m -> 'place');
+  if m ->> 'region' is null then return new; end if;
+  insert into public.schools (id, region_id, name, commune, commune_code, teacher, email, role)
+  values (new.id, m ->> 'region', trim(m ->> 'name'), m ->> 'commune', m -> 'place' ->> 'code',
+          m ->> 'teacher', new.email, m ->> 'role');
+  if m ->> 'role' = 'auteur' and jsonb_typeof(m -> 'place') = 'object' then
+    perform private.add_village(new.id, m -> 'place');
   end if;
   return new;
 end;
 $$;
-revoke execute on function public.handle_new_school from public, anon, authenticated;
 
-create trigger on_school_created after insert on auth.users
-  for each row execute function public.handle_new_school();
+create trigger on_account_created after insert on auth.users
+  for each row execute function private.on_account_created();
+
+-- L'e-mail de connexion fait foi : sa copie suit.
+create function private.on_email_changed() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.schools set email = new.email where id = new.id;
+  update public.admins set email = new.email where id = new.id;
+  return new;
+end;
+$$;
+
+create trigger on_email_changed after update of email on auth.users
+  for each row when (old.email is distinct from new.email) execute function private.on_email_changed();
+
+-- Un village reste sur la carte de son espace.
+create function private.check_position() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not exists (
+    select 1 from public.schools s join public.regions r on r.id = s.region_id
+    where s.id = new.school_id and new.lng between r.west and r.east and new.lat between r.south and r.north
+  ) then raise exception 'Position hors de l''espace'; end if;
+  return new;
+end;
+$$;
+
+create trigger check_position before insert or update of lng, lat on public.villages
+  for each row execute function private.check_position();
+
+-- ============================================================ actions du site
 
 -- Une école lectrice devient auteur.
 create function public.create_my_village(place jsonb) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
-  if (select auth.uid()) is null then raise exception 'Connexion requise'; end if;
   update public.schools set role = 'auteur', commune = place ->> 'name', commune_code = place ->> 'code'
-  where id = (select auth.uid());
-  perform public.add_village((select auth.uid()), place);
+  where id = (select private.school()) and (role = 'auteur' or not role_locked);
+  if not found then raise exception 'Droit auteur non disponible'; end if;
+  perform private.add_village((select auth.uid()), place);
 end;
 $$;
-revoke execute on function public.create_my_village from public, anon;
-grant execute on function public.create_my_village to authenticated;
 
--- ------------------------------------------------------------------- droits
--- Rien n'est lisible sans compte. Les droits de colonnes empêchent une école de
--- changer le propriétaire de sa fiche ou de la valider elle-même.
+create function public.admin_set_school(school uuid, new_role text, new_active boolean) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform private.require_manager(school);
+  update public.schools
+  set role_locked = role_locked or role <> new_role, role = new_role, active = new_active
+  where id = school;
+end;
+$$;
 
+create function public.admin_set_school_info(school uuid, new_name text, new_teacher text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform private.require_manager(school);
+  update public.schools set name = trim(new_name), teacher = trim(new_teacher) where id = school;
+end;
+$$;
+
+create function public.admin_set_approved(school uuid, value boolean) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform private.require_manager(school);
+  update public.villages set approved = value where school_id = school;
+  if not found then raise exception 'Fiche introuvable'; end if;
+end;
+$$;
+
+-- Change l'e-mail (donc l'identifiant) d'une école de son espace ; d'un administrateur, pour le super.
+create function public.admin_set_email(account uuid, new_email text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  clean text := lower(trim(new_email));
+begin
+  if exists (select 1 from public.admins where id = account and region_id is not null) then
+    perform private.require_super();
+  else
+    perform private.require_manager(account);
+  end if;
+  if clean !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' then raise exception 'Adresse e-mail invalide'; end if;
+  update auth.users set email = clean, updated_at = now() where id = account;
+  update auth.identities
+  set identity_data = identity_data || jsonb_build_object('email', clean), updated_at = now()
+  where user_id = account and provider = 'email';
+end;
+$$;
+
+-- Donne à un compte sans école les droits d'administrateur d'un espace.
+create function public.super_add_admin(account_email text, admin_name text, region text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform private.require_super();
+  if region is null then raise exception 'Espace obligatoire'; end if;
+  insert into public.admins (id, region_id, name, email)
+  select u.id, region, trim(admin_name), u.email from auth.users u
+  where u.email = lower(trim(account_email)) and not exists (select 1 from public.schools s where s.id = u.id);
+  if not found then raise exception 'Compte introuvable'; end if;
+end;
+$$;
+
+create function public.super_set_admin_active(account uuid, value boolean) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform private.require_super();
+  update public.admins set active = value where id = account and region_id is not null;
+  if not found then raise exception 'Compte introuvable'; end if;
+end;
+$$;
+
+-- Supprime une école ou un administrateur ; fiche et progression suivent en cascade.
+-- Le site efface les fichiers juste avant (le stockage ne se vide pas en SQL).
+create function public.super_delete_account(account uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform private.require_super();
+  delete from auth.users u where u.id = account and (
+    exists (select 1 from public.schools s where s.id = u.id)
+    or exists (select 1 from public.admins a where a.id = u.id and a.region_id is not null)
+  );
+  if not found then raise exception 'Compte introuvable'; end if;
+end;
+$$;
+
+-- ==================================================================== droits
+-- Rien n'est lisible sans compte, et tout est cloisonné par espace.
+
+revoke execute on all functions in schema public, private from public, anon, authenticated;
+grant usage on schema private to authenticated;
+grant execute on function private.school, private.author, private.is_super, private.managed_regions,
+  private.visible_regions to authenticated;
+grant execute on function public.create_my_village, public.admin_set_school, public.admin_set_school_info,
+  public.admin_set_approved, public.admin_set_email, public.super_add_admin, public.super_set_admin_active,
+  public.super_delete_account to authenticated;
+
+alter table public.regions enable row level security;
+alter table public.admins enable row level security;
 alter table public.schools enable row level security;
 alter table public.villages enable row level security;
-alter table public.progress enable row level security;
+alter table public.document_reads enable row level security;
+alter table public.quiz_attempts enable row level security;
 
-revoke all on public.schools, public.villages, public.progress from anon, authenticated;
-grant select on public.schools, public.villages, public.progress to authenticated;
-grant update (name, name_co, lng, lat, documents, quiz) on public.villages to authenticated;
-grant insert, update on public.progress to authenticated;
+revoke all on public.regions, public.admins, public.schools, public.villages, public.document_reads,
+  public.quiz_attempts, public.school_results from anon, authenticated;
+grant select on public.regions, public.admins, public.schools, public.villages, public.document_reads,
+  public.quiz_attempts, public.school_results to authenticated;
+-- droits par colonne : une école ne peut ni valider sa fiche, ni dater elle-même ses résultats
+grant update (show_demo_schools) on public.regions to authenticated;
+grant update (name, name_regional, lng, lat, documents, quiz) on public.villages to authenticated;
+grant insert (school_id, village_id, document_id) on public.document_reads to authenticated;
+grant insert (school_id, village_id, score, total) on public.quiz_attempts to authenticated;
 
-create policy "écoles visibles des écoles" on public.schools
-  for select to authenticated using (true);
+create policy "espaces visibles" on public.regions for select to authenticated using (true);
+create policy "l'OCCE règle son espace" on public.regions for update to authenticated
+  using (id in (select private.managed_regions())) with check (id in (select private.managed_regions()));
 
-create policy "fiches validées, ou la sienne" on public.villages
-  for select to authenticated using (approved or owner = (select auth.uid()));
-create policy "seule l'école modifie sa fiche" on public.villages
-  for update to authenticated using (owner = (select auth.uid())) with check (owner = (select auth.uid()));
+create policy "son compte, ou tous pour le super administrateur" on public.admins for select to authenticated
+  using (id = (select auth.uid()) or (select private.is_super()));
 
-create policy "progression visible des écoles" on public.progress
-  for select to authenticated using (true);
-create policy "créer sa progression" on public.progress
-  for insert to authenticated with check (school = (select auth.uid()));
-create policy "modifier sa progression" on public.progress
-  for update to authenticated using (school = (select auth.uid())) with check (school = (select auth.uid()));
+create policy "la sienne, les actives de l'espace, ou toutes pour l'OCCE" on public.schools
+  for select to authenticated using (
+    id = (select auth.uid())
+    or (active and region_id in (select private.visible_regions()))
+    or region_id in (select private.managed_regions())
+  );
 
--- ------------------------------------------ photos et enregistrements (privés)
+-- La règle de lecture de schools s'applique dans la sous-requête : on reste dans l'espace.
+create policy "la sienne, les validées de l'espace, ou toutes pour l'OCCE" on public.villages
+  for select to authenticated using (
+    school_id = (select private.author())
+    or exists (
+      select 1 from public.schools s where s.id = school_id and (
+        (s.active and s.role = 'auteur' and approved and s.region_id in (select private.visible_regions()))
+        or s.region_id in (select private.managed_regions())
+      )
+    )
+  );
+create policy "seule l'école modifie sa fiche" on public.villages for update to authenticated
+  using (school_id = (select private.author())) with check (school_id = (select private.author()));
+
+create policy "ses lectures" on public.document_reads for select to authenticated
+  using (school_id = (select private.school()));
+create policy "ajouter ses lectures" on public.document_reads for insert to authenticated
+  with check (school_id = (select private.school()));
+
+create policy "résultats des écoles visibles" on public.quiz_attempts for select to authenticated
+  using (exists (
+    select 1 from public.schools s where s.id = school_id and s.region_id in (select private.visible_regions())
+  ));
+create policy "ajouter ses résultats" on public.quiz_attempts for insert to authenticated
+  with check (school_id = (select private.school()));
+
+-- ================================================ photos, PDF et sons (privés)
 -- Chaque école dépose dans un dossier qui porte son identifiant.
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('fiches', 'fiches', false, 10485760, array['image/jpeg', 'application/pdf', 'audio/*']);
 
-create policy "lire les médias des fiches validées, ou les siens" on storage.objects
-  for select to authenticated using (
-    bucket_id = 'fiches' and (
-      (storage.foldername(name))[1] = (select auth.uid())::text
-      or exists (
-        select 1 from public.villages v
-        where v.approved and v.owner::text = (storage.foldername(objects.name))[1]
-      )
-    )
-  );
-create policy "déposer dans son dossier" on storage.objects
-  for insert to authenticated
-  with check (bucket_id = 'fiches' and (storage.foldername(name))[1] = (select auth.uid())::text);
-create policy "supprimer dans son dossier" on storage.objects
-  for delete to authenticated
-  using (bucket_id = 'fiches' and (storage.foldername(name))[1] = (select auth.uid())::text);
+create policy "lire les fichiers des fiches lisibles" on storage.objects for select to authenticated
+  using (bucket_id = 'fiches' and exists (
+    select 1 from public.villages v where v.school_id::text = (storage.foldername(objects.name))[1]
+  ));
+create policy "déposer dans son dossier" on storage.objects for insert to authenticated
+  with check (bucket_id = 'fiches' and (storage.foldername(name))[1] = (select private.author())::text);
+create policy "supprimer dans son dossier, ou le super administrateur" on storage.objects for delete to authenticated
+  using (bucket_id = 'fiches' and (
+    (storage.foldername(name))[1] = (select private.author())::text or (select private.is_super())
+  ));

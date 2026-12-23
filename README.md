@@ -4,50 +4,49 @@ Jeu sérieux participatif et coopératif de découverte d'un territoire et de sa
 régionale, d'après le [cahier des charges](docs/cahier-des-charges.md) de l'OCCE de
 Corse-du-Sud.
 
-## Les espaces
-
-La page d'accueil (`#/`) présente trois drapeaux. Chacun mène à la page de connexion
-d'un **espace** cloisonné :
-
-| Espace | Adresse | Jeu | Langue | Administrateur OCCE |
-|---|---|---|---|---|
-| Corse | `#/corse/…` | *U giru di e scole* | corse (`co`) | `admin_occe2A` |
-| Pays basque | `#/pays-basque/…` | *Eskolen itzulia* | basque (`eu`) | `admin_occe64` |
-| Bretagne | `#/bretagne/…` | *Tro ar skolioù* | breton (`br`) | `admin_occebzh` |
-
-Chaque espace a sa carte, ses villages fournis (`public/data/<espace>/villages.json`), ses
-écoles, ses fiches, sa progression, son tableau de bord et son administrateur OCCE. Seul le
-**super administrateur** (`super_admin`) est commun aux trois espaces. Rien ne passe d'un espace à l'autre : une école inscrite en
-Bretagne n'existe pas en Corse. La configuration de chaque espace (titres, langue, emprise de
-la carte, communes autorisées, couleurs…) est dans [`src/lib/regions.ts`](src/lib/regions.ts) :
-ajouter un espace revient à y ajouter une entrée, un fichier de villages et un drapeau
-(`src/components/Flag.tsx`).
-
-Les anciennes adresses (`#/connexion`, `#/village/…`) mènent à l'espace Corse, et les données
-Corse déjà enregistrées dans un navigateur sont conservées. L'ancien compte `admin_occe` devient
-`admin_occe2A` (s'il avait gardé son mot de passe provisoire).
-
-Application web monopage (SPA) : **Vite + React + TypeScript**, carte
-**MapLibre GL** avec les fonds de carte **MapTiler**, serveur partagé facultatif
-avec **Supabase**.
-
 **Site en ligne : <https://vgmsoft.github.io/OCCE_TDC/>**
 
-Le site fonctionne dans l'un de ces deux modes, choisi au moment du build :
+Application web monopage : **Vite + React + TypeScript**, carte **MapLibre GL** avec les fonds
+**MapTiler**, serveur partagé **Supabase** (facultatif).
+
+## Les espaces
+
+La page d'accueil présente trois drapeaux. Chacun mène à un **espace** cloisonné :
+
+| Espace | Adresse | Jeu | Langue |
+|---|---|---|---|
+| Corse | `#/corse/…` | *U giru di e scole* | corse (`co`) |
+| Pays basque | `#/pays-basque/…` | *Eskolen itzulia* | basque (`eu`) |
+| Bretagne | `#/bretagne/…` | *Tro ar skolioù* | breton (`br`) |
+
+Chaque espace a sa carte, ses villages fournis, ses écoles, ses fiches, sa progression, son tableau
+de bord et ses administrateurs OCCE. Rien ne passe d'un espace à l'autre ; seul le super
+administrateur est commun à tous.
+
+**Ajouter un espace** : une entrée dans [`src/lib/regions.ts`](src/lib/regions.ts) (titres, langue,
+carte, communes autorisées, couleurs), un fichier de villages, un drapeau
+(`src/components/Flag.tsx`) et, en mode partagé, une ligne dans la table `regions`.
+
+## Mode navigateur ou mode partagé
+
+Le mode est choisi au moment du build et vaut pour tous les espaces :
 
 | | Mode navigateur (par défaut) | Mode partagé (Supabase) |
 |---|---|---|
 | Activé quand | rien n'est configuré | `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY` sont renseignées |
 | Usage | essais, démonstration | mise en service entre écoles |
-| Comptes, fiches, progression | sur l'appareil utilisé uniquement | communs à toutes les écoles |
-| Identifiant de connexion | tiré du nom de la commune | e-mail de l'école |
-| Compte `demo` / `demo` | oui | non |
-| « Seule l'école modifie sa fiche » | contrôlé par l'application (contournable) | contrôlé par la base |
-| Administrateur de l'OCCE | `admin_occe2A`, `admin_occe64`, `admin_occebzh` (mot de passe provisoire identique) | comptes créés par le super admin |
-| Super administrateur | `super_admin` / `super_admin`, espace OCCE ou n'importe quel espace (provisoire) | un compte désigné dans la base |
-| Espaces concernés | les trois | **Corse uniquement** pour l'instant (voir plus bas) |
+| Comptes, fiches, progression | sur l'appareil utilisé uniquement | communs à toutes les écoles de l'espace |
+| Identifiant de connexion | tiré du nom de la commune | e-mail |
+| Droits | contrôlés par l'application (contournables) | contrôlés par la base |
 | Validation des fiches par l'OCCE | non | oui |
+| Mot de passe oublié | l'OCCE en crée un nouveau | lien envoyé par e-mail |
 | PDF et enregistrement audio | 1 Mo maximum | 10 Mo maximum |
+
+Comptes fournis en mode navigateur, avec un mot de passe identique à l'identifiant : `demo`,
+`admin_occe2A` (Corse), `admin_occe64` (Pays basque), `admin_occebzh` (Bretagne) et `super_admin`.
+
+> Ces mots de passe sont publics (ils sont dans ce dépôt). Ils ne donnent accès qu'aux données de
+> l'appareil et n'existent pas en mode partagé.
 
 ## Le jeu
 
@@ -99,7 +98,7 @@ des URL en `#/…`, aucune configuration serveur n'est nécessaire.
   ([geo.api.gouv.fr](https://geo.api.gouv.fr), codes Insee, sans clé), limité au territoire de l'espace
   (Corse ; Pyrénées-Atlantiques pour le Pays basque ; Bretagne).
   Pour une **école auteur**, le village est ajouté à la carte à la position de la mairie.
-- La page **Ma fiche** (`#/ma-fiche`) permet à l'école de remplir ses documents, ses
+- La page **Ma fiche** permet à l'école de remplir ses documents, ses
   photos, son enregistrement et son QCM. Seul le compte de l'école peut la modifier.
 - Le nom et la position peuvent être ajustés, par exemple pour un hameau ou un quartier.
 - « + Ajouter un document » ouvre le choix de fichiers (photos ou PDF) ; un fichier Word est à exporter en PDF.
@@ -112,59 +111,30 @@ des URL en `#/…`, aucune configuration serveur n'est nécessaire.
 
 ## Administration (OCCE)
 
-La page **Administration** (`#/admin`) est réservée aux comptes de l'OCCE. Elle s'ouvre à la connexion ; pour y
-revenir, passer par le drapeau (accueil) puis le menu « Administration », sans retaper le mot de passe. Elle liste les écoles
-inscrites, avec recherche et filtres, et permet de :
+La page **Administration** d'un espace s'ouvre à la connexion d'un administrateur OCCE. Pour y revenir :
+drapeau (accueil), puis menu « Administration ». Elle liste les écoles de l'espace, avec recherche et
+filtres, et permet de :
 
-- changer les **droits** d'une école (lectrice ou auteur). Une école dont l'OCCE a retiré le
-  droit auteur ne peut pas le reprendre seule ;
+- changer les **droits** d'une école (lectrice ou auteur) ; une école à qui l'OCCE a retiré le droit
+  auteur ne peut pas le reprendre seule ;
 - rendre un compte **actif ou inactif** : un compte inactif ne peut plus se connecter ;
 - relire une fiche et la **valider** (mode partagé) ;
-- dépanner un **mot de passe oublié** : envoi d'un lien par e-mail (mode partagé) ou création
-  d'un nouveau mot de passe à transmettre à l'école (mode navigateur) ;
-- modifier l'**e-mail** d'une école, ou son **nom et son référent** (mode navigateur), par le menu
-  « … » : utile pour distinguer deux écoles d'une même commune, le nom restant unique dans la commune.
+- par le menu « … » : voir la fiche, dépanner un **mot de passe**, modifier l'**e-mail**, le **nom** ou le
+  **référent** ;
+- **afficher ou masquer les écoles démo** et leurs villages dans tout l'espace. Rien n'est supprimé.
 
 La fiche d'une école inactive ou redevenue lectrice est masquée, mais conservée.
 
 ### Super administrateur
 
-Le super administrateur est **commun aux trois espaces** et dispose d'un **espace OCCE neutre**
-(`#/occe/…`, en gris, sans drapeau), accessible par le menu « Administration » en haut de la page d'accueil.
-Il s'y connecte avec `super_admin` ; s'il se connecte depuis un espace, il y est envoyé directement.
-Les autres comptes ne peuvent pas entrer dans l'espace OCCE.
+Il se connecte par le menu « Administration » de l'accueil et gère **tous les espaces** depuis la page
+**Tous les comptes** : mêmes actions que les administrateurs OCCE, plus la **suppression** d'un compte et
+la création des **administrateurs OCCE** de chaque espace.
 
-Sa page **Tous les comptes** (`#/occe/comptes`) rassemble les écoles et les administrateurs OCCE de tous
-les espaces, avec filtres par espace et par type de compte et recherche. Le menu « … » de chaque compte
-permet de voir la fiche (écoles), d'ouvrir l'espace (administrateurs OCCE) et, sans en changer : **nouveau mot de passe**, modification de l'e-mail, du nom et du référent
-(écoles), passage en école auteur ou lectrice, désactivation ou réactivation, suppression. Un formulaire
-en bas de page crée un **admin OCCE** dans l'espace choisi. La page signale aussi les **doublons
-possibles** (même nom, même commune) inscrits avant la règle d'unicité.
+### Écoles démo
 
-Les liens Corse, Pays basque et Bretagne de son en-tête ouvrent l'Administration de chaque espace, où il
-reste connecté ; lui seul peut y **supprimer une école**. Dans un espace, son menu propose « Espace OCCE »
-pour revenir.
-
-Les **écoles démo** sont le compte de démonstration (`demo`) et les autrices des villages fournis avec
-le site. Un indicateur `demo` (vrai ou faux) les signale, et un badge « Démo » les accompagne dans
-l'Administration de chaque espace et dans Tous les comptes. Les autrices ne sont pas des comptes : on ne
-peut ni s'y connecter ni les modifier.
-
-### Paramètre « Afficher les écoles démo »
-
-Chaque administration OCCE a ce réglage, propre à son espace et coché par défaut. Décoché, il masque les
-écoles démo **et leurs villages** pour tout l'espace : carte, progression, tableau de bord et
-Administration. Rien n'est supprimé, et la progression déjà faite revient si on le recoche. Le super
-administrateur continue de voir ces écoles dans Tous les comptes, avec le statut « Masquée ».
-
-Il est enregistré dans le navigateur, ou dans la table `settings` (clé `show_demo_schools`) en mode partagé.
-
-En mode navigateur, l'ancien `super_admin` de l'espace Corse est repris (avec son mot de passe, s'il avait
-été changé) ; ceux créés dans les autres espaces disparaissent.
-
-> Les mots de passe provisoires des comptes `admin_occe2A`, `admin_occe64`, `admin_occebzh` et
-> `super_admin` sont publics (ils sont dans ce dépôt). Ils n'existent qu'en mode navigateur, où
-> ils ne donnent accès qu'aux données de l'appareil.
+Ce sont le compte `demo` et les autrices des villages fournis avec le site, signalées par un badge
+« Démo ». Les autrices ne sont pas des comptes : on ne peut ni s'y connecter ni les modifier.
 
 ## Ajouter ou modifier un village fourni avec le site
 
@@ -213,144 +183,144 @@ Les textes en corse, en basque et en breton sont à faire relire par un enseigna
 
 ```
 src/
-  Root.tsx            aiguillage : page d'accueil (#/) ou espace (#/<espace>/…)
+  Root.tsx            aiguillage : accueil (#/), espace (#/<espace>/…) ou super administration (#/occe/…)
   RegionApp.tsx       un espace : son routeur, ses couleurs, ses données
-  OcceApp.tsx         espace OCCE neutre (#/occe) : super administration de tous les espaces
-  lib/regions.ts      configuration des espaces (Corse, Pays basque, Bretagne)
+  OcceApp.tsx         super administration de tous les espaces
+  lib/regions.ts      configuration des espaces
   lib/types.ts        modèle de données (village, document, QCM, école, progression)
   lib/api.ts          accès aux données (choix du mode) + règles du jeu (déblocage, QCM)
   lib/remote.ts       requêtes du mode partagé
   lib/supabase.ts     client Supabase : session, tables, fichiers
   lib/game.tsx        état global React (école connectée, villages, progression)
   lib/communes.ts     recherche de commune (geo.api.gouv.fr)
-  lib/files.ts        préparation des photos et des enregistrements
-  lib/useMediaUrl.ts  adresse affichable d'un média
-  components/         carte (RegionMap), drapeaux, choix de commune, QCM, documents, éditeurs, en-tête
-  pages/              accueil (drapeaux), tous les comptes et connexion de l'espace OCCE (super admin), connexion, inscription, carte, village, ma fiche, tableau de bord, administration, mot de passe, le jeu
-public/data/<espace>/ contenu des villages fournis avec le site
-supabase/             base du mode partagé : schema.sql (tables, droits, fichiers), admin.sql et super-admin.sql (OCCE), unique-school.sql (école unique par commune), settings.sql (paramètres)
+  lib/files.ts        préparation des photos, PDF et enregistrements
+  components/         carte, drapeaux, choix de commune, QCM, documents, éditeurs, menus, en-tête
+  pages/              une page par écran
+public/data/<espace>/ villages fournis avec le site
+supabase/schema.sql   base du mode partagé : tables, droits, fichiers
 ```
 
-## Serveur partagé (Supabase)
+## Installer le serveur partagé (Supabase)
 
-> **Pour l'instant, seul l'espace Corse utilise le serveur** quand il est configuré
-> (`remote: true` dans `src/lib/regions.ts`). Le Pays basque et la Bretagne restent en mode
-> navigateur : la base n'a pas encore de colonne « espace » pour séparer leurs données.
-> C'est la prochaine étape (une colonne `region` sur `schools`, `villages` et `progress`, et
-> des règles d'accès par espace).
-
-Pour passer du mode navigateur au mode partagé :
+Un seul projet Supabase sert tous les espaces.
 
 1. Créer un projet sur [supabase.com](https://supabase.com), dans une région de l'Union européenne.
-2. **SQL Editor** : coller et exécuter [`supabase/schema.sql`](supabase/schema.sql),
-   puis [`supabase/admin.sql`](supabase/admin.sql), puis
-   [`supabase/super-admin.sql`](supabase/super-admin.sql), puis
-   [`supabase/unique-school.sql`](supabase/unique-school.sql), puis
-   [`supabase/settings.sql`](supabase/settings.sql) (une seule fois chacun, dans cet ordre).
-   `unique-school.sql` interdit deux écoles de même nom dans la même commune ; sur une base existante, il
-   échoue tant que des doublons existent.
-3. **Authentication → Sign In / Providers → Email** : désactiver *Confirm email*, ou bien
-   configurer un serveur SMTP. Le service d'e-mail intégré de Supabase n'écrit qu'aux
-   membres du projet : sans l'un des deux, les écoles ne peuvent pas s'inscrire.
-4. Copier l'adresse du projet et la clé **publishable** (jamais la clé secrète) dans `.env`,
-   et dans GitHub → *Settings → Secrets and variables → Actions → Variables* :
-   `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY`.
-5. Relancer le déploiement. Pour créer le super administrateur, l'inscrire sur le site comme une
-   école lectrice, puis cocher `admin` et `super_admin` sur sa ligne
-   dans *Table Editor → schools*. Il crée ensuite les autres administrateurs depuis le site.
-6. Vérifier avec deux écoles de test sur deux appareils.
+2. **SQL Editor** : coller et exécuter [`supabase/schema.sql`](supabase/schema.sql), en entier et une
+   seule fois.
+3. **Authentication → SMTP** : configurer un serveur d'envoi. Le service intégré n'écrit qu'aux membres
+   du projet Supabase : sans SMTP, pas de lien de mot de passe, et il faut désactiver *Confirm email*
+   (*Sign In / Providers → Email*) pour que les écoles puissent s'inscrire.
+4. **Authentication → URL Configuration** : mettre `https://vgmsoft.github.io/OCCE_TDC/` dans *Site URL*
+   et dans *Redirect URLs*.
+5. **Créer le super administrateur** : *Authentication → Users → Add user*, avec un mot de passe solide,
+   puis dans *SQL Editor* :
+
+   ```sql
+   insert into public.admins (id, name, email)
+   select id, 'Super administrateur', email from auth.users where email = 'adresse@exemple.fr';
+   ```
+
+6. **GitHub → Settings → Secrets and variables → Actions → Variables** : ajouter `SUPABASE_URL` et
+   `SUPABASE_PUBLISHABLE_KEY` (clé *publishable*, jamais la clé secrète), puis relancer le déploiement.
+7. Se connecter en super administrateur et créer les administrateurs OCCE de chaque espace.
+8. Vérifier avec deux écoles de test, sur deux appareils.
+
+Les comptes et fiches créés auparavant dans un navigateur ne sont pas transférés.
 
 ### Schéma de la base
 
 ```mermaid
 erDiagram
-  AUTH_USERS ||--o| SCHOOLS : "compte"
+  AUTH_USERS ||--o| ADMINS : "compte OCCE"
+  AUTH_USERS ||--o| SCHOOLS : "compte école"
+  REGIONS ||--o{ ADMINS : "espace"
+  REGIONS ||--o{ SCHOOLS : "espace"
   SCHOOLS ||--o| VILLAGES : "fiche"
-  SCHOOLS ||--o| PROGRESS : "progression"
-  VILLAGES ||..o{ FICHIERS : "dossier"
+  SCHOOLS ||--o{ DOCUMENT_READS : "lectures"
+  SCHOOLS ||--o{ QUIZ_ATTEMPTS : "essais"
   AUTH_USERS["auth.users (Supabase)"] {
     uuid id PK
     text email
   }
+  REGIONS["regions"] {
+    text id PK "corse, pays-basque, bretagne"
+    text name
+    float west "limites de la carte"
+    float south
+    float east
+    float north
+    boolean show_demo_schools
+  }
+  ADMINS["admins"] {
+    uuid id PK, FK
+    text region_id FK "vide : super administrateur"
+    text name
+    text email
+    boolean active
+    timestamptz created_at
+  }
   SCHOOLS["schools"] {
     uuid id PK, FK
-    text name
+    text region_id FK
+    text name "unique dans la commune"
     text commune
     text commune_code "code Insee"
     text teacher
     text email
     text role "lectrice ou auteur"
-    timestamptz created_at
-    boolean active
     boolean role_locked "rôle fixé par l'OCCE"
-    boolean admin
-    boolean super_admin
+    boolean active
+    timestamptz created_at
   }
   VILLAGES["villages"] {
-    text id PK
-    uuid owner FK, UK "une fiche par école"
+    uuid school_id PK, FK "une fiche par école"
     integer position "ordre dans le jeu"
     text name
-    text name_co "nom en corse"
+    text name_regional
     float lng
     float lat
-    text commune_code
-    text author_school
     jsonb documents
     jsonb quiz
     boolean approved "validée par l'OCCE"
   }
-  PROGRESS["progress"] {
-    uuid school PK, FK
-    jsonb consulted "documents lus"
-    jsonb completed "villages réussis"
-    jsonb attempts "essais au QCM"
+  DOCUMENT_READS["document_reads"] {
+    uuid school_id PK, FK
+    text village_id PK
+    text document_id PK
+    timestamptz read_at
   }
-  SETTINGS["settings"] {
-    text key PK "show_demo_schools"
-    jsonb value
-  }
-  FICHIERS["stockage : fiches"] {
-    text dossier_ecole
-    text fichier
+  QUIZ_ATTEMPTS["quiz_attempts"] {
+    bigint id PK
+    uuid school_id FK
+    text village_id
+    integer score
+    integer total
+    timestamptz created_at
   }
 ```
 
-- `schools` contient une ligne par compte, administrateurs compris.
-- `settings` contient les paramètres réglés par l'OCCE, sans lien avec les autres tables.
-- Le stockage `fiches` (photos, PDF, sons) n'est pas une table : chaque école y a un dossier
-  qui porte son identifiant.
-- Supprimer une école depuis le site (super administrateur) efface aussi sa fiche, sa progression et ses
-  fichiers. Un compte supprimé directement dans Supabase laisse **ses fichiers** : ils sont à
-  supprimer dans *Storage → fiches*.
+- **Cloisonnement** : l'espace n'est noté que sur `schools` et `admins` ; les autres tables en dépendent
+  par leur école.
+- **Progression** : on ne fait qu'ajouter des lignes. Plusieurs appareils d'une même classe peuvent jouer
+  en même temps. Un village est réussi au premier essai sans faute (vue `school_results`).
+- **Fiches** : documents et QCM restent en JSON, car ils se lisent et s'enregistrent d'un bloc.
+- **Fichiers** : le stockage privé `fiches` contient un dossier par école, à son identifiant. Supprimer
+  une école depuis le site efface aussi les fichiers de sa fiche ; depuis Supabase, il faut les supprimer
+  à la main (*Storage → fiches*).
 
-### Règles d'accès et entretien
+### Qui voit quoi
 
-**Valider une fiche** : l'inscription étant ouverte à tous, une nouvelle fiche n'est
-visible que de son école. L'OCCE la relit puis coche « Fiche validée » dans
-la page Administration. Les modifications suivantes sont visibles sans nouvelle validation.
+- Sans compte : aucune donnée des écoles. Seuls les villages fournis avec le site sont publics.
+- Une école : les écoles actives de **son espace** (nom, référent et e-mail, pour l'entraide), leurs
+  résultats et les fiches validées. Elle ne modifie que sa fiche.
+- Un administrateur OCCE : toutes les écoles et les fiches de **son espace**.
+- Le super administrateur : tout.
 
-**Qui voit quoi** : aucune donnée des écoles n'est lisible sans compte (seuls les villages
-fournis avec le site, dans `public/`, sont publics). Une école connectée voit le nom, le
-référent et l'e-mail des autres écoles (pour l'entraide), leur progression et les fiches
-validées. Seul le compte propriétaire peut modifier une fiche : c'est la base qui le
-contrôle. Les photos, les PDF et les sons sont dans un espace privé.
-
-**Mot de passe oublié** : l'école demande un lien par e-mail depuis la page de connexion
-(ou l'OCCE le lui envoie depuis Administration), puis choisit un nouveau mot de passe. Deux
-réglages sont **indispensables** dans Supabase :
-
-- *Authentication → URL Configuration* : mettre l'adresse du site
-  (`https://vgmsoft.github.io/OCCE_TDC/`) dans *Site URL* et dans *Redirect URLs* (les liens
-  ramènent à l'espace Corse) ;
-- *Authentication → SMTP* : configurer un serveur d'envoi. Sans lui, Supabase n'écrit qu'aux
-  membres du projet et les écoles ne reçoivent rien.
-
-Les comptes et fiches déjà créés dans un navigateur ne sont pas transférés.
+L'inscription étant ouverte à tous, une nouvelle fiche n'est visible des autres qu'après sa validation
+par l'OCCE. Les modifications suivantes sont visibles sans nouvelle validation.
 
 ## Pistes d'évolution
 
-- serveur partagé pour les espaces Pays basque et Bretagne ;
 - autres langues étrangères en plus des langues régionales et du français ;
 - séquences audiovisuelles, défis proposés par les enfants ;
 - plusieurs années / saisons de jeu.

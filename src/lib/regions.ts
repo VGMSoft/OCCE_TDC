@@ -1,9 +1,10 @@
 /**
  * Les espaces du jeu : un par territoire et par langue régionale.
  *
- * Chaque espace est cloisonné : ses écoles, ses fiches, sa progression et ses
- * comptes de l'OCCE sont rangés à part dans le navigateur (préfixe de stockage),
- * avec ses propres villages fournis (public/data/<id>/villages.json).
+ * Chaque espace est cloisonné : écoles, fiches, progression et comptes de l'OCCE
+ * sont rangés à part (préfixe de stockage dans le navigateur, colonne region_id
+ * sur le serveur), avec ses propres villages fournis (public/data/<id>/villages.json).
+ * Un nouvel espace est aussi à ajouter dans la table regions (supabase/schema.sql).
  */
 
 export type RegionId = 'corse' | 'pays-basque' | 'bretagne'
@@ -49,8 +50,6 @@ export interface Region {
   communes: { codeRegion?: string; codeDepartement?: string; label: string }
   /** Couleurs de l'espace (variables CSS). */
   colors: { primary: string; accent: string }
-  /** Le serveur partagé (Supabase) n'est branché que sur cet espace pour l'instant. */
-  remote: boolean
 }
 
 export const REGIONS: Record<RegionId, Region> = {
@@ -71,7 +70,6 @@ export const REGIONS: Record<RegionId, Region> = {
     maxBounds: [[6.5, 40.5], [11.5, 43.9]],
     communes: { codeRegion: '94', label: 'de Corse' },
     colors: { primary: '#0b5d7a', accent: '#c8553d' },
-    remote: true,
   },
   'pays-basque': {
     id: 'pays-basque',
@@ -90,7 +88,6 @@ export const REGIONS: Record<RegionId, Region> = {
     maxBounds: [[-3.6, 42.2], [1.0, 44.4]],
     communes: { codeDepartement: '64', label: 'des Pyrénées-Atlantiques' },
     colors: { primary: '#0f6b3a', accent: '#c8102e' },
-    remote: false,
   },
   bretagne: {
     id: 'bretagne',
@@ -109,7 +106,6 @@ export const REGIONS: Record<RegionId, Region> = {
     maxBounds: [[-7.5, 46.3], [1.2, 49.8]],
     communes: { codeRegion: '53', label: 'de Bretagne' },
     colors: { primary: '#1f2933', accent: '#2a6fb0' },
-    remote: false,
   },
 }
 

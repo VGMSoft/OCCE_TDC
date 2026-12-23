@@ -1,20 +1,15 @@
 /** Client Supabase minimal (HTTP direct) : comptes, tables et fichiers. */
+import { isRegionId, region } from './regions'
 
 const URL_ = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.replace(/\/+$/, '')
 const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined
 
-/** Vrai si un serveur est configuré au build. */
-export const CONFIGURED = !!URL_ && !!KEY
-/**
- * Vrai si l'espace en cours utilise le serveur ; sinon tout reste dans le navigateur.
- * Liaison « vivante » : mise à jour par setRemoteEnabled quand on change d'espace.
- */
-export let REMOTE = CONFIGURED
-export function setRemoteEnabled(on: boolean) {
-  REMOTE = CONFIGURED && on
-}
+/** Vrai si un serveur est configuré au build ; sinon tout reste dans le navigateur. */
+export const REMOTE = !!URL_ && !!KEY
 
 const K_AUTH = 'occe-tdc:auth'
+/** Dernier espace d'où un lien de mot de passe a été demandé. */
+const K_RESET_REGION = 'occe-tdc:global:reset-region'
 const BUCKET = 'fiches'
 /** Préfixe des médias stockés dans l'espace privé. */
 export const STORED = 'stockage:'
@@ -105,7 +100,7 @@ export async function signUp(email: string, password: string, data: object): Pro
     return !r.access_token
   } catch (e) {
     const code = (e as ApiError).code
-    if (code === 'user_already_exists' || code === 'email_exists') throw new Error('Une école est déjà inscrite avec cette adresse e-mail.')
+    if (code === 'user_already_exists' || code === 'email_exists') throw new Error('Un compte existe déjà avec cette adresse e-mail.')
     if (code.startsWith('over_')) throw new Error("Trop d'inscriptions en peu de temps : réessayez dans quelques minutes.")
     // erreur de la base à la création de l'école : en pratique, le couple nom + commune existe déjà
     if (code === 'unexpected_failure')
@@ -143,6 +138,16 @@ let expiredLink = false
 export const canSetPassword = () => !!recoveryToken
 export const linkExpired = () => expiredLink
 
+/** Espace du compte, lu dans le jeton du lien (le serveur, lui, vérifie le jeton). */
+function tokenRegion(token: string): string | undefined {
+  try {
+    const { user_metadata: m } = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))
+    return m?.region ?? m?.admin_region
+  } catch {
+    return undefined
+  }
+}
+
 /**
  * Les liens envoyés par e-mail ramènent au site avec leur résultat après le `#`,
  * là où le routeur attend une page. À appeler avant le premier affichage.
@@ -150,16 +155,20 @@ export const linkExpired = () => expiredLink
 export function readEmailLink() {
   if (!REMOTE) return
   const h = new URLSearchParams(window.location.hash.slice(1))
+  const token = h.get('access_token')
   let page = ''
+  let space: string | null | undefined
   if (h.has('error') || h.has('error_code')) {
     expiredLink = true
-    page = '/corse/mot-de-passe-oublie'
-  } else if (h.has('access_token')) {
-    if (h.get('type') === 'recovery') recoveryToken = h.get('access_token')
-    page = recoveryToken ? '/corse/nouveau-mot-de-passe' : '/corse/connexion'
+    page = 'mot-de-passe-oublie'
+    space = localStorage.getItem(K_RESET_REGION)
+  } else if (token) {
+    if (h.get('type') === 'recovery') recoveryToken = token
+    page = recoveryToken ? 'nouveau-mot-de-passe' : 'connexion'
+    space = tokenRegion(token)
   }
   // efface aussi le jeton de l'adresse et de l'historique
-  if (page) window.history.replaceState(null, '', `#${page}`)
+  if (page) window.history.replaceState(null, '', `#/${isRegionId(space ?? undefined) ? space : 'corse'}/${page}`)
 }
 
 export async function requestPasswordReset(email: string): Promise<void> {
@@ -167,6 +176,7 @@ export async function requestPasswordReset(email: string): Promise<void> {
   try {
     await call(`/auth/v1/recover?redirect_to=${back}`, { method: 'POST', body: JSON.stringify({ email: email.trim().toLowerCase() }) })
     expiredLink = false
+    localStorage.setItem(K_RESET_REGION, region().id)
   } catch (e) {
     const { code } = e as ApiError
     if (code.startsWith('over_')) throw new Error('Trop de demandes : réessayez plus tard.')
@@ -198,12 +208,30 @@ export async function setNewPassword(password: string): Promise<string> {
 
 export const select = <T,>(table: string, query = 'select=*') => authed<T[]>(`/rest/v1/${table}?${query}`)
 
+/** Le serveur ne renvoie pas plus de 1 000 lignes à la fois. */
+const PAGE = 1000
+
+/** Toutes les lignes, page par page, dans un ordre stable (`order` : colonnes d'une clé unique). */
+export async function selectAll<T>(table: string, order: string, filter = ''): Promise<T[]> {
+  const all: T[] = []
+  for (;;) {
+    const page = await select<T>(table, `${filter ? `${filter}&` : ''}order=${order}&limit=${PAGE}&offset=${all.length}`)
+    all.push(...page)
+    if (page.length < PAGE) return all
+  }
+}
+
 /** Renvoie les lignes réellement modifiées (aucune si les droits l'interdisent). */
 export const update = <T,>(table: string, query: string, row: object) =>
   authed<T[]>(`/rest/v1/${table}?${query}`, { method: 'PATCH', body: JSON.stringify(row), headers: { Prefer: 'return=representation' } })
 
-export const upsert = (table: string, row: object) =>
-  authed<null>(`/rest/v1/${table}`, { method: 'POST', body: JSON.stringify(row), headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } })
+/** Ajoute une ligne. Avec `ignore`, une ligne déjà présente n'est pas une erreur. */
+export const insert = (table: string, row: object, ignore = false) =>
+  authed<null>(`/rest/v1/${table}`, {
+    method: 'POST',
+    body: JSON.stringify(row),
+    headers: { Prefer: `${ignore ? 'resolution=ignore-duplicates,' : ''}return=minimal` },
+  })
 
 export const rpc = (fn: string, args: object) => authed<null>(`/rest/v1/rpc/${fn}`, { method: 'POST', body: JSON.stringify(args) })
 

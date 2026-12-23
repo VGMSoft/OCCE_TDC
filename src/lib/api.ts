@@ -1,17 +1,16 @@
 /**
  * Couche d'accès aux données.
  *
- * Si Supabase est configuré et branché sur l'espace en cours (REMOTE), tout passe
- * par remote.ts. Sinon, version autonome : comptes, fiches et progression restent
+ * Si Supabase est configuré (REMOTE), tout passe par remote.ts. Sinon, version autonome : comptes, fiches et progression restent
  * dans le localStorage de ce navigateur.
  *
- * Chaque espace (Corse, Pays basque, Bretagne) a ses propres clés de stockage :
+ * Dans les deux modes, les espaces (Corse, Pays basque, Bretagne) sont cloisonnés :
  * écoles, fiches, progression et comptes de l'OCCE ne se mélangent pas.
  */
 import type { Commune, Progress, QuizAttempt, School, Village, VillageContent, VillageDocument } from './types'
 import { DOC_LABELS, REQUIRED_DOCS } from './types'
 import * as remote from './remote'
-import { CONFIGURED, REMOTE, setRemoteEnabled, signIn, signOut, signUp } from './supabase'
+import { REMOTE, signIn, signOut, signUp } from './supabase'
 import { REGIONS, REGION_IDS, region, setActiveRegion, type Region } from './regions'
 
 export { REMOTE }
@@ -20,13 +19,11 @@ export { canSetPassword, linkExpired, requestPasswordReset, setNewPassword } fro
 /** Ouvre un espace : à appeler avant d'afficher ses pages. */
 export function openRegion(r: Region) {
   setActiveRegion(r)
-  setRemoteEnabled(r.remote)
 }
 
-/** Espace OCCE neutre (super administration) : il lit les données de chaque espace dans le navigateur. */
+/** Espace OCCE neutre (super administration) : aucune donnée n'y est propre, la Corse sert de valeur par défaut. */
 export function openOcceSpace() {
   setActiveRegion(REGIONS.corse)
-  setRemoteEnabled(false)
 }
 
 /**
@@ -105,12 +102,12 @@ const DEFAULT_SETTINGS: Settings = { showDemo: true }
 const localSettings = (r?: Region): Settings => ({ ...DEFAULT_SETTINGS, ...read<Partial<Settings>>(K_SETTINGS(r), {}) })
 
 export async function getSettings(): Promise<Settings> {
-  return REMOTE ? { showDemo: (await remote.getShowDemo()) ?? DEFAULT_SETTINGS.showDemo } : localSettings()
+  return REMOTE ? { showDemo: (await remote.getShowDemo(region())) ?? DEFAULT_SETTINGS.showDemo } : localSettings()
 }
 
 export async function setShowDemo(showDemo: boolean): Promise<void> {
   await requireAdmin()
-  if (REMOTE) return remote.setShowDemo(showDemo)
+  if (REMOTE) return remote.setShowDemo(region(), showDemo)
   write(K_SETTINGS(), { ...localSettings(), showDemo })
 }
 
@@ -133,7 +130,7 @@ function getStaticVillages(r: Region = region()): Promise<Village[]> {
 
 /** Villages fournis avec le site + fiches créées par les écoles auteurs. */
 export async function getVillages(): Promise<Village[]> {
-  const [schoolVillages, { showDemo }] = await Promise.all([REMOTE ? remote.getVillages() : localVillages(), getSettings()])
+  const [schoolVillages, { showDemo }] = await Promise.all([REMOTE ? remote.getVillages(region()) : localVillages(), getSettings()])
   const provided = (await getStaticVillages()).filter((v) => showDemo || !v.demo)
   return [...provided, ...schoolVillages].sort((a, b) => a.order - b.order)
 }
@@ -258,16 +255,24 @@ async function ensureSuperAdmin(): Promise<School> {
   return account
 }
 
-/** Toutes les écoles et leur progression, pour le tableau de bord. */
-export async function getBoard(): Promise<{ school: School; progress: Progress }[]> {
+export interface BoardRow {
+  school: School
+  results: remote.Results
+}
+
+/** Les écoles et leurs résultats, pour le tableau de bord. */
+export async function getBoard(): Promise<BoardRow[]> {
   const [all, { showDemo }] = await Promise.all([allSchools(), getSettings()])
   return all.filter(({ school }) => !school.admin && school.active !== false && (showDemo || !school.demo))
 }
 
-async function allSchools(): Promise<{ school: School; progress: Progress }[]> {
-  if (REMOTE) return (await remote.getBoard()).map((r) => ({ ...r, progress: r.progress ?? emptyProgress() }))
+async function allSchools(): Promise<BoardRow[]> {
+  if (REMOTE) return remote.getBoard(region())
   await ensureBuiltInAccounts()
-  return Promise.all(read<School[]>(K_SCHOOLS(), []).map(async (school) => ({ school, progress: await getProgress(school.login) })))
+  return read<School[]>(K_SCHOOLS(), []).map((school) => {
+    const { attempts, completed } = localProgress(school.login)
+    return { school, results: { completed, tries: Object.fromEntries(Object.entries(attempts).map(([id, a]) => [id, a.length])) } }
+  })
 }
 
 const slug = (s: string) =>
@@ -309,7 +314,7 @@ export async function registerSchool({ place, ...input }: RegisterInput): Promis
     const email = input.email.trim().toLowerCase()
     const password = randomPassword()
     const { email: _, ...data } = input
-    return { login: email, password, confirmEmail: await signUp(email, password, { ...data, place }) }
+    return { login: email, password, confirmEmail: await signUp(email, password, { ...data, place, region: region().id }) }
   }
   await ensureBuiltInAccounts()
   const schools = read<School[]>(K_SCHOOLS(), [])
@@ -331,16 +336,21 @@ export async function registerSchool({ place, ...input }: RegisterInput): Promis
   return { login, password }
 }
 
+/** Un compte n'est connecté que dans son espace, sauf le super administrateur (partout). */
+const inThisSpace = (a: remote.Account) => !!a.superAdmin || a.regionId === region().id
+
 const INACTIVE = "Ce compte est désactivé. Contactez l'OCCE pour le réactiver."
 
 export async function login(loginName: string, password: string): Promise<School | null> {
   const l = loginName.trim().toLowerCase()
   if (REMOTE) {
     if (!(await signIn(l, password))) return null
-    const mine = await remote.currentSchool()
-    if (mine?.active !== false) return mine
+    const mine = await remote.currentAccount()
+    if (mine && mine.active !== false && inThisSpace(mine)) return mine
     signOut()
-    throw new Error(INACTIVE)
+    if (mine?.active === false) throw new Error(INACTIVE)
+    if (mine) throw new Error(`Ce compte appartient à l'espace ${REGIONS[mine.regionId!].name} : connectez-vous dans cet espace.`)
+    throw new Error("Ce compte n'est rattaché à aucune école. Contactez l'OCCE.")
   }
   await ensureBuiltInAccounts()
   if (l === SUPER_ADMIN) {
@@ -359,6 +369,7 @@ export async function login(loginName: string, password: string): Promise<School
 }
 
 export function logout() {
+  visit = emptyProgress()
   if (REMOTE) return signOut()
   localStorage.removeItem(K_SESSION())
   // le super administrateur est connecté dans tous les espaces : il se déconnecte partout
@@ -366,10 +377,16 @@ export function logout() {
 }
 
 export async function currentSchool(): Promise<School | null> {
-  if (!REMOTE && read<string | null>(K_SUPER_SESSION, null)) return ensureSuperAdmin()
-  const l = read<string | null>(K_SESSION(), null)
-  const school = REMOTE ? await remote.currentSchool() : read<School[]>(K_SCHOOLS(), []).find((s) => s.login === l)
-  if (school?.active !== false) return school ?? null
+  let school: School | null
+  if (REMOTE) {
+    const mine = await remote.currentAccount()
+    school = mine && inThisSpace(mine) ? mine : null
+  } else {
+    if (read<string | null>(K_SUPER_SESSION, null)) return ensureSuperAdmin()
+    const l = read<string | null>(K_SESSION(), null)
+    school = read<School[]>(K_SCHOOLS(), []).find((s) => s.login === l) ?? null
+  }
+  if (school?.active !== false) return school
   logout()
   return null
 }
@@ -422,10 +439,10 @@ export async function getAdminRows(): Promise<AdminRow[]> {
   const samples = showDemo ? await sampleRows() : []
   return all
     .filter(({ school }) => !school.admin && (showDemo || !school.demo))
-    .map(({ school, progress }) => ({
+    .map(({ school, results }) => ({
       school,
       village: villages.find((v) => v.ownerLogin === school.login) ?? null,
-      completed: Object.keys(progress.completed).length,
+      completed: Object.keys(results.completed).length,
     }))
     .sort((a, b) => b.school.createdAt.localeCompare(a.school.createdAt))
     .concat(samples.map((x) => ({ ...x, completed: 0 })))
@@ -436,14 +453,12 @@ export async function getAdminRows(): Promise<AdminRow[]> {
  * peut passer un autre espace (`r`) depuis la page « Tous les comptes ».
  */
 
-/** Vrai si l'espace utilise le serveur (sinon : données du navigateur). */
-const remoteIn = (r?: Region) => (r ? r.remote && CONFIGURED : REMOTE)
 /** Agir dans un autre espace que celui en cours est réservé au super administrateur. */
 const otherSpace = (r?: Region) => !!r && r.id !== region().id
 
 export async function setSchoolRights(target: School, { role, active }: { role: School['role']; active: boolean }, r?: Region): Promise<void> {
   await (otherSpace(r) ? requireSuperAdmin() : requireAdmin())
-  if (remoteIn(r)) return remote.setSchoolRights(target.login, role, active)
+  if (REMOTE) return remote.setSchoolRights(target.login, role, active)
   write(
     K_SCHOOLS(r),
     read<School[]>(K_SCHOOLS(r), []).map((s) =>
@@ -456,21 +471,18 @@ async function requireSuperAdmin() {
   if (!(await currentSchool())?.superAdmin) throw new Error('Réservé au super administrateur.')
 }
 
-/** Comptes administrateurs de l'OCCE, sans les super administrateurs. */
-export async function getAdmins(): Promise<School[]> {
+/** Crée un administrateur de l'OCCE pour un espace. */
+export async function createAdmin(name: string, email: string, r: Region = region()): Promise<Credentials> {
   await requireSuperAdmin()
-  const all = (await allSchools()).map((r) => r.school)
-  return all.filter((s) => s.admin && !s.superAdmin).sort((a, b) => a.createdAt.localeCompare(b.createdAt))
-}
-
-export async function createAdmin(name: string, email: string, r?: Region): Promise<Credentials> {
-  await requireSuperAdmin()
-  const account = { name, email, commune: 'OCCE', teacher: name, role: 'lectrice' as const }
-  if (remoteIn(r)) {
-    const created = await registerSchool({ ...account, place: null })
-    await remote.makeAdmin(created.login)
-    return created
+  if (REMOTE) {
+    const login = email.trim().toLowerCase()
+    const password = randomPassword(r)
+    // sans `region`, la base ne crée pas d'école ; `admin_region` sert seulement aux liens reçus par e-mail
+    const confirmEmail = await signUp(login, password, { admin_region: r.id })
+    await remote.addAdmin(login, name, r.id)
+    return { login, password, confirmEmail }
   }
+  const account = { name, email, commune: 'OCCE', teacher: name, role: 'lectrice' as const }
   await ensureBuiltInAccounts(r)
   const schools = read<School[]>(K_SCHOOLS(r), [])
   const base = `admin_${slug(name)}`
@@ -484,7 +496,7 @@ export async function createAdmin(name: string, email: string, r?: Region): Prom
 
 export async function setAdminActive(target: School, active: boolean, r?: Region): Promise<void> {
   await requireSuperAdmin()
-  if (remoteIn(r)) return remote.setAdminActive(target.login, active)
+  if (REMOTE) return remote.setAdminActive(target.login, active)
   write(K_SCHOOLS(r), read<School[]>(K_SCHOOLS(r), []).map((s) => (s.login === target.login && s.admin && !s.superAdmin ? { ...s, active } : s)))
 }
 
@@ -494,19 +506,19 @@ const isTarget = (s: School, target: School) => s.login === target.login && !!s.
 
 export async function setAccountEmail(target: School, email: string, r?: Region): Promise<void> {
   await requireRightsOn(target, r)
-  if (remoteIn(r)) return remote.setAccountEmail(target, email)
+  if (REMOTE) return remote.setAccountEmail(target.login, email)
   write(K_SCHOOLS(r), read<School[]>(K_SCHOOLS(r), []).map((s) => (isTarget(s, target) ? { ...s, email } : s)))
 }
 
 /**
- * Corrige le nom et le référent d'une école (mode navigateur), par exemple pour distinguer
+ * Corrige le nom et le référent d'une école, par exemple pour distinguer
  * deux écoles d'une même commune. Le nom reste unique dans la commune.
  */
 export async function setSchoolInfo(target: School, info: { name: string; teacher: string }, r?: Region): Promise<void> {
   await requireRightsOn(target, r)
-  if (remoteIn(r)) throw new Error("Avec le serveur partagé, le nom d'une école se corrige dans Supabase (Table Editor → schools).")
   const name = info.name.trim()
   if (!name) throw new Error("Le nom de l'école est obligatoire.")
+  if (REMOTE) return remote.setSchoolInfo(target, name, info.teacher.trim())
   const schools = read<School[]>(K_SCHOOLS(r), [])
   assertUniqueSchool(schools, name, { name: target.commune, code: target.communeCode }, target.login, true)
   write(K_SCHOOLS(r), schools.map((s) => (isTarget(s, target) ? { ...s, name, teacher: info.teacher.trim() } : s)))
@@ -517,7 +529,7 @@ export async function setSchoolInfo(target: School, info: { name: string; teache
 /** Supprime définitivement un compte, avec sa fiche, ses fichiers et sa progression. Réservé au super administrateur. */
 export async function deleteAccount(target: School, r?: Region): Promise<void> {
   await requireSuperAdmin()
-  if (remoteIn(r)) return remote.deleteAccount(target)
+  if (REMOTE) return remote.deleteAccount(target)
   const space = r ?? region()
   const schools = read<School[]>(K_SCHOOLS(space), [])
   if (!schools.some((s) => isTarget(s, target))) throw new Error('Compte introuvable.')
@@ -555,65 +567,93 @@ export interface AccountRow {
   hidden: boolean
 }
 
-/**
- * Tous les comptes de tous les espaces (écoles et administrateurs de l'OCCE), en mode navigateur.
- * Un espace branché sur le serveur n'est pas lu ici : ses comptes se consultent dans l'espace.
- */
-export async function getAllAccounts(): Promise<{ rows: AccountRow[]; remoteRegions: Region[] }> {
+/** Tous les comptes de tous les espaces : écoles, administrateurs de l'OCCE et écoles démo. */
+export async function getAllAccounts(): Promise<AccountRow[]> {
   await requireSuperAdmin()
-  const rows: AccountRow[] = []
-  const remoteRegions: Region[] = []
+  const rows = REMOTE ? await remoteAccounts() : await localAccounts()
   for (const id of REGION_IDS) {
     const r = REGIONS[id]
-    if (r.remote && CONFIGURED) {
-      remoteRegions.push(r)
-      continue
-    }
+    const showDemo = REMOTE ? (await remote.getShowDemo(r)) ?? DEFAULT_SETTINGS.showDemo : localSettings(r).showDemo
+    for (const x of await sampleRows(r)) rows.push({ region: r, ...x, completed: 0, hidden: !showDemo })
+  }
+  return rows
+}
+
+async function remoteAccounts(): Promise<AccountRow[]> {
+  const [board, admins, villages] = await Promise.all([remote.getBoard(), remote.getAdmins(), remote.getVillages()])
+  const byOwner = new Map(villages.map((v) => [v.ownerLogin, v]))
+  return [...board, ...admins.map((school) => ({ school, results: { tries: {}, completed: {} } }))].map(({ school, results }) => ({
+    region: REGIONS[school.regionId!],
+    school,
+    village: byOwner.get(school.login) ?? null,
+    completed: Object.keys(results.completed).length,
+    hidden: false,
+  }))
+}
+
+async function localAccounts(): Promise<AccountRow[]> {
+  const rows: AccountRow[] = []
+  for (const id of REGION_IDS) {
+    const r = REGIONS[id]
     await ensureBuiltInAccounts(r)
     const villages = read<Village[]>(K_VILLAGES(r), [])
     const { showDemo } = localSettings(r)
-    for (const school of read<School[]>(K_SCHOOLS(r), [])) {
-      const progress = read<Progress>(kProgress(school.login, r), emptyProgress())
+    for (const school of read<School[]>(K_SCHOOLS(r), []))
       rows.push({
         region: r,
         school,
         village: villages.find((v) => v.ownerLogin === school.login) ?? null,
-        completed: Object.keys(progress.completed ?? {}).length,
+        completed: Object.keys(localProgress(school.login, r).completed).length,
         hidden: !!school.demo && !showDemo,
       })
-    }
-    for (const x of await sampleRows(r)) rows.push({ region: r, ...x, completed: 0, hidden: !showDemo })
   }
-  return { rows, remoteRegions }
+  return rows
 }
 
 /* --------------------------------------------------------------- progression */
 
+const localProgress = (login: string, r?: Region): Progress => ({ ...emptyProgress(), ...read<Partial<Progress>>(kProgress(login, r), {}) })
+
+/**
+ * Mode partagé : un compte de l'OCCE relit les fiches mais n'est pas une école, ses essais ne
+ * sont pas enregistrés. On les garde le temps de la visite.
+ */
+let visit = emptyProgress()
+const isVisitor = async () => REMOTE && !!(await currentSchool())?.admin
+
 export async function getProgress(login: string): Promise<Progress> {
-  if (REMOTE) return { ...emptyProgress(), ...(await remote.getProgress(login)) }
-  return { ...emptyProgress(), ...read<Progress>(kProgress(login), emptyProgress()) }
+  if (!REMOTE) return localProgress(login)
+  return (await isVisitor()) ? structuredClone(visit) : remote.getProgress(login)
 }
 
-async function saveProgress(login: string, p: Progress) {
-  if (REMOTE) await remote.saveProgress(login, p)
+/** Applique un changement à la progression enregistrée dans le navigateur (ou à celle de la visite). */
+async function changeProgress(login: string, change: (p: Progress) => void): Promise<Progress> {
+  const p = await getProgress(login)
+  change(p)
+  if (REMOTE) visit = structuredClone(p)
   else write(kProgress(login), p)
+  return p
 }
 
 export async function markConsulted(login: string, villageId: string, docId: string): Promise<Progress> {
-  const p = await getProgress(login)
-  const list = new Set(p.consulted[villageId] ?? [])
-  list.add(docId)
-  p.consulted[villageId] = [...list]
-  await saveProgress(login, p)
-  return p
+  if (REMOTE && !(await isVisitor())) {
+    await remote.addRead(login, villageId, docId)
+    return remote.getProgress(login)
+  }
+  return changeProgress(login, (p) => {
+    p.consulted[villageId] = [...new Set([...(p.consulted[villageId] ?? []), docId])]
+  })
 }
 
 export async function recordAttempt(login: string, villageId: string, attempt: QuizAttempt): Promise<Progress> {
-  const p = await getProgress(login)
-  p.attempts[villageId] = [...(p.attempts[villageId] ?? []), attempt]
-  if (attempt.score === attempt.total && !p.completed[villageId]) p.completed[villageId] = attempt.date
-  await saveProgress(login, p)
-  return p
+  if (REMOTE && !(await isVisitor())) {
+    await remote.addAttempt(login, villageId, attempt)
+    return remote.getProgress(login)
+  }
+  return changeProgress(login, (p) => {
+    p.attempts[villageId] = [...(p.attempts[villageId] ?? []), attempt]
+    if (attempt.score === attempt.total) p.completed[villageId] ??= attempt.date
+  })
 }
 
 /* ------------------------------------------------------------- règles du jeu */

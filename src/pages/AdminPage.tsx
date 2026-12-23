@@ -148,7 +148,7 @@ export default function AdminPage() {
             ...(s.demo ? [] : [
               { label: REMOTE ? 'Envoyer un lien de mot de passe' : 'Nouveau mot de passe', onSelect: () => resetPassword(s) },
               { label: "Modifier l'e-mail", onSelect: () => setEditing(s.login) },
-              ...(!REMOTE ? [{ label: 'Modifier le nom et le référent', onSelect: () => setEditingInfo(s.login) }] : []),
+              { label: 'Modifier le nom et le référent', onSelect: () => setEditingInfo(s.login) },
               ...(me?.superAdmin ? [{ label: "Supprimer l'école", danger: true, onSelect: () => remove(s) }] : []),
             ]),
           ]

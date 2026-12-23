@@ -1,23 +1,46 @@
-/** Version « serveur » des fonctions de api.ts. Les droits sont appliqués par la base (supabase/schema.sql). */
+/** Mode partagé : requêtes vers Supabase. Les droits sont appliqués par la base (supabase/schema.sql). */
 import * as sb from './supabase'
-import { REQUIRED_DOCS, type Commune, type Progress, type School, type Village, type VillageContent } from './types'
+import type { Region, RegionId } from './regions'
+import { REQUIRED_DOCS, type Commune, type Progress, type QuizAttempt, type School, type Village, type VillageContent } from './types'
 
-interface SchoolRow { id: string; name: string; commune: string; commune_code: string | null; teacher: string; email: string; role: School['role']; created_at: string; admin: boolean; active: boolean; role_locked: boolean; super_admin: boolean }
-interface VillageRow {
-  id: string; owner: string; position: number; name: string; name_co: string; lng: number; lat: number
-  commune_code: string | null; author_school: string; documents: Village['documents']; quiz: Village['quiz']; approved: boolean
+interface SchoolRow {
+  id: string; region_id: RegionId; name: string; commune: string; commune_code: string | null; teacher: string; email: string
+  role: School['role']; role_locked: boolean; active: boolean; created_at: string
 }
-type ProgressRow = Progress & { school: string }
+/** region_id vide : super administrateur. */
+interface AdminRow { id: string; region_id: RegionId | null; name: string; email: string; active: boolean; created_at: string }
+interface VillageRow {
+  school_id: string; position: number; name: string; name_regional: string; lng: number; lat: number
+  documents: Village['documents']; quiz: Village['quiz']; approved: boolean
+}
+interface ReadRow { village_id: string; document_id: string }
+interface AttemptRow { village_id: string; score: number; total: number; created_at: string }
+interface ResultRow { school_id: string; village_id: string; tries: number; completed_at: string | null }
 
-const toSchool = (r: SchoolRow): School => ({
-  login: r.id, name: r.name, commune: r.commune, communeCode: r.commune_code ?? undefined,
-  teacher: r.teacher, email: r.email, role: r.role, createdAt: r.created_at,
-  admin: r.admin, superAdmin: r.super_admin, active: r.active, roleLocked: r.role_locked,
+/** Compte connecté, avec son espace (absent pour le super administrateur). */
+export type Account = School & { regionId?: RegionId }
+
+/** Résultats d'une école : nombre d'essais et date de réussite, par village. */
+export interface Results {
+  tries: Record<string, number>
+  completed: Record<string, string>
+}
+
+const VILLAGE_PREFIX = 'ecole-'
+
+const toSchool = (r: SchoolRow): Account => ({
+  login: r.id, regionId: r.region_id, name: r.name, commune: r.commune, communeCode: r.commune_code ?? undefined,
+  teacher: r.teacher, email: r.email, role: r.role, roleLocked: r.role_locked, active: r.active, createdAt: r.created_at,
 })
 
-const toVillage = (r: VillageRow): Village => ({
-  id: r.id, name: r.name, nameCo: r.name_co, coords: [r.lng, r.lat], order: r.position,
-  authorSchool: r.author_school, ownerLogin: r.owner, communeCode: r.commune_code ?? undefined, approved: r.approved,
+const adminToAccount = (r: AdminRow): Account => ({
+  login: r.id, regionId: r.region_id ?? undefined, name: r.name, commune: 'OCCE', teacher: '', email: r.email, role: 'lectrice',
+  active: r.active, createdAt: r.created_at, admin: true, superAdmin: r.region_id === null,
+})
+
+const toVillage = (r: VillageRow, s: SchoolRow): Village => ({
+  id: VILLAGE_PREFIX + r.school_id, name: r.name, nameCo: r.name_regional, coords: [r.lng, r.lat], order: r.position,
+  authorSchool: s.name, ownerLogin: r.school_id, communeCode: s.commune_code ?? undefined, approved: r.approved,
   documents: [
     // une fiche neuve est vide en base : on propose les 5 documents attendus
     ...REQUIRED_DOCS.filter((d) => !r.documents.some((x) => x.id === d.id)).map((d) => ({ ...d, title: '', paragraphs: [] })),
@@ -27,90 +50,116 @@ const toVillage = (r: VillageRow): Village => ({
 })
 
 const eq = (column: string, value: string) => `${column}=eq.${encodeURIComponent(value)}`
+const inRegion = (r?: Region) => (r ? eq('region_id', r.id) : '')
 
-export async function currentSchool(): Promise<School | null> {
+/** Remplace l'erreur d'unicité de la base (23505) par un message clair. */
+async function unique<T>(action: Promise<T>, message: string): Promise<T> {
+  try {
+    return await action
+  } catch (e) {
+    if ((e as sb.ApiError).code === '23505') throw new Error(message)
+    throw e
+  }
+}
+
+/* ------------------------------------------------------------------- comptes */
+
+export async function currentAccount(): Promise<Account | null> {
   const s = await sb.getSession()
   if (!s) return null
-  const [row] = await sb.select<SchoolRow>('schools', eq('id', s.userId))
-  return row ? toSchool(row) : null
+  const [school] = await sb.select<SchoolRow>('schools', eq('id', s.userId))
+  if (school) return toSchool(school)
+  const [admin] = await sb.select<AdminRow>('admins', eq('id', s.userId))
+  return admin ? adminToAccount(admin) : null
 }
 
-/** null si le paramètre n'est pas lisible : pas de session, ou settings.sql pas encore exécuté. */
-export async function getShowDemo(): Promise<boolean | null> {
-  if (!(await sb.getSession())) return null
-  try {
-    const [row] = await sb.select<{ value: boolean }>('settings', eq('key', 'show_demo_schools'))
-    return row?.value ?? null
-  } catch (e) {
-    if ((e as sb.ApiError).status === 404) return null
-    throw e
-  }
+export const setSchoolRights = async (school: string, new_role: School['role'], new_active: boolean) => {
+  await sb.rpc('admin_set_school', { school, new_role, new_active })
 }
 
-export const setShowDemo = async (value: boolean) => { await sb.upsert('settings', { key: 'show_demo_schools', value }) }
-
-export async function getVillages(): Promise<Village[]> {
-  return (await sb.getSession()) ? (await sb.select<VillageRow>('villages')).map(toVillage) : []
+export const setSchoolInfo = async ({ login, commune }: School, new_name: string, new_teacher: string) => {
+  await unique(
+    sb.rpc('admin_set_school_info', { school: login, new_name, new_teacher }),
+    `Une autre école de ${commune} porte déjà ce nom : choisissez-en un autre.`,
+  )
 }
 
-export async function createMyVillage(place: Commune): Promise<void> {
-  try {
-    await sb.rpc('create_my_village', { place })
-  } catch (e) {
-    // 23505 : une autre école de cette commune porte déjà ce nom (supabase/unique-school.sql)
-    if ((e as sb.ApiError).code === '23505') throw new Error(`Une autre école porte déjà ce nom à ${place.name} : demandez à l'OCCE de préciser le nom de votre école.`)
-    throw e
-  }
+export const setAccountEmail = async (account: string, new_email: string) => {
+  await unique(sb.rpc('admin_set_email', { account, new_email }), 'Un autre compte utilise déjà cette adresse e-mail.')
 }
 
-export const setSchoolRights = async (school_id: string, new_role: School['role'], new_active: boolean) => {
-  await sb.rpc('admin_set_school', { school_id, new_role, new_active })
+export const setAdminActive = async (account: string, value: boolean) => {
+  await sb.rpc('super_set_admin_active', { account, value })
 }
 
-export const setVillageApproved = async (village_id: string, value: boolean) => {
-  await sb.rpc('admin_set_approved', { village_id, value })
+/** Donne les droits d'administrateur d'un espace au compte qui vient d'être créé. */
+export const addAdmin = async (account_email: string, admin_name: string, region: RegionId) => {
+  await sb.rpc('super_add_admin', { account_email, admin_name, region })
 }
 
-export const setAdminActive = async (account_id: string, new_active: boolean) => {
-  await sb.rpc('super_set_admin', { account_id, new_active })
-}
-
-/** Écoles et administrateurs ont chacun leur fonction : la base vérifie qui a le droit de l'appeler. */
-export async function setAccountEmail({ login, admin }: School, new_email: string): Promise<void> {
-  try {
-    await sb.rpc(admin ? 'super_set_admin_email' : 'admin_set_school_email', { account_id: login, new_email })
-  } catch (e) {
-    // 23505 : valeur déjà présente (contrainte d'unicité)
-    if ((e as sb.ApiError).code === '23505') throw new Error('Un autre compte utilise déjà cette adresse e-mail.')
-    throw e
-  }
-}
-
-/** Réservé au super administrateur, pour les écoles comme pour les administrateurs. */
 export async function deleteAccount({ login, admin }: School): Promise<void> {
   if (!admin) {
     // avant le compte : ensuite, plus rien n'indiquerait à qui sont ces fichiers
-    const [village] = await sb.select<VillageRow>('villages', eq('owner', login))
+    const [village] = await sb.select<VillageRow>('villages', eq('school_id', login))
     const files = storedFiles(village?.documents ?? [])
     if (files.length) await sb.removeFiles(files)
   }
-  await sb.rpc('super_delete_account', { account_id: login })
+  await sb.rpc('super_delete_account', { account: login })
 }
 
-/** Donne les droits d'administrateur au compte qui vient d'être créé avec cet e-mail. */
-export async function makeAdmin(email: string): Promise<void> {
-  const [row] = await sb.select<SchoolRow>('schools', eq('email', email))
-  if (!row) throw new Error('Le compte créé est introuvable.')
-  await setAdminActive(row.id, true)
+/** Tous les administrateurs d'espace (lisibles par le super administrateur seulement). */
+export const getAdmins = async (): Promise<Account[]> =>
+  (await sb.select<AdminRow>('admins', 'region_id=not.is.null')).map(adminToAccount)
+
+/* ---------------------------------------------------------------- paramètres */
+
+export async function getShowDemo(r: Region): Promise<boolean | undefined> {
+  if (!(await sb.getSession())) return undefined
+  return (await sb.select<{ show_demo_schools: boolean }>('regions', eq('id', r.id)))[0]?.show_demo_schools
+}
+
+export async function setShowDemo(r: Region, show_demo_schools: boolean): Promise<void> {
+  const rows = await sb.update('regions', eq('id', r.id), { show_demo_schools })
+  if (!rows.length) throw new Error("Réservé à l'OCCE de cet espace.")
+}
+
+/* -------------------------------------------------------------------- fiches */
+
+/** Fiches d'un espace, ou de tous (super administrateur). */
+export async function getVillages(r?: Region): Promise<Village[]> {
+  if (!(await sb.getSession())) return []
+  const [schools, villages] = await Promise.all([
+    sb.selectAll<SchoolRow>('schools', 'id', inRegion(r)),
+    sb.selectAll<VillageRow>('villages', 'school_id'),
+  ])
+  const byId = new Map(schools.map((s) => [s.id, s]))
+  return villages.flatMap((v) => {
+    const s = byId.get(v.school_id)
+    return s ? [toVillage(v, s)] : []
+  })
+}
+
+export const createMyVillage = async (place: Commune) => {
+  await unique(
+    sb.rpc('create_my_village', { place }),
+    `Une autre école porte déjà ce nom à ${place.name} : demandez à l'OCCE de préciser le nom de votre école.`,
+  )
+}
+
+export const setVillageApproved = async (villageId: string, value: boolean) => {
+  await sb.rpc('admin_set_approved', { school: villageId.slice(VILLAGE_PREFIX.length), value })
 }
 
 const storedFiles = (docs: Village['documents']) =>
-  docs.flatMap((d) => [...(d.images ?? []).map((i) => i.src), ...(d.files ?? []).map((f) => f.src), d.media?.src]).filter((s): s is string => !!s?.startsWith(sb.STORED))
+  docs
+    .flatMap((d) => [...(d.images ?? []).map((i) => i.src), ...(d.files ?? []).map((f) => f.src), d.media?.src])
+    .filter((s): s is string => !!s?.startsWith(sb.STORED))
 
-export async function saveVillage(id: string, c: VillageContent): Promise<void> {
-  const [before] = await sb.select<VillageRow>('villages', eq('id', id))
-  const rows = await sb.update<VillageRow>('villages', eq('id', id), {
-    name: c.name, name_co: c.nameCo, lng: c.coords[0], lat: c.coords[1], documents: c.documents, quiz: c.quiz,
+export async function saveVillage(villageId: string, c: VillageContent): Promise<void> {
+  const filter = eq('school_id', villageId.slice(VILLAGE_PREFIX.length))
+  const [before] = await sb.select<VillageRow>('villages', filter)
+  const rows = await sb.update('villages', filter, {
+    name: c.name, name_regional: c.nameCo, lng: c.coords[0], lat: c.coords[1], documents: c.documents, quiz: c.quiz,
   })
   if (!rows.length) throw new Error("Seul le compte de l'école peut modifier cette fiche.")
   // une photo retirée de la fiche est aussi effacée du serveur
@@ -119,15 +168,41 @@ export async function saveVillage(id: string, c: VillageContent): Promise<void> 
   if (gone.length) await sb.removeFiles(gone).catch(() => { throw new Error("Fiche enregistrée, mais un fichier retiré n'a pas pu être effacé du serveur.") })
 }
 
-export async function getProgress(school: string): Promise<Progress | null> {
-  return (await sb.select<ProgressRow>('progress', eq('school', school)))[0] ?? null
+/* --------------------------------------------------------------- progression */
+
+export async function getProgress(school: string): Promise<Progress> {
+  const [reads, attempts] = await Promise.all([
+    sb.selectAll<ReadRow>('document_reads', 'village_id,document_id', eq('school_id', school)),
+    sb.selectAll<AttemptRow>('quiz_attempts', 'id', eq('school_id', school)),
+  ])
+  const p: Progress = { consulted: {}, completed: {}, attempts: {} }
+  for (const r of reads) (p.consulted[r.village_id] ??= []).push(r.document_id)
+  for (const { village_id, score, total, created_at } of attempts) {
+    ;(p.attempts[village_id] ??= []).push({ date: created_at, score, total })
+    if (score === total) p.completed[village_id] ??= created_at
+  }
+  return p
 }
 
-export const saveProgress = async (school: string, { consulted, completed, attempts }: Progress) => {
-  await sb.upsert('progress', { school, consulted, completed, attempts })
-}
+export const addRead = (school_id: string, village_id: string, document_id: string) =>
+  sb.insert('document_reads', { school_id, village_id, document_id }, true)
 
-export async function getBoard(): Promise<{ school: School; progress: Progress | null }[]> {
-  const [schools, progress] = await Promise.all([sb.select<SchoolRow>('schools'), sb.select<ProgressRow>('progress')])
-  return schools.map((s) => ({ school: toSchool(s), progress: progress.find((p) => p.school === s.id) ?? null }))
+/** La date est mise par le serveur. */
+export const addAttempt = (school_id: string, village_id: string, { score, total }: QuizAttempt) =>
+  sb.insert('quiz_attempts', { school_id, village_id, score, total })
+
+/** Écoles d'un espace, ou de tous (super administrateur), avec leurs résultats. */
+export async function getBoard(r?: Region): Promise<{ school: Account; results: Results }[]> {
+  const [schools, rows] = await Promise.all([
+    sb.selectAll<SchoolRow>('schools', 'id', inRegion(r)),
+    sb.selectAll<ResultRow>('school_results', 'school_id,village_id'),
+  ])
+  const bySchool = new Map<string, Results>(schools.map((s) => [s.id, { tries: {}, completed: {} }]))
+  for (const { school_id, village_id, tries, completed_at } of rows) {
+    const results = bySchool.get(school_id)
+    if (!results) continue
+    results.tries[village_id] = tries
+    if (completed_at) results.completed[village_id] = completed_at
+  }
+  return schools.map((s) => ({ school: toSchool(s), results: bySchool.get(s.id)! }))
 }

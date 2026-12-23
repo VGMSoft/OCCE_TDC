@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import OcceLogo from '../components/OcceLogo'
+import { REMOTE } from '../lib/api'
 import { useGame } from '../lib/game'
 import { REGIONS, REGION_IDS } from '../lib/regions'
 
@@ -31,7 +32,7 @@ export default function OcceLoginPage() {
           setErr('')
           setSubmitted(true)
           // les autres comptes appartiennent à un espace : on ne les connecte pas ici
-          if (l.trim().toLowerCase() !== 'super_admin') return setErr('Cet espace est réservé au super administrateur. Les écoles et les admins OCCE se connectent dans leur espace.')
+          if (!REMOTE && l.trim().toLowerCase() !== 'super_admin') return setErr('Cet espace est réservé au super administrateur. Les écoles et les admins OCCE se connectent dans leur espace.')
           try {
             const s = await login(l.trim(), p)
             if (s?.superAdmin) nav('/comptes', { replace: true })
@@ -44,7 +45,7 @@ export default function OcceLoginPage() {
           }
         }}
       >
-        <label>Identifiant<input value={l} onChange={(e) => setL(e.target.value)} autoComplete="username" required /></label>
+        <label>{REMOTE ? 'E-mail' : 'Identifiant'}<input value={l} onChange={(e) => setL(e.target.value)} autoComplete="username" required /></label>
         <label>Mot de passe<input type="password" value={p} onChange={(e) => setP(e.target.value)} autoComplete="current-password" required /></label>
         {err && <p className="error">{err}</p>}
         <button className="btn big">Entrer</button>

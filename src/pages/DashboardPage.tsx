@@ -1,20 +1,17 @@
 import { useEffect, useState } from 'react'
-import { getBoard, isPlayable } from '../lib/api'
+import { getBoard, isPlayable, type BoardRow } from '../lib/api'
 import { useGame } from '../lib/game'
-import type { Progress, School } from '../lib/types'
 import { region } from '../lib/regions'
-
-type Row = { school: School; progress: Progress }
 
 export default function DashboardPage() {
   const { villages: all, school: me, progress: myProgress } = useGame()
   const villages = all.filter(isPlayable)
-  const [rows, setRows] = useState<Row[]>([])
+  const [rows, setRows] = useState<BoardRow[]>([])
   const [err, setErr] = useState('')
 
   useEffect(() => {
     getBoard().then((r) => {
-      r.sort((a, b) => Object.keys(b.progress.completed).length - Object.keys(a.progress.completed).length)
+      r.sort((a, b) => Object.keys(b.results.completed).length - Object.keys(a.results.completed).length)
       setRows(r)
     }).catch((e: Error) => setErr(e.message))
   }, [myProgress])
@@ -35,7 +32,7 @@ export default function DashboardPage() {
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ school: s, progress: p }) => {
+            {rows.map(({ school: s, results: p }) => {
               const n = villages.filter((v) => p.completed[v.id]).length
               return (
                 <tr key={s.login} className={s.login === me?.login ? 'me' : ''}>
@@ -44,7 +41,7 @@ export default function DashboardPage() {
                     <br /><small>{s.commune} · {s.role === 'auteur' ? 'auteur & lectrice' : 'lectrice'}</small>
                   </td>
                   {villages.map((v) => {
-                    const tries = p.attempts[v.id]?.length ?? 0
+                    const tries = p.tries[v.id] ?? 0
                     return (
                       <td key={v.id} className="cell">
                         {p.completed[v.id] ? (
