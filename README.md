@@ -143,6 +143,12 @@ Il se connecte par le menu « Administration » de l'accueil et gère **tous les
 **Tous les comptes** : mêmes actions que les administrateurs OCCE, y compris la **validation des fiches**
 (filtre « Fiches à valider »), plus la **suppression** d'un compte et la création des **administrateurs OCCE** de chaque espace.
 
+Des **cases à cocher** en tête de ligne permettent d'agir sur plusieurs comptes à la fois, par le menu
+« … » de la barre de sélection : réactiver, désactiver, passer en école auteur ou lectrice, valider les
+fiches, nouveaux mots de passe (ou liens de mot de passe avec Supabase), supprimer. Chaque action ne
+s'applique qu'aux comptes concernés, et un bilan s'affiche au-dessus du tableau. Les écoles démo ne se
+cochent pas.
+
 L'onglet **Paramètres** réunit les réglages du site entier :
 
 - **Espaces affichés** : un espace décoché disparaît de la page d'accueil et de son menu

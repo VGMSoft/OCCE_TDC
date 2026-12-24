@@ -338,3 +338,10 @@ button.remove:hover, button.remove:focus-visible { background: #fdecee; }
 
 /* contact d'une école : icône seule, assez grande pour le doigt */
 .mail-icon { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -.4rem 0; font-size: 1.4rem; text-decoration: none; }
+/* actions groupées de « Tous les comptes » */
+.accounts .check-cell { width: 2rem; padding-right: 0; }
+.accounts .check-cell input { width: 18px; height: 18px; margin: .15rem 0 0; cursor: pointer; }
+.accounts tbody tr.picked { background: #eef4e3; }
+.bulk-bar { position: sticky; top: calc(var(--topbar-h, 0px) + .4rem); z-index: 3; display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; margin: .6rem 0; padding: .45rem .8rem; border-radius: 10px; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+.bulk-bar .menu { position: relative; top: auto; right: auto; }
+.bulk-note p { margin: .2rem 0; overflow-wrap: anywhere; }

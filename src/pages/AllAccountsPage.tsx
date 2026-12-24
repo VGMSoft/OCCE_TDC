@@ -35,10 +35,25 @@ export default function AllAccountsPage() {
   const [editing, setEditing] = useState<{ id: string; what: 'email' | 'info' } | null>(null)
   /** Résultat de la dernière action, affiché sous la ligne du compte. */
   const [note, setNote] = useState<{ id: string; text: string } | null>(null)
+  /** Comptes cochés pour une action groupée (identifiants « espace:login »). */
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+  /** Résultat de la dernière action groupée, affiché au-dessus du tableau. */
+  const [bulkNote, setBulkNote] = useState<string[] | null>(null)
   /** Nouvel administrateur OCCE : espace, nom, e-mail. */
   const [newAdmin, setNewAdmin] = useState<{ region: RegionId; name: string; email: string }>({ region: 'corse', name: '', email: '' })
 
   const load = useCallback(async () => setData(await getAllAccounts()), [])
+
+  // la barre d'actions groupées reste visible sous l'en-tête, qui est lui aussi fixé en haut
+  useEffect(() => {
+    const bar = document.querySelector<HTMLElement>('.topbar')
+    if (!bar) return
+    const set = () => document.documentElement.style.setProperty('--topbar-h', `${bar.offsetHeight}px`)
+    set()
+    const watch = new ResizeObserver(set)
+    watch.observe(bar)
+    return () => watch.disconnect()
+  }, [])
   useEffect(() => { load().catch((e: Error) => setErr(e.message)) }, [load])
 
   /** Applique une action sur un compte, affiche son résultat sous la ligne, puis relit les comptes. */
@@ -55,6 +70,104 @@ export default function AllAccountsPage() {
       setNote({ id, text: `⚠️ ${(e as Error).message}` })
     }
     setBusy(false)
+  }
+
+  /**
+   * Applique une action à chaque compte coché, l'un après l'autre. Un échec n'arrête pas les autres :
+   * le bilan liste les réussites et les erreurs.
+   */
+  const runBulk = async (rows: AccountRow[], verb: string, action: (r: AccountRow) => Promise<string | void>) => {
+    setBusy(true)
+    setErr('')
+    setNote(null)
+    setBulkNote(null)
+    const done: string[] = []
+    const failed: string[] = []
+    for (const r of rows) {
+      try {
+        const extra = await action(r)
+        done.push(extra ? `${r.school.name} (${r.region.name}) – ${extra}` : '')
+      } catch (e) {
+        failed.push(`⚠️ ${r.school.name} (${r.region.name}) : ${(e as Error).message}`)
+      }
+    }
+    const n = done.length
+    setBulkNote([`${n ? '✅' : '⚠️'} ${verb} : ${n} compte${n > 1 ? 's' : ''} sur ${rows.length}.`, ...done.filter(Boolean), ...failed])
+    setSelected(new Set())
+    await load().catch((e: Error) => setErr(e.message))
+    setBusy(false)
+  }
+
+  /** Les actions du menu « … » groupé, limitées aux comptes concernés par chacune. */
+  const bulkActions = (rows: AccountRow[]) => {
+    const schools = rows.filter((r) => !r.school.admin)
+    const ask = (question: string) => window.confirm(question)
+    const count = (list: AccountRow[]) => `${list.length} compte${list.length > 1 ? 's' : ''}`
+    const list: { label: string; danger?: boolean; onSelect: () => void }[] = []
+    const inactive = rows.filter((r) => !isActive(r))
+    const active = rows.filter(isActive)
+    if (inactive.length)
+      list.push({
+        label: `Réactiver (${inactive.length})`,
+        onSelect: () => runBulk(inactive, 'Réactivés', async ({ school: s, region: r }) => {
+          if (s.admin) await setAdminActive(s, true, r)
+          else await setSchoolRights(s, { role: s.role, active: true }, r)
+        }),
+      })
+    if (active.length)
+      list.push({
+        label: `Désactiver (${active.length})`,
+        onSelect: () => {
+          if (!ask(`Désactiver ${count(active)} ? Ils ne pourront plus se connecter.`)) return
+          runBulk(active, 'Désactivés', async ({ school: s, region: r }) => {
+            if (s.admin) await setAdminActive(s, false, r)
+            else await setSchoolRights(s, { role: s.role, active: false }, r)
+          })
+        },
+      })
+    const toAuthor = schools.filter((r) => r.school.role !== 'auteur')
+    const toReader = schools.filter((r) => r.school.role === 'auteur')
+    if (toAuthor.length)
+      list.push({
+        label: `Passer en école auteur (${toAuthor.length})`,
+        onSelect: () => runBulk(toAuthor, 'Passées en école auteur', ({ school: s, region: r }) => setSchoolRights(s, { role: 'auteur', active: s.active !== false }, r)),
+      })
+    if (toReader.length)
+      list.push({
+        label: `Passer en école lectrice (${toReader.length})`,
+        onSelect: () => {
+          if (!ask(`Passer ${count(toReader)} en école lectrice ? Leur fiche sera masquée, mais conservée.`)) return
+          runBulk(toReader, 'Passées en école lectrice', ({ school: s, region: r }) => setSchoolRights(s, { role: 'lectrice', active: s.active !== false }, r))
+        },
+      })
+    const approvable = rows.filter(toApprove)
+    if (approvable.length)
+      list.push({
+        label: `Valider les fiches (${approvable.length})`,
+        onSelect: () => runBulk(approvable, 'Fiches validées', (r) => setVillageApproved(r.village!.id, true)),
+      })
+    const withEmail = REMOTE ? rows.filter((r) => r.school.email) : rows
+    if (withEmail.length)
+      list.push({
+        label: REMOTE ? `Envoyer un lien de mot de passe (${withEmail.length})` : `Nouveaux mots de passe (${withEmail.length})`,
+        onSelect: () => {
+          if (!ask(REMOTE ? `Envoyer un lien de changement de mot de passe à ${count(withEmail)} ?` : `Créer un nouveau mot de passe pour ${count(withEmail)} ? Les anciens ne fonctionneront plus.`)) return
+          runBulk(withEmail, REMOTE ? 'Liens envoyés' : 'Nouveaux mots de passe (affichés une seule fois, à transmettre)', async ({ school: s, region: r }) => {
+            if (REMOTE) return void (await requestPasswordReset(s.email))
+            const c = await createPassword(s, r)
+            return `identifiant : ${c.login}, mot de passe : ${c.password}`
+          })
+        },
+      })
+    list.push({
+      label: `Supprimer (${rows.length})`,
+      danger: true,
+      onSelect: () => {
+        if (!ask(`Supprimer définitivement ${count(rows)}, avec leur fiche et leur progression ? C'est irréversible : pour un retrait temporaire, désactivez-les plutôt.`)) return
+        runBulk(rows, 'Supprimés', ({ school: s, region: r }) => deleteAccount(s, r))
+      },
+    })
+    return list
   }
 
   /** Les actions du menu « … », selon le type de compte. */
@@ -154,6 +267,20 @@ export default function AllAccountsPage() {
     .filter((r) => plain(`${r.school.name} ${r.school.login} ${r.school.commune} ${r.school.teacher} ${r.school.email}`).includes(plain(search.trim())))
     .sort((a, b) => REGION_IDS.indexOf(a.region.id) - REGION_IDS.indexOf(b.region.id) || Number(!!b.school.admin) - Number(!!a.school.admin) || a.school.name.localeCompare(b.school.name, 'fr'))
 
+  /** Les écoles démo ne se modifient pas : elles ne se cochent pas. */
+  const selectable = (r: AccountRow) => !r.school.demo && !r.school.sample
+  const rowId = (r: AccountRow) => `${r.region.id}:${r.school.login}`
+  const choosable = shown.filter(selectable)
+  // seuls les comptes cochés encore visibles avec les filtres en cours sont concernés
+  const picked = choosable.filter((r) => selected.has(rowId(r)))
+  const allPicked = choosable.length > 0 && picked.length === choosable.length
+  const toggle = (id: string, on: boolean) => {
+    const next = new Set(selected)
+    if (on) next.add(id)
+    else next.delete(id)
+    setSelected(next)
+  }
+
   return (
     <div className="page wide">
       <h1>Tous les comptes</h1>
@@ -179,6 +306,20 @@ export default function AllAccountsPage() {
         <label>Rechercher<input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Nom, identifiant, commune, e-mail…" /></label>
       </div>
 
+      {bulkNote && (
+        <div className="notice bulk-note" role="status">
+          {bulkNote.map((line, i) => <p key={i}>{line}</p>)}
+          <button type="button" className="link" onClick={() => setBulkNote(null)}>Fermer</button>
+        </div>
+      )}
+      {picked.length > 0 && (
+        <div className="bulk-bar" role="region" aria-label="Actions groupées">
+          <span><b>{picked.length}</b> compte{picked.length > 1 ? 's' : ''} sélectionné{picked.length > 1 ? 's' : ''}</span>
+          <ActionMenu label={`Actions pour les ${picked.length} comptes sélectionnés`} disabled={busy} actions={bulkActions(picked)} />
+          <button type="button" className="link" onClick={() => setSelected(new Set())}>Tout désélectionner</button>
+        </div>
+      )}
+
       {!shown.length ? (
         <p className="muted">Aucun compte ne correspond.</p>
       ) : (
@@ -186,6 +327,16 @@ export default function AllAccountsPage() {
           <table className="board accounts">
             <thead>
               <tr>
+                <th className="check-cell">
+                  <input
+                    type="checkbox"
+                    aria-label="Sélectionner tous les comptes affichés"
+                    checked={allPicked}
+                    ref={(el) => { if (el) el.indeterminate = picked.length > 0 && !allPicked }}
+                    disabled={busy || !choosable.length}
+                    onChange={(e) => setSelected(e.target.checked ? new Set([...selected, ...choosable.map(rowId)]) : new Set([...selected].filter((x) => !choosable.some((r) => rowId(r) === x))))}
+                  />
+                </th>
                 <th>Espace</th>
                 <th className="fixed-col">Compte</th>
                 <th>Type</th>
@@ -205,7 +356,12 @@ export default function AllAccountsPage() {
                 const actions = actionsFor(r, id)
                 return (
                   <Fragment key={id}>
-                  <tr className={`${isActive(r) ? '' : 'inactive'} ${open ? 'has-detail' : ''}`}>
+                  <tr className={`${isActive(r) ? '' : 'inactive'} ${open ? 'has-detail' : ''} ${selected.has(id) && selectable(r) ? 'picked' : ''}`}>
+                    <td className="check-cell">
+                      {selectable(r) && (
+                        <input type="checkbox" aria-label={`Sélectionner ${s.name} (${region.name})`} checked={selected.has(id)} disabled={busy} onChange={(e) => toggle(id, e.target.checked)} />
+                      )}
+                    </td>
                     <td className="space-cell" title={region.name}>
                       <Flag region={region.id} className="mini-flag" />
                       <span className="sr-only">{region.name}</span>
@@ -237,7 +393,7 @@ export default function AllAccountsPage() {
                   </tr>
                   {open && (
                     <tr className="detail-row">
-                      <td colSpan={8}>
+                      <td colSpan={9}>
                         {editing?.id === id && editing.what === 'email' && (
                           <EmailForm email={s.email} disabled={busy} onSave={(v) => run(id, async () => { await setAccountEmail(s, v, region); return REMOTE ? `E-mail modifié : le compte se connecte désormais avec ${v.toLowerCase()}, sans changer de mot de passe.` : 'E-mail modifié.' })} onCancel={() => setEditing(null)} />
                         )}
