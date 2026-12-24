@@ -1,7 +1,8 @@
 // Moteur commun aux deux kits et à tous les systèmes (Windows, Mac, Linux).
 // Appelé par les lanceurs : node kit.mjs demo | node kit.mjs supabase
 import { spawn } from 'node:child_process'
-import { cpSync, existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { cp, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
@@ -89,8 +90,9 @@ async function supabase() {
   await installer()
   await preparer()
   const sortie = join(kit, 'site-a-publier')
-  rmSync(sortie, { recursive: true, force: true })
-  cpSync(dans('dist'), sortie, { recursive: true })
+  // pas de cpSync ni rmSync : sous Windows, ils peuvent arrêter Node sans message si le chemin contient un accent
+  await rm(sortie, { recursive: true, force: true })
+  await cp(dans('dist'), sortie, { recursive: true })
   console.log('\nTerminé. Déposez tout le contenu du dossier « site-a-publier » sur votre hébergement.')
 }
 
