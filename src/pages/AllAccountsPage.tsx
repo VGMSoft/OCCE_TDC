@@ -222,8 +222,13 @@ export default function AllAccountsPage() {
                       {s.email ? <a href={`mailto:${s.email}`}>{s.email}</a> : <span className="muted">–</span>}
                     </td>
                     <td>
-                      {r.hidden ? 'Masquée' : s.sample ? 'Contenu fourni' : isActive(r) ? 'Actif' : 'Inactif'}
-                      {toApprove(r) && <><br /><span className="warn">⏳ Fiche à valider</span></>}
+                      <span className="chips">
+                        {r.hidden ? <span className="badge masked">Masquée</span>
+                          : s.sample ? <span className="badge info">Contenu fourni</span>
+                          : isActive(r) ? <span className="badge ok">Actif</span>
+                          : <span className="badge off">Inactif</span>}
+                        {toApprove(r) && <span className="badge todo">Fiche à valider</span>}
+                      </span>
                     </td>
                     <td>{s.admin || s.sample ? '–' : r.completed}</td>
                     <td className="actions-cell">

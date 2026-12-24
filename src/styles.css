@@ -303,11 +303,14 @@ button.remove:hover, button.remove:focus-visible { background: #fdecee; }
 .home-admin .mini-flag { margin-right: 0; flex: none; }
 
 /* écoles démo et paramètres de l'espace */
-.badge.demo, .badge.ok, .badge.off, .badge.todo { display: inline-block; font-size: .75rem; font-weight: 600; white-space: nowrap; margin: .15rem 0; }
+.badge.demo, .badge.ok, .badge.off, .badge.todo, .badge.masked, .badge.info { display: inline-block; font-size: .75rem; font-weight: 600; white-space: nowrap; margin: .15rem 0; }
 .badge.demo { background: #f0d77b; color: #4a3a00; }
 .badge.ok { background: #cfe8cc; color: #1f4d1c; }
 .badge.off { background: #d5d9df; color: #374151; }
 .badge.todo { background: #f8d3c6; color: #7a2814; }
+.badge.masked { background: #dfe3f3; color: #2c3566; }
+.badge.info { background: #e6eef0; color: #2f4a52; }
+.chips { display: inline-flex; flex-wrap: wrap; gap: .3rem; }
 .settings h2 { margin: 0 0 .5rem; font-size: 1.1rem; }
 .settings .check { display: flex; align-items: center; gap: .6rem; font-weight: 600; }
 .settings .check input { width: 1.2rem; height: 1.2rem; flex: none; }
