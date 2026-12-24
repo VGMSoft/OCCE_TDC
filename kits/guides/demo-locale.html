@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<title>Le tour des écoles – Kit de démo locale</title>
+<link rel="stylesheet" href="style.css">
+<header>
+  <h1>Kit de démo locale</h1>
+  <p>Montrer le site sur un ordinateur, sans serveur, avec les 18 villages d'exemple.</p>
+</header>
+
+<h2>Démarrer</h2>
+<ol>
+  <li>Installer <b>Node.js</b>, version LTS, une seule fois : <a href="https://nodejs.org">nodejs.org</a>. Sous Linux, la version fournie par le système est parfois trop ancienne : le lanceur le signale.</li>
+  <li><b>Décompresser tout le kit</b> (Windows : clic droit sur le zip &gt; <i>Extraire tout</i>).</li>
+  <li>Lancer la démo selon l'ordinateur :
+    <table>
+      <tr><th>Windows</th><td>Double-cliquer sur <code>demarrer.bat</code>. Si Windows affiche un avertissement : <i>Informations complémentaires &gt; Exécuter quand même</i>.</td></tr>
+      <tr><th>Mac</th><td>Ouvrir l'application Terminal, taper <code>bash</code> puis une espace, faire glisser le fichier <code>demarrer.command</code> dans la fenêtre et appuyer sur Entrée. Un double-clic peut être bloqué par macOS, car le fichier vient d'internet.</td></tr>
+      <tr><th>Linux</th><td>Ouvrir un terminal dans le dossier du kit et taper <code>bash demarrer.sh</code></td></tr>
+    </table></li>
+  <li>Coller la clé MapTiler si elle est demandée, ou appuyer sur Entrée. Sans clé, il n'y a pas de fond de carte ni de punaises, mais la liste des villages, les documents et les QCM fonctionnent.</li>
+  <li>Le navigateur s'ouvre sur <a href="http://localhost:4173">http://localhost:4173</a> (sinon, ouvrir cette adresse).</li>
+</ol>
+<div class="note"><p><b>Faire le premier lancement avant le jour de la démo.</b> Il télécharge les composants du site et demande internet. Ensuite, internet ne sert plus que pour le fond de carte et la recherche de commune à l'inscription.</p></div>
+<p>Si la clé MapTiler est limitée à certains sites, ajouter <code>localhost</code> dans <i>MapTiler Cloud &gt; Account &gt; Keys &gt; Allowed HTTP origins</i>. Pour changer de clé : supprimer le fichier caché <code>site/.env</code> et relancer.</p>
+
+<h2 class="page">Comptes de démo</h2>
+<p>Le mot de passe est identique à l'identifiant.</p>
+<table>
+  <tr><th>Identifiant</th><th>Accès</th><th style="width:52%">À montrer</th></tr>
+  <tr><td><code>demo</code></td><td>École, dans les trois espaces</td><td>La carte, les documents, le QCM et le tableau de bord. Pour la page <i>Ma fiche</i>, inscrire une école auteur depuis le site.</td></tr>
+  <tr><td><code>admin_occe2A</code></td><td>Administration Corse</td><td rowspan="3">La page <i>Administration</i> : l'état de chaque compte à côté du nom, et le menu «&nbsp;…&nbsp;» pour désactiver ou réactiver un compte et dépanner un mot de passe.</td></tr>
+  <tr><td><code>admin_occe64</code></td><td>Administration Pays basque</td></tr>
+  <tr><td><code>admin_occebzh</code></td><td>Administration Bretagne</td></tr>
+  <tr><td><code>super_admin</code></td><td>Administration globale (menu <i>Administration</i> de l'accueil)</td><td><i>Tous les comptes</i> : cocher plusieurs lignes pour agir sur tous ces comptes à la fois. <i>Paramètres</i> : espaces affichés, écoles démo affichées ou à rétablir après suppression.</td></tr>
+</table>
+<div class="note"><p>Ces mots de passe sont publics : le kit sert à montrer le site, pas à enregistrer de vraies écoles.</p></div>
+<p>La validation des fiches par l'OCCE et l'envoi d'e-mails n'existent qu'avec Supabase.</p>
+
+<h2>Repartir de zéro</h2>
+<p>Les comptes, fiches, progressions et réglages restent dans le navigateur utilisé. Pour une démo propre, ouvrir <a href="http://localhost:4173">http://localhost:4173</a> dans une fenêtre de navigation privée, ou effacer les données du site <code>localhost</code>.</p>
+
+<h2>Modifier les villages</h2>
+<p>Les villages d'exemple sont dans les fichiers <code>villages.json</code> de <code>site/public/data/corse</code>, <code>pays-basque</code> et <code>bretagne</code>. Les éditer, puis relancer : le site est préparé de nouveau.</p>
+</html>

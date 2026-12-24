@@ -48,6 +48,7 @@ jobs:
           path: zips
       # un dossier avec espace et accent, comme sur un vrai ordinateur
       - run: mkdir "Mes écoles" && cd "Mes écoles" && unzip -q ../zips/kit-supabase.zip && unzip -q ../zips/kit-demo-locale.zip
+      - run: test -s "Mes écoles/kit-supabase/LISEZ-MOI.pdf" && test -s "Mes écoles/kit-demo-locale/LISEZ-MOI.pdf"
       - name: Kit Supabase
         run: |
           cd "Mes écoles/kit-supabase"

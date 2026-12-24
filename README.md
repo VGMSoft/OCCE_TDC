@@ -94,7 +94,8 @@ des URL en `#/…`, aucune configuration serveur n'est nécessaire.
 
 ## Kits de déploiement
 
-Deux kits prêts à l'emploi, avec leur mode d'emploi (`LISEZ-MOI.txt`). Ils sont reconstruits à chaque
+Deux kits prêts à l'emploi, avec leur mode d'emploi (`LISEZ-MOI.pdf`, créé à partir
+de [`kits/guides/`](kits/guides)). Ils sont reconstruits à chaque
 déploiement par [`kits/construire.sh`](kits/construire.sh) : ils correspondent toujours au site en ligne.
 Ils fonctionnent sous **Windows** (`.bat`), **Mac** (`.command`) et **Linux** (`.sh`) : ces lanceurs appellent tous
 [`kits/kit.mjs`](kits/kit.mjs), le seul fichier à modifier. Le workflow `kits.yml` les essaie sur les trois systèmes.

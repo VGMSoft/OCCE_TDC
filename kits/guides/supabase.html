@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<title>Le tour des écoles – Kit de déploiement Supabase</title>
+<link rel="stylesheet" href="style.css">
+<header>
+  <h1>Kit de déploiement Supabase</h1>
+  <p>Mettre le site en service, avec une base partagée entre toutes les écoles.</p>
+</header>
+
+<table>
+  <tr><th>sql/</th><td>Base de données : création et mise à jour</td></tr>
+  <tr><th>site/</th><td>Code du site</td></tr>
+  <tr><th>construire.*</th><td>Prépare le site pour un hébergement (<code>.bat</code> Windows, <code>.command</code> Mac, <code>.sh</code> Linux)</td></tr>
+</table>
+
+<div class="note info">
+  <p><b>Votre base existe déjà ?</b> Le même script sert à la mettre à jour. À refaire à chaque nouvelle version du kit :</p>
+  <ol>
+    <li><i>SQL Editor</i> : coller et exécuter <code>sql/1_schema.sql</code>, en entier. Il ajoute ce qui manque et garde vos comptes, vos fiches et vos réglages.</li>
+    <li><i>SQL Editor</i> : exécuter <code>sql/3_verification.sql</code>. Tout doit être «&nbsp;OK&nbsp;».</li>
+    <li>Publier ensuite la nouvelle version du site (partie C).</li>
+  </ol>
+</div>
+
+<h2>A. Créer la base</h2>
+<ol>
+  <li>Créer un projet sur <a href="https://supabase.com">supabase.com</a>, dans une région de l'Union européenne.</li>
+  <li><i>SQL Editor</i> : coller et exécuter <code>sql/1_schema.sql</code>, en entier.</li>
+  <li><i>Authentication &gt; Users &gt; Add user</i> : créer votre compte, avec un mot de passe solide.</li>
+  <li><i>SQL Editor</i> : mettre l'adresse de ce compte dans <code>sql/2_super_admin.sql</code>, puis l'exécuter.</li>
+  <li><i>SQL Editor</i> : exécuter <code>sql/3_verification.sql</code>. Tout doit être «&nbsp;OK&nbsp;».</li>
+</ol>
+
+<h2>B. Régler les e-mails</h2>
+<ol start="6">
+  <li><i>Authentication &gt; URL Configuration</i> : mettre l'adresse finale du site dans <i>Site URL</i> et dans <i>Redirect URLs</i>. Site actuel : <a href="https://vgmsoft.github.io/OCCE_TDC/">https://vgmsoft.github.io/OCCE_TDC/</a></li>
+  <li><i>Authentication &gt; SMTP</i> : configurer un serveur d'envoi (Brevo, détails dans <code>site/README.md</code>). Sans lui, les écoles ne reçoivent ni confirmation ni lien de mot de passe. Pour un simple essai, désactiver <i>Confirm email</i> dans <i>Sign In / Providers &gt; Email</i>.</li>
+</ol>
+
+<h2 class="page">C. Publier le site</h2>
+<p>Choisir <b>une seule</b> des deux méthodes.</p>
+<h3>Méthode 1 : GitHub Pages (celle du site actuel)</h3>
+<ol start="8">
+  <li>Dépôt GitHub &gt; <i>Settings &gt; Secrets and variables &gt; Actions</i> :
+    <table>
+      <tr><th>Onglet Variables</th><td><code>SUPABASE_URL</code><br><code>SUPABASE_PUBLISHABLE_KEY</code> (clé <code>sb_publishable_…</code>)</td></tr>
+      <tr><th>Onglet Secrets</th><td><code>MAPTILER_KEY</code></td></tr>
+    </table></li>
+  <li><i>Actions &gt; Déploiement GitHub Pages &gt; Run workflow</i>.</li>
+</ol>
+<p>Pour un nouveau dépôt : y déposer le contenu de <code>site/</code>, dossier caché <code>.github</code> compris, puis choisir <i>Settings &gt; Pages &gt; Source : GitHub Actions</i>.</p>
+<h3>Méthode 2 : autre hébergement</h3>
+<ol start="8">
+  <li>Installer <b>Node.js</b>, version LTS : <a href="https://nodejs.org">nodejs.org</a></li>
+  <li>Décompresser tout le kit, lancer le script et répondre aux questions :
+    <table>
+      <tr><th>Windows</th><td>Double-cliquer sur <code>construire.bat</code>. Si Windows affiche un avertissement : <i>Informations complémentaires &gt; Exécuter quand même</i>.</td></tr>
+      <tr><th>Mac</th><td>Ouvrir Terminal, taper <code>bash</code> puis une espace, faire glisser <code>construire.command</code> dans la fenêtre et appuyer sur Entrée.</td></tr>
+      <tr><th>Linux</th><td>Ouvrir un terminal dans le dossier du kit et taper <code>bash construire.sh</code></td></tr>
+    </table></li>
+  <li>Déposer le contenu du dossier <code>site-a-publier</code> sur l'hébergement, en HTTPS.</li>
+</ol>
+<div class="note"><p><b>Ne jamais mettre la clé secrète de Supabase (<code>sb_secret_…</code>) dans le site ni dans GitHub</b> : elle ouvre toute la base.</p></div>
+
+<h2>D. Vérifier</h2>
+<ul>
+  <li>Se connecter en super administrateur : <i>accueil &gt; Administration &gt; Espace administrateur</i>.</li>
+  <li>Créer les administrateurs OCCE de chaque espace.</li>
+  <li>Inscrire deux écoles de test sur deux appareils, déposer une photo et valider une fiche.</li>
+</ul>
+
+<h2 class="page">E. Gérer les comptes</h2>
+<table>
+  <tr><th>Administrateur OCCE</th><td><b>Page Administration de son espace.</b> Chaque école affiche l'état de son compte (actif ou inactif) et de sa fiche (validée ou non). Le menu «&nbsp;…&nbsp;» sert à valider la fiche ou retirer la validation, désactiver ou réactiver le compte, envoyer un lien de mot de passe, modifier l'e-mail, le nom ou le référent.</td></tr>
+  <tr><th>Super administrateur</th><td><b>Page Tous les comptes.</b> Les mêmes actions pour tous les espaces, plus la suppression. Cocher plusieurs lignes, puis ouvrir le menu «&nbsp;…&nbsp;» de la barre de sélection pour agir sur plusieurs comptes à la fois.<br><b>Page Paramètres.</b> Espaces affichés sur l'accueil, écoles démo affichées, écoles démo supprimées à rétablir.</td></tr>
+</table>
+
+<h2>Écoles démo</h2>
+<p>Le site est fourni avec 18 villages d'exemple, sans compte. Le super administrateur peut les masquer (<i>Paramètres</i>) ou les supprimer (<i>Tous les comptes</i>) ; une école démo supprimée se rétablit dans <i>Paramètres</i>.</p>
+<h3>Facultatif : de vrais comptes démo dans la base</h3>
+<p><code>sql/option_ajouter_ecoles_demo.sql</code> ajoute 18 écoles démo avec leurs fiches validées et masque les exemples fournis avec le site, pour éviter les doublons. Personne ne peut s'y connecter, sauf si vous mettez un mot de passe en haut du fichier.</p>
+<p><code>sql/option_retirer_ecoles_demo.sql</code> les retire. À faire avant l'ouverture aux vraies écoles.</p>
+</html>
