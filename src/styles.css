@@ -192,8 +192,6 @@ button.link { background: none; border: 0; color: var(--mer); cursor: pointer; f
 .admin-list p { margin: .3rem 0; overflow-wrap: anywhere; }
 .admin-actions { display: grid; gap: .6rem; align-content: start; }
 .admin-actions label { display: grid; gap: .3rem; font-weight: 600; }
-.admin-actions label.check { display: flex; align-items: center; gap: .5rem; }
-.admin-actions input { width: 1.2rem; height: 1.2rem; }
 .admin-actions select { width: 100%; padding: .5rem; border: 1px solid #ccd; border-radius: 8px; font: inherit; font-weight: 400; }
 @media (max-width: 700px) { .admin-list li { grid-template-columns: 1fr; } }
 
@@ -305,7 +303,11 @@ button.remove:hover, button.remove:focus-visible { background: #fdecee; }
 .home-admin .mini-flag { margin-right: 0; flex: none; }
 
 /* écoles démo et paramètres de l'espace */
-.badge.demo { background: #f0d77b; color: #4a3a00; font-size: .75rem; font-weight: 600; }
+.badge.demo, .badge.ok, .badge.off, .badge.todo { display: inline-block; font-size: .75rem; font-weight: 600; white-space: nowrap; margin: .15rem 0; }
+.badge.demo { background: #f0d77b; color: #4a3a00; }
+.badge.ok { background: #cfe8cc; color: #1f4d1c; }
+.badge.off { background: #d5d9df; color: #374151; }
+.badge.todo { background: #f8d3c6; color: #7a2814; }
 .settings h2 { margin: 0 0 .5rem; font-size: 1.1rem; }
 .settings .check { display: flex; align-items: center; gap: .6rem; font-weight: 600; }
 .settings .check input { width: 1.2rem; height: 1.2rem; flex: none; }

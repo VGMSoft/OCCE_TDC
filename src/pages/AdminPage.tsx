@@ -91,8 +91,26 @@ export default function AdminPage() {
     })
   }
 
+  const toggleActive = (s: School) => {
+    const active = !isActive(s)
+    setNote(null)
+    run(async () => {
+      await setSchoolRights(s, { role: s.role, active })
+      setNote({ login: s.login, text: active ? 'Compte réactivé.' : 'Compte désactivé : il ne peut plus se connecter.' })
+    })
+  }
+
+  const toggleApproved = (s: School, village: NonNullable<AdminRow['village']>) => {
+    const approved = !village.approved
+    setNote(null)
+    run(async () => {
+      await setVillageApproved(village.id, approved)
+      setNote({ login: s.login, text: approved ? 'Fiche validée.' : "Validation retirée : la fiche n'est plus visible des autres écoles." })
+    })
+  }
+
   const remove = (s: School) => {
-    if (window.confirm(`Supprimer définitivement ${s.name}, sa fiche, ses fichiers et sa progression ? Pour un retrait temporaire, décochez plutôt « Compte actif ».`))
+    if (window.confirm(`Supprimer définitivement ${s.name}, sa fiche, ses fichiers et sa progression ? Pour un retrait temporaire, désactivez plutôt le compte.`))
       run(() => deleteAccount(s))
   }
 
@@ -145,17 +163,24 @@ export default function AdminPage() {
           const missing = village ? missingParts(village) : []
           const actions = [
             ...(village ? [{ label: 'Voir la fiche', onSelect: () => nav(`/village/${village.id}`) }] : []),
+            ...(REMOTE && village && !s.sample ? [{ label: village.approved ? 'Retirer la validation de la fiche' : 'Valider la fiche', onSelect: () => toggleApproved(s, village) }] : []),
             ...(s.demo ? [] : [
               { label: REMOTE ? 'Envoyer un lien de mot de passe' : 'Nouveau mot de passe', onSelect: () => resetPassword(s) },
               { label: "Modifier l'e-mail", onSelect: () => setEditing(s.login) },
               { label: 'Modifier le nom et le référent', onSelect: () => setEditingInfo(s.login) },
-              ...(me?.superAdmin ? [{ label: "Supprimer l'école", danger: true, onSelect: () => remove(s) }] : []),
             ]),
+            ...(s.sample ? [] : [{ label: isActive(s) ? 'Désactiver le compte' : 'Réactiver le compte', onSelect: () => toggleActive(s) }]),
+            ...(!s.demo && me?.superAdmin ? [{ label: "Supprimer l'école", danger: true, onSelect: () => remove(s) }] : []),
           ]
           return (
             <li key={s.login} className={`card ${isActive(s) ? '' : 'inactive'}`}>
               <div>
-                <h2>{s.name} {s.demo && <span className="badge demo">Démo</span>}</h2>
+                <h2>
+                  {s.name}
+                  {s.demo && <> <span className="badge demo">Démo</span></>}
+                  {!s.sample && <> <span className={`badge ${isActive(s) ? 'ok' : 'off'}`}>{isActive(s) ? 'Compte actif' : 'Compte inactif'}</span></>}
+                  {REMOTE && village && !s.sample && <> <span className={`badge ${village.approved ? 'ok' : 'todo'}`}>{village.approved ? 'Fiche validée' : 'Fiche non validée'}</span></>}
+                </h2>
                 <p>{s.commune}{s.teacher && <> · {s.teacher}</>}{s.email && <> · <a href={`mailto:${s.email}`}>{s.email}</a></>}</p>
                 {editingInfo === s.login && <SchoolInfoForm name={s.name} teacher={s.teacher} disabled={busy} onSave={(v) => saveInfo(s, v)} onCancel={() => setEditingInfo('')} />}
                 {editing === s.login && <EmailForm email={s.email} disabled={busy} onSave={(v) => saveEmail(s, v)} onCancel={() => setEditing('')} />}
@@ -187,16 +212,6 @@ export default function AdminPage() {
                       <option value="auteur">Auteur (et lectrice)</option>
                     </select>
                   </label>
-                  <label className="check">
-                    <input type="checkbox" checked={isActive(s)} disabled={busy} onChange={(e) => { const active = e.target.checked; run(() => setSchoolRights(s, { role: s.role, active })) }} />
-                    Compte actif
-                  </label>
-                  {REMOTE && village && (
-                    <label className="check">
-                      <input type="checkbox" checked={!!village.approved} disabled={busy} onChange={(e) => { const ok = e.target.checked; run(() => setVillageApproved(village.id, ok)) }} />
-                      Fiche validée
-                    </label>
-                  )}
                 </div>
               )}
             </li>
