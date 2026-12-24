@@ -204,6 +204,22 @@ export async function setNewPassword(password: string): Promise<string> {
   }
 }
 
+/** Change le mot de passe du compte connecté, après vérification de l'actuel. */
+export async function changePassword(email: string, current: string, password: string): Promise<void> {
+  if (!(await signIn(email, current))) throw new Error('Le mot de passe actuel est incorrect.')
+  const s = await getSession()
+  try {
+    await call('/auth/v1/user', { method: 'PUT', body: JSON.stringify({ password, current_password: current }) }, s!.access_token)
+  } catch (e) {
+    const { code } = e as ApiError
+    if (code === 'same_password') throw new Error("Choisissez un mot de passe différent de l'ancien.")
+    if (code === 'weak_password') throw new Error('Ce mot de passe est trop simple : choisissez-en un plus long.')
+    throw e
+  }
+  // déconnecte les autres appareils
+  await call('/auth/v1/logout?scope=others', { method: 'POST' }, s!.access_token).catch(() => {})
+}
+
 /* ------------------------------------------------------------------- tables */
 
 export const select = <T,>(table: string, query = 'select=*') => authed<T[]>(`/rest/v1/${table}?${query}`)
@@ -248,12 +264,32 @@ export async function upload(blob: Blob): Promise<string> {
   const s = await getSession()
   if (!s) throw new ApiError('Votre session a expiré : reconnectez-vous.', 401)
   const path = `${s.userId}/${crypto.randomUUID()}`
-  await authed(`/storage/v1/object/${BUCKET}/${path}`, { method: 'POST', body: blob, headers: { 'Content-Type': blob.type } })
+  try {
+    await authed(`/storage/v1/object/${BUCKET}/${path}`, { method: 'POST', body: blob, headers: { 'Content-Type': blob.type } })
+  } catch (e) {
+    // le stockage répond 400 ou 403 quand la limite par école est atteinte (private.has_room)
+    if (e instanceof ApiError && (e.status === 400 || e.status === 403))
+      throw new Error("Ce fichier a été refusé : la limite par école (100 fichiers, 50 Mo) est peut-être atteinte. Retirez des fichiers et enregistrez la fiche, ou contactez l'OCCE.")
+    throw e
+  }
   return STORED + path
 }
 
 export const removeFiles = (refs: string[]) =>
   authed(`/storage/v1/object/${BUCKET}`, { method: 'DELETE', body: JSON.stringify({ prefixes: refs.map((r) => r.slice(STORED.length)) }) })
+
+/** Tous les fichiers du dossier d'une école, enregistrés dans sa fiche ou non. */
+export async function listFiles(school: string): Promise<{ ref: string; created: number }[]> {
+  const all: { ref: string; created: number }[] = []
+  for (;;) {
+    const page = await authed<{ name: string; created_at: string }[]>(`/storage/v1/object/list/${BUCKET}`, {
+      method: 'POST',
+      body: JSON.stringify({ prefix: school, limit: 100, offset: all.length, sortBy: { column: 'name', order: 'asc' } }),
+    })
+    all.push(...page.map((f) => ({ ref: `${STORED}${school}/${f.name}`, created: Date.parse(f.created_at) })))
+    if (page.length < 100) return all
+  }
+}
 
 /** Adresse temporaire d'un fichier privé. */
 export function signedUrl(ref: string): Promise<string> {

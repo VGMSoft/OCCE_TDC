@@ -94,15 +94,14 @@ des URL en `#/…`, aucune configuration serveur n'est nécessaire.
 
 ## Kits de déploiement
 
-Deux kits prêts à l'emploi, avec leur mode d'emploi (`LISEZ-MOI.txt`). Version du site : 24 décembre 2026.
+Deux kits prêts à l'emploi, avec leur mode d'emploi (`LISEZ-MOI.txt`). Ils sont reconstruits à chaque
+déploiement par [`kits/construire.sh`](kits/construire.sh) : ils correspondent toujours au site en ligne.
 
 - **Démo locale** : le site sur un ordinateur, avec les villages d'exemple (JSON), sans serveur.
-  Demande Node.js. **[Télécharger kit-demo-locale.zip](https://github.com/VGMSoft/OCCE_TDC/raw/main/kits/kit-demo-locale.zip)**
+  Demande Node.js. **[Télécharger kit-demo-locale.zip](https://vgmsoft.github.io/OCCE_TDC/kits/kit-demo-locale.zip)**
 - **Supabase** : la mise en service partagée entre écoles, avec les scripts SQL (création, mise à jour,
   contrôle, écoles démo en option) et le site à publier.
-  **[Télécharger kit-supabase.zip](https://github.com/VGMSoft/OCCE_TDC/raw/main/kits/kit-supabase.zip)**
-
-Les kits sont des copies figées : ils ne suivent pas les modifications suivantes du dépôt.
+  **[Télécharger kit-supabase.zip](https://vgmsoft.github.io/OCCE_TDC/kits/kit-supabase.zip)**
 
 ## La fiche d'une école auteur
 
@@ -118,6 +117,7 @@ Les kits sont des copies figées : ils ne suivent pas les modifications suivante
 - Une école lectrice peut devenir auteur depuis cette même page.
 - Tant que les 5 documents et le QCM ne sont pas complets, la punaise est
   « en préparation » et ne bloque pas la progression des autres écoles.
+- Une fiche validée puis modifiée est masquée jusqu'à une nouvelle validation par l'OCCE (mode partagé).
 - Une fiche complète (et validée, en mode partagé) entre dans le jeu, après les villages
   fournis avec le site et dans l'ordre de création des fiches.
 
@@ -130,7 +130,7 @@ filtres, et permet de :
 - changer les **droits** d'une école (lectrice ou auteur) ; une école à qui l'OCCE a retiré le droit
   auteur ne peut pas le reprendre seule ;
 - rendre un compte **actif ou inactif** : un compte inactif ne peut plus se connecter ;
-- relire une fiche et la **valider** (mode partagé) ;
+- relire une fiche et la **valider** (mode partagé) ; elle repasse à valider si l'école la modifie ;
 - par le menu « … » : voir la fiche, dépanner un **mot de passe**, modifier l'**e-mail**, le **nom** ou le
   **référent** ;
 - **afficher ou masquer les écoles démo** et leurs villages dans tout l'espace. Rien n'est supprimé.
@@ -140,14 +140,16 @@ La fiche d'une école inactive ou redevenue lectrice est masquée, mais conserv�
 ### Super administrateur
 
 Il se connecte par le menu « Administration » de l'accueil et gère **tous les espaces** depuis la page
-**Tous les comptes** : mêmes actions que les administrateurs OCCE, plus la **suppression** d'un compte et
-la création des **administrateurs OCCE** de chaque espace.
+**Tous les comptes** : mêmes actions que les administrateurs OCCE, y compris la **validation des fiches**
+(filtre « Fiches à valider »), plus la **suppression** d'un compte et la création des **administrateurs OCCE** de chaque espace.
 
 L'onglet **Paramètres** réunit les réglages du site entier :
 
 - **Espaces affichés** : un espace décoché disparaît de la page d'accueil et de son menu
   « Administration ». Rien n'est supprimé, ses comptes restent actifs et son adresse directe
   (`#/bretagne`…) fonctionne toujours. En mode navigateur, le réglage ne vaut que sur l'appareil.
+- **Écoles démo affichées** : même réglage que dans l'administration de chaque espace. À laisser décoché
+  si les écoles démo ont été ajoutées dans la base, sinon leurs villages apparaissent deux fois.
 
 Pour ajouter un paramètre : une carte de plus dans `src/pages/SettingsPage.tsx`.
 
@@ -219,7 +221,8 @@ src/
 public/data/<espace>/ villages fournis avec le site
 supabase/schema.sql   base du mode partagé : tables, droits, fichiers
 supabase/mises-a-jour/ scripts pour une base déjà créée
-kits/                 kits de déploiement à télécharger (démo locale, Supabase)
+kits/                 sources des kits de déploiement (démo locale, Supabase)
+tests/                tests du contenu (npm test) et des règles de la base (tests/sql/lancer.sh)
 ```
 
 ## Installer le serveur partagé (Supabase)
@@ -229,7 +232,8 @@ Un seul projet Supabase sert tous les espaces.
 Pour une base **déjà créée**, ne pas relancer `schema.sql` : exécuter dans *SQL Editor* les scripts de
 [`supabase/mises-a-jour/`](supabase/mises-a-jour) :
 
-1. [`1_mise_a_jour_base.sql`](supabase/mises-a-jour/1_mise_a_jour_base.sql) : réglage des espaces affichés, puis contrôle de la base ;
+1. [`1_mise_a_jour_base.sql`](supabase/mises-a-jour/1_mise_a_jour_base.sql) : espaces affichés, contrôle des fiches,
+   nouvelle validation après modification, limite de stockage, puis contrôle de la base. Relançable ;
 2. [`2_ajouter_ecoles_demo.sql`](supabase/mises-a-jour/2_ajouter_ecoles_demo.sql) (facultatif) : 18 écoles démo, qui remplacent les exemples du site ;
 3. [`3_retirer_ecoles_demo.sql`](supabase/mises-a-jour/3_retirer_ecoles_demo.sql) : annule le script 2.
 
@@ -355,8 +359,10 @@ erDiagram
 - **Progression** : on ne fait qu'ajouter des lignes. Plusieurs appareils d'une même classe peuvent jouer
   en même temps. Un village est réussi au premier essai sans faute (vue `school_results`).
 - **Fiches** : documents et QCM restent en JSON, car ils se lisent et s'enregistrent d'un bloc.
-- **Fichiers** : le stockage privé `fiches` contient un dossier par école, à son identifiant. Supprimer
-  une école depuis le site efface aussi les fichiers de sa fiche ; depuis Supabase, il faut les supprimer
+- **Contenu** : la base refuse une fiche mal formée (`private.check_content`).
+- **Fichiers** : le stockage privé `fiches` contient un dossier par école, à son identifiant, limité à
+  100 fichiers et 50 Mo. Un fichier choisi mais jamais enregistré est effacé au premier enregistrement de la
+  fiche, après un jour. Supprimer une école depuis le site efface aussi tout son dossier ; depuis Supabase, il faut les supprimer
   à la main (*Storage → fiches*).
 
 ### Qui voit quoi
@@ -369,7 +375,12 @@ erDiagram
 - Le super administrateur : tout.
 
 L'inscription étant ouverte à tous, une nouvelle fiche n'est visible des autres qu'après sa validation
-par l'OCCE. Les modifications suivantes sont visibles sans nouvelle validation.
+par l'OCCE. Toute modification par l'école la masque jusqu'à une nouvelle validation.
+
+### Mentions légales
+
+La page `#/mentions-legales` (`src/pages/PrivacyPage.tsx`) contient des mentions **« À COMPLÉTER »** : à remplir
+et à faire relire par l'OCCE avant l'ouverture aux écoles.
 
 ## Pistes d'évolution
 

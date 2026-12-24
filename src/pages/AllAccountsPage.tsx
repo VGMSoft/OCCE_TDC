@@ -4,16 +4,21 @@ import EmailForm from '../components/EmailForm'
 import Flag from '../components/Flag'
 import SchoolInfoForm from '../components/SchoolInfoForm'
 import {
-  REMOTE, createAdmin, createPassword, deleteAccount, getAllAccounts, requestPasswordReset, sameSchool, setAccountEmail, setAdminActive, setSchoolInfo, setSchoolRights,
+  REMOTE, createAdmin, createPassword, deleteAccount, getAllAccounts, missingParts, requestPasswordReset, sameSchool, setAccountEmail, setAdminActive, setSchoolInfo, setSchoolRights,
+  setVillageApproved,
   type AccountRow,
 } from '../lib/api'
 import type { School } from '../lib/types'
 import { REGIONS, REGION_IDS, type RegionId } from '../lib/regions'
 
-type Kind = 'tous' | 'admins' | 'auteurs' | 'lectrices' | 'demo' | 'inactifs' | 'doublons'
+type Kind = 'tous' | 'a-valider' | 'admins' | 'auteurs' | 'lectrices' | 'demo' | 'inactifs' | 'doublons'
 
 const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 const isActive = (r: AccountRow) => r.school.active !== false
+
+/** Fiche complète qui attend la validation de l'OCCE (mode partagé). */
+const toApprove = ({ school: s, village }: AccountRow) =>
+  REMOTE && !s.demo && s.active !== false && s.role === 'auteur' && !!village && !village.approved && !missingParts(village).length
 
 const typeLabel = ({ school: s }: AccountRow) =>
   s.admin ? 'Admin OCCE' : s.demo ? 'École démo' : s.role === 'auteur' ? 'École auteur' : 'École lectrice'
@@ -108,7 +113,16 @@ export default function AllAccountsPage() {
           return next === 'auteur' ? 'Droits : école auteur (et lectrice).' : 'Droits : école lectrice. Sa fiche est masquée, mais conservée.'
         }),
     }
-    return [...sheet, password, email, { label: 'Modifier le nom et le référent', onSelect: () => setEditing({ id, what: 'info' }) }, role, toggle, remove]
+    const village = row.village
+    const approve = REMOTE && village && (village.approved || toApprove(row)) ? [{
+      label: village.approved ? 'Retirer la validation de la fiche' : 'Valider la fiche',
+      onSelect: () =>
+        run(id, async () => {
+          await setVillageApproved(village.id, !village.approved)
+          return village.approved ? "Validation retirée : la fiche n'est plus visible des autres écoles." : '✅ Fiche validée : elle est visible des autres écoles.'
+        }),
+    }] : []
+    return [...sheet, ...approve, password, email, { label: 'Modifier le nom et le référent', onSelect: () => setEditing({ id, what: 'info' }) }, role, toggle, remove]
   }
 
   /** Écoles d'un même espace portant le même nom dans la même commune (inscrites avant la règle d'unicité). */
@@ -125,6 +139,7 @@ export default function AllAccountsPage() {
 
   const KINDS: Record<Kind, { label: string; test: (r: AccountRow) => boolean }> = {
     tous: { label: 'Tous', test: () => true },
+    'a-valider': { label: 'Fiches à valider', test: toApprove },
     admins: { label: 'Admins OCCE', test: (r) => !!r.school.admin },
     auteurs: { label: 'Écoles auteurs', test: (r) => !r.school.admin && !r.school.demo && r.school.role === 'auteur' },
     lectrices: { label: 'Écoles lectrices', test: (r) => !r.school.admin && !r.school.demo && r.school.role !== 'auteur' },
@@ -154,7 +169,7 @@ export default function AllAccountsPage() {
         ))}
       </div>
       <div className="filters" role="group" aria-label="Filtrer par type de compte">
-        {(Object.keys(KINDS) as Kind[]).filter((k) => k !== 'doublons' || twins.size > 0).map((k) => (
+        {(Object.keys(KINDS) as Kind[]).filter((k) => (k !== 'doublons' || twins.size > 0) && (REMOTE || k !== 'a-valider')).map((k) => (
           <button key={k} aria-pressed={kind === k} onClick={() => setKind(k)}>
             {KINDS[k].label} ({inSpace.filter(KINDS[k].test).length})
           </button>
@@ -206,7 +221,10 @@ export default function AllAccountsPage() {
                       {s.teacher && <>{s.teacher}<br /></>}
                       {s.email ? <a href={`mailto:${s.email}`}>{s.email}</a> : <span className="muted">–</span>}
                     </td>
-                    <td>{r.hidden ? 'Masquée' : s.sample ? 'Contenu fourni' : isActive(r) ? 'Actif' : 'Inactif'}</td>
+                    <td>
+                      {r.hidden ? 'Masquée' : s.sample ? 'Contenu fourni' : isActive(r) ? 'Actif' : 'Inactif'}
+                      {toApprove(r) && <><br /><span className="warn">⏳ Fiche à valider</span></>}
+                    </td>
                     <td>{s.admin || s.sample ? '–' : r.completed}</td>
                     <td className="actions-cell">
                       {actions.length > 0 && <ActionMenu label={`Actions pour ${s.name} (${region.name})`} disabled={busy} actions={actions} />}

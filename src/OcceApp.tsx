@@ -4,6 +4,7 @@ import { openOcceSpace } from './lib/api'
 import { GameProvider, useGame } from './lib/game'
 import OcceLogo from './components/OcceLogo'
 import AllAccountsPage from './pages/AllAccountsPage'
+import ChangePasswordPage from './pages/ChangePasswordPage'
 import OcceLoginPage from './pages/OcceLoginPage'
 import SettingsPage from './pages/SettingsPage'
 
@@ -26,6 +27,7 @@ function OcceHeader() {
         <nav>
           <NavLink to="/comptes">Tous les comptes</NavLink>
           <NavLink to="/parametres">Paramètres</NavLink>
+          <NavLink to="/mot-de-passe">Mot de passe</NavLink>
           <span className="who">🛡️ {school.name}</span>
           <button className="btn ghost" onClick={() => { logout(); nav('/connexion') }}>Déconnexion</button>
         </nav>
@@ -64,6 +66,7 @@ export default function OcceApp() {
             <Route path="/connexion" element={<OcceLoginPage />} />
             <Route path="/comptes" element={<SuperAdminOnly><AllAccountsPage /></SuperAdminOnly>} />
             <Route path="/parametres" element={<SuperAdminOnly><SettingsPage /></SuperAdminOnly>} />
+            <Route path="/mot-de-passe" element={<SuperAdminOnly><ChangePasswordPage /></SuperAdminOnly>} />
             <Route path="*" element={<Navigate to="/comptes" replace />} />
           </Routes>
         </main>

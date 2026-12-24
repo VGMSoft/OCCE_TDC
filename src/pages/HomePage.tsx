@@ -69,7 +69,7 @@ export default function HomePage() {
           )
         })}
       </ul>
-      <p className="home-foot">Chaque espace a ses écoles, sa carte, sa langue et son équipe OCCE.</p>
+      <p className="home-foot">Chaque espace a ses écoles, sa carte, sa langue et son équipe OCCE.<br /><a href="#/mentions-legales">Mentions légales et données personnelles</a></p>
     </div>
   )
 }

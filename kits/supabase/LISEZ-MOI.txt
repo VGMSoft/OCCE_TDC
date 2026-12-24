@@ -1,0 +1,73 @@
+LE TOUR DES ÉCOLES – KIT DE DÉPLOIEMENT SUPABASE
+
+Contenu :
+   sql/                  base de données
+   site/                 code du site
+   construire.command    prépare le site pour un hébergement (Mac)
+
+VOTRE BASE EXISTE DÉJÀ ? Ne relancez pas 1_schema.sql. Exécutez
+sql/mise_a_jour_base.sql : il garde vos données, peut être relancé et finit par
+un tableau de contrôle.
+
+
+A. CRÉER LA BASE
+
+1. Créer un projet sur https://supabase.com, dans une région de l'Union
+   européenne.
+2. SQL Editor : coller et exécuter sql/1_schema.sql, en entier, une seule fois.
+3. Authentication > Users > Add user : créer votre compte, avec un mot de passe
+   solide.
+4. SQL Editor : mettre l'adresse de ce compte dans sql/2_super_admin.sql, puis
+   l'exécuter.
+5. SQL Editor : exécuter sql/3_verification.sql. Tout doit être « OK ».
+
+
+B. RÉGLER LES E-MAILS
+
+6. Authentication > URL Configuration : mettre l'adresse finale du site dans
+   Site URL et dans Redirect URLs.
+   Site actuel : https://vgmsoft.github.io/OCCE_TDC/
+7. Authentication > SMTP : configurer un serveur d'envoi (Brevo, détails dans
+   site/README.md). Sans lui, les écoles ne reçoivent ni confirmation ni lien de
+   mot de passe. Pour un simple essai, désactiver Confirm email dans
+   Sign In / Providers > Email.
+
+
+C. PUBLIER LE SITE – choisir une seule des deux méthodes
+
+Méthode 1, GitHub Pages (celle du site actuel)
+8.  Dépôt GitHub > Settings > Secrets and variables > Actions :
+       onglet Variables : SUPABASE_URL
+                          SUPABASE_PUBLISHABLE_KEY  (clé sb_publishable_…)
+       onglet Secrets   : MAPTILER_KEY
+9.  Actions > Déploiement GitHub Pages > Run workflow.
+Pour un nouveau dépôt : y déposer le contenu de site/, dossier caché .github
+compris, puis choisir Settings > Pages > Source : GitHub Actions.
+
+Méthode 2, autre hébergement
+8.  Installer Node.js, version LTS : https://nodejs.org
+9.  Mac : ouvrir Terminal, taper  bash  puis une espace, faire glisser
+    construire.command dans la fenêtre, appuyer sur Entrée et répondre aux
+    questions.
+10. Déposer le contenu du dossier site-a-publier sur l'hébergement, en HTTPS.
+
+Ne jamais mettre la clé secrète de Supabase (sb_secret_…) dans le site ni dans
+GitHub : elle ouvre toute la base.
+
+
+D. VÉRIFIER
+
+- Se connecter en super administrateur : accueil > Administration > Espace
+  administrateur.
+- Créer les administrateurs OCCE de chaque espace.
+- Inscrire deux écoles de test sur deux appareils, déposer une photo et valider
+  une fiche.
+
+
+FACULTATIF : ÉCOLES DÉMO DANS LA BASE
+
+sql/option_ajouter_ecoles_demo.sql ajoute 18 écoles démo avec leurs fiches validées et
+masque les exemples déjà fournis avec le site, pour éviter les doublons.
+Personne ne peut s'y connecter, sauf si vous mettez un mot de passe en haut du
+fichier. sql/option_retirer_ecoles_demo.sql les retire. À retirer avant
+l'ouverture aux vraies écoles.

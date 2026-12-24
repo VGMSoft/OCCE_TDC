@@ -1,5 +1,6 @@
 /** Mode partagé : requêtes vers Supabase. Les droits sont appliqués par la base (supabase/schema.sql). */
 import * as sb from './supabase'
+import { safeDocuments, safeQuiz } from './content'
 import type { Region, RegionId } from './regions'
 import { REQUIRED_DOCS, type Commune, type Progress, type QuizAttempt, type School, type Village, type VillageContent } from './types'
 
@@ -38,16 +39,19 @@ const adminToAccount = (r: AdminRow): Account => ({
   active: r.active, createdAt: r.created_at, admin: true, superAdmin: r.region_id === null,
 })
 
-const toVillage = (r: VillageRow, s: SchoolRow): Village => ({
-  id: VILLAGE_PREFIX + r.school_id, name: r.name, nameCo: r.name_regional, coords: [r.lng, r.lat], order: r.position,
-  authorSchool: s.name, ownerLogin: r.school_id, communeCode: s.commune_code ?? undefined, approved: r.approved,
-  documents: [
-    // une fiche neuve est vide en base : on propose les 5 documents attendus
-    ...REQUIRED_DOCS.filter((d) => !r.documents.some((x) => x.id === d.id)).map((d) => ({ ...d, title: '', paragraphs: [] })),
-    ...r.documents,
-  ],
-  quiz: r.quiz,
-})
+const toVillage = (row: VillageRow, s: SchoolRow): Village => {
+  const r = { ...row, documents: safeDocuments(row.documents), quiz: safeQuiz(row.quiz) }
+  return {
+    id: VILLAGE_PREFIX + r.school_id, name: r.name, nameCo: r.name_regional, coords: [r.lng, r.lat], order: r.position,
+    authorSchool: s.name, ownerLogin: r.school_id, communeCode: s.commune_code ?? undefined, approved: r.approved,
+    documents: [
+      // une fiche neuve est vide en base : on propose les 5 documents attendus
+      ...REQUIRED_DOCS.filter((d) => !r.documents.some((x) => x.id === d.id)).map((d) => ({ ...d, title: '', paragraphs: [] })),
+      ...r.documents,
+    ],
+    quiz: r.quiz,
+  }
+}
 
 const eq = (column: string, value: string) => `${column}=eq.${encodeURIComponent(value)}`
 const inRegion = (r?: Region) => (r ? eq('region_id', r.id) : '')
@@ -100,9 +104,8 @@ export const addAdmin = async (account_email: string, admin_name: string, region
 export async function deleteAccount({ login, admin }: School): Promise<void> {
   if (!admin) {
     // avant le compte : ensuite, plus rien n'indiquerait à qui sont ces fichiers
-    const [village] = await sb.select<VillageRow>('villages', eq('school_id', login))
-    const files = storedFiles(village?.documents ?? [])
-    if (files.length) await sb.removeFiles(files)
+    const files = await sb.listFiles(login)
+    if (files.length) await sb.removeFiles(files.map((f) => f.ref))
   }
   await sb.rpc('super_delete_account', { account: login })
 }
@@ -157,8 +160,8 @@ export const setVillageApproved = async (villageId: string, value: boolean) => {
   await sb.rpc('admin_set_approved', { school: villageId.slice(VILLAGE_PREFIX.length), value })
 }
 
-const storedFiles = (docs: Village['documents']) =>
-  docs
+const storedFiles = (docs: unknown) =>
+  safeDocuments(docs)
     .flatMap((d) => [...(d.images ?? []).map((i) => i.src), ...(d.files ?? []).map((f) => f.src), d.media?.src])
     .filter((s): s is string => !!s?.startsWith(sb.STORED))
 
@@ -172,6 +175,10 @@ export async function saveVillage(villageId: string, c: VillageContent): Promise
   // une photo retirée de la fiche est aussi effacée du serveur
   const kept = new Set(storedFiles(c.documents))
   const gone = storedFiles(before?.documents ?? []).filter((f) => !kept.has(f))
+  // et un fichier choisi puis jamais enregistré, au bout d'un jour : un autre appareil peut être en train de remplir la fiche
+  const dayAgo = Date.now() - 24 * 3600 * 1000
+  const all = await sb.listFiles(villageId.slice(VILLAGE_PREFIX.length)).catch(() => [])
+  for (const f of all) if (!kept.has(f.ref) && !gone.includes(f.ref) && f.created < dayAgo) gone.push(f.ref)
   if (gone.length) await sb.removeFiles(gone).catch(() => { throw new Error("Fiche enregistrée, mais un fichier retiré n'a pas pu être effacé du serveur.") })
 }
 

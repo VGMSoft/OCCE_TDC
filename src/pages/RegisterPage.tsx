@@ -76,6 +76,10 @@ export default function RegisterPage() {
           </select>
         </label>
         {f.role === 'auteur' && <p className="hint">📍 Votre village sera ajouté à la carte. Seul le compte de votre école pourra modifier sa fiche.</p>}
+        <p className="hint">
+          Le nom du référent et l'e-mail seront visibles des écoles inscrites dans cet espace, pour l'entraide.{' '}
+          <a href="#/mentions-legales">Données personnelles</a>
+        </p>
         {err && <p className="error" role="alert">{err}</p>}
         <button className="btn big">Obtenir mes codes d'accès</button>
       </form>

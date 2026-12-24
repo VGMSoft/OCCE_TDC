@@ -10,7 +10,7 @@
 import type { Commune, Progress, QuizAttempt, School, Village, VillageContent, VillageDocument } from './types'
 import { DOC_LABELS, REQUIRED_DOCS } from './types'
 import * as remote from './remote'
-import { REMOTE, signIn, signOut, signUp } from './supabase'
+import { REMOTE, changePassword, signIn, signOut, signUp } from './supabase'
 import { REGIONS, REGION_IDS, region, setActiveRegion, type Region, type RegionId } from './regions'
 
 export { REMOTE }
@@ -106,10 +106,18 @@ export async function getSettings(): Promise<Settings> {
   return REMOTE ? { showDemo: (await remote.getShowDemo(region())) ?? DEFAULT_SETTINGS.showDemo } : localSettings()
 }
 
-export async function setShowDemo(showDemo: boolean): Promise<void> {
-  await requireAdmin()
-  if (REMOTE) return remote.setShowDemo(region(), showDemo)
-  write(K_SETTINGS(), { ...localSettings(), showDemo })
+/** Sans `r`, l'espace en cours ; un autre espace est réservé au super administrateur. */
+export async function setShowDemo(showDemo: boolean, r?: Region): Promise<void> {
+  await (otherSpace(r) ? requireSuperAdmin() : requireAdmin())
+  if (REMOTE) return remote.setShowDemo(r ?? region(), showDemo)
+  write(K_SETTINGS(r), { ...localSettings(r), showDemo })
+}
+
+/** Espaces qui affichent les écoles démo, pour les paramètres du super administrateur. */
+export async function getDemoRegions(): Promise<RegionId[]> {
+  await requireSuperAdmin()
+  const shown = await Promise.all(REGION_IDS.map(async (id) => (REMOTE ? await remote.getShowDemo(REGIONS[id]) : localSettings(REGIONS[id]).showDemo)))
+  return REGION_IDS.filter((_, i) => shown[i] ?? DEFAULT_SETTINGS.showDemo)
 }
 
 /** Paramètres du site entier, réglés par le super administrateur. */
@@ -313,9 +321,9 @@ const slug = (s: string) =>
 function randomPassword(r: Region = region()): string {
   // mots simples + chiffres : facile à noter pour une classe
   const words = r.passwordWords
-  const n = crypto.getRandomValues(new Uint32Array(4))
+  const n = crypto.getRandomValues(new Uint32Array(5))
   const word = (i: number) => words[n[i] % words.length]
-  return `${word(0)}-${word(1)}-${word(2)}-${(n[3] % 9000) + 1000}`
+  return `${word(0)}-${word(1)}-${word(2)}-${word(3)}-${(n[4] % 900000) + 100000}`
 }
 
 export interface RegisterInput {
@@ -393,6 +401,17 @@ export async function login(loginName: string, password: string): Promise<School
   if (school?.active === false) throw new Error(INACTIVE)
   if (school) write(K_SESSION(), school.login)
   return school ?? null
+}
+
+/** Change le mot de passe du compte connecté. */
+export async function changeMyPassword(current: string, password: string): Promise<void> {
+  const me = await currentSchool()
+  if (!me || me.demo) throw new Error('Connectez-vous avec votre compte.')
+  if (REMOTE) return changePassword(me.email, current, password)
+  if (me.passwordHash !== (await sha256(`${me.login}:${current}`))) throw new Error('Le mot de passe actuel est incorrect.')
+  const passwordHash = await sha256(`${me.login}:${password}`)
+  if (me.superAdmin) write(K_SUPER, { ...me, passwordHash })
+  else write(K_SCHOOLS(), read<School[]>(K_SCHOOLS(), []).map((s) => (s.login === me.login ? { ...s, passwordHash } : s)))
 }
 
 export function logout() {

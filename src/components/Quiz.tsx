@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { shuffle } from '../lib/content'
 import type { QuizQuestion } from '../lib/types'
 
 interface Props {
@@ -15,6 +16,9 @@ export default function Quiz({ questions, onSubmit }: Props) {
   const [answers, setAnswers] = useState<(number | null)[]>(() => questions.map(() => null))
   const [result, setResult] = useState<number | null>(null)
   const [round, setRound] = useState(0)
+  // ordre d'affichage des choix, tiré à chaque essai : la place de la bonne réponse n'aide pas
+  const mix = () => questions.map((q) => shuffle(q.choices.map((_, j) => j)))
+  const [order, setOrder] = useState(mix)
 
   const complete = answers.every((a) => a !== null)
 
@@ -26,6 +30,7 @@ export default function Quiz({ questions, onSubmit }: Props) {
   const reset = () => {
     setAnswers(questions.map(() => null))
     setResult(null)
+    setOrder(mix())
     setRound((r) => r + 1)
   }
 
@@ -51,7 +56,7 @@ export default function Quiz({ questions, onSubmit }: Props) {
       {questions.map((q, i) => (
         <fieldset key={`${round}-${i}`}>
           <legend><span className="qn">{i + 1}</span> {q.question}</legend>
-          {q.choices.map((c, j) => (
+          {order[i].map((j) => (
             <label key={j} className={answers[i] === j ? 'chosen' : ''}>
               <input
                 type="radio"
@@ -59,7 +64,7 @@ export default function Quiz({ questions, onSubmit }: Props) {
                 checked={answers[i] === j}
                 onChange={() => setAnswers((a) => a.map((x, k) => (k === i ? j : x)))}
               />
-              {c}
+              {q.choices[j]}
             </label>
           ))}
         </fieldset>

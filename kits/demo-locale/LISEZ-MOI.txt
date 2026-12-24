@@ -1,0 +1,51 @@
+LE TOUR DES ÉCOLES – KIT DE DÉMO LOCALE
+
+Tout tourne sur l'ordinateur, sans Supabase. Les 18 villages d'exemple viennent
+des fichiers JSON du dossier site/public/data.
+
+
+DÉMARRER
+
+1. Installer Node.js, version LTS : https://nodejs.org (une seule fois).
+2. Lancer la démo :
+   - Mac : ouvrir l'application Terminal, taper  bash  puis une espace, faire
+     glisser le fichier demarrer.command dans la fenêtre et appuyer sur Entrée.
+     (Un double-clic peut être bloqué par macOS, car le fichier vient d'internet.)
+   - Windows : double-cliquer sur demarrer.bat.
+3. Coller la clé MapTiler si elle est demandée, ou appuyer sur Entrée.
+   Sans clé, il n'y a pas de fond de carte ni de punaises, mais la liste des
+   villages, les documents et les QCM fonctionnent.
+4. Le navigateur s'ouvre sur http://localhost:4173
+
+Faire le premier lancement avant le jour de la démo : il télécharge les
+composants du site et demande internet. Ensuite, internet ne sert plus que pour
+le fond de carte et la recherche de commune à l'inscription.
+
+Si la clé MapTiler est limitée à certains sites, ajouter localhost dans
+MapTiler Cloud > Account > Keys > Allowed HTTP origins.
+Pour changer de clé : supprimer le fichier caché site/.env et relancer.
+
+
+COMPTES DE DÉMO (mot de passe identique à l'identifiant)
+
+   demo             école, dans les trois espaces
+   admin_occe2A     administration Corse
+   admin_occe64     administration Pays basque
+   admin_occebzh    administration Bretagne
+   super_admin      administration globale (menu Administration de l'accueil)
+
+Ces mots de passe sont publics : le kit sert à montrer le site, pas à
+enregistrer de vraies écoles.
+
+
+REPARTIR DE ZÉRO
+
+Les comptes, fiches et progressions créés restent dans le navigateur utilisé.
+Pour une démo propre, ouvrir http://localhost:4173 dans une fenêtre de
+navigation privée, ou effacer les données du site localhost.
+
+
+MODIFIER LES VILLAGES
+
+Éditer les fichiers villages.json de site/public/data/corse, pays-basque et
+bretagne, puis relancer : le site est préparé de nouveau.

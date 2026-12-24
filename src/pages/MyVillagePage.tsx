@@ -5,6 +5,7 @@ import DocumentEditor from '../components/DocumentEditor'
 import FilePicker from '../components/FilePicker'
 import QuizEditor from '../components/QuizEditor'
 import { canEdit, createMyVillage, missingParts, saveVillage } from '../lib/api'
+import { advice } from '../lib/content'
 import { ATTACHMENTS, storeAttachments } from '../lib/files'
 import { useGame } from '../lib/game'
 import type { Commune, QuizQuestion, Village, VillageContent, VillageDocument } from '../lib/types'
@@ -95,6 +96,7 @@ function VillageEditor({ village }: { village: Village }) {
       documents: [...x.documents, { id: `autre-${Date.now()}`, kind: 'autre', title: '', lang: 'fr', paragraphs: [], ...content }],
     }))
   const missing = missingParts(clean(f))
+  const tips = advice(f.documents, region().language.code)
 
   return (
     <div className="page editor">
@@ -108,8 +110,16 @@ function VillageEditor({ village }: { village: Village }) {
         </div>
       ) : village.approved === false ? (
         <p className="notice">✅ Tout est rempli. Une fois enregistrée, la fiche sera visible des autres écoles dès que l'OCCE l'aura validée.</p>
+      ) : village.approved ? (
+        <p className="notice">✅ Fiche validée. Si vous la modifiez, elle sera masquée aux autres écoles jusqu'à une nouvelle validation par l'OCCE.</p>
       ) : (
         <p className="card success">✅ Tout est rempli : une fois enregistrée, la fiche est jouable.</p>
+      )}
+      {tips.length > 0 && (
+        <div className="hint">
+          Pour enrichir la fiche, le jeu propose aussi :
+          <ul>{tips.map((t) => <li key={t}>{t}</li>)}</ul>
+        </div>
       )}
 
       <form

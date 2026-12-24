@@ -31,6 +31,7 @@ export default function Header() {
             {!school.demo && !school.admin && <NavLink to="/ma-fiche">Ma fiche</NavLink>}
             <NavLink to="/tableau-de-bord">Tableau de bord</NavLink>
             <NavLink to="/a-propos">Le jeu</NavLink>
+            {!school.demo && <NavLink to="/mot-de-passe">Mot de passe</NavLink>}
             <span className="who" title={`Identifiant : ${REMOTE ? school.email : school.login}`}>
               {school.admin ? '🛡️' : '🏫'} {school.name}{!school.admin && <> · <b>{done}/{playable.length}</b> villages</>}
             </span>

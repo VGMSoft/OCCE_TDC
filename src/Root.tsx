@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import HomePage from './pages/HomePage'
 import OcceApp from './OcceApp'
 import RegionApp from './RegionApp'
+import PrivacyPage from './pages/PrivacyPage'
 import { REGIONS, isRegionId } from './lib/regions'
 
 /** Pages de l'espace Corse d'avant les espaces (#/connexion…) : redirigées vers #/corse/… */
@@ -24,6 +25,7 @@ export default function Root() {
   }, [])
 
   if (segment === 'occe') return <OcceApp />
+  if (segment === 'mentions-legales') return <PrivacyPage />
   if (isRegionId(segment)) return <RegionApp key={segment} region={REGIONS[segment]} />
   if (LEGACY.includes(segment)) {
     window.history.replaceState(null, '', `#/corse${window.location.hash.slice(1)}`)

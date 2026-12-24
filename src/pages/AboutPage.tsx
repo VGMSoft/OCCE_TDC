@@ -29,6 +29,7 @@ export default function AboutPage() {
       </ol>
       <p>Le tableau de bord permet de savoir qui a réussi quelle épreuve et de contacter les autres écoles pour s'entraider.</p>
       <p className="muted">Le jeu existe aussi pour d'autres territoires : <a href="#/">voir tous les espaces</a>.</p>
+      <p className="muted"><a href="#/mentions-legales">Mentions légales et données personnelles</a></p>
     </div>
   )
 }

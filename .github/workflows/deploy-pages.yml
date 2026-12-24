@@ -15,7 +15,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  verifier:
+    uses: ./.github/workflows/verifier.yml
+
   build:
+    needs: verifier
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -31,6 +35,8 @@ jobs:
           # Serveur partagé (onglet Variables) ; absent = version sans serveur
           VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+      # les kits à télécharger suivent toujours la version en ligne
+      - run: kits/construire.sh dist/kits
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

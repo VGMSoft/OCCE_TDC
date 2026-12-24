@@ -45,6 +45,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setSettings(await api.getSettings())
     setSchool(s)
     setProgress(await api.getProgress(s.login))
+    // le premier chargement avait peut-être échoué (réseau coupé)
+    setError('')
+    setReady(true)
     return s
   }, [])
 
