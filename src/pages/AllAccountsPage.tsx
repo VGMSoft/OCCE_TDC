@@ -4,7 +4,7 @@ import EmailForm from '../components/EmailForm'
 import Flag from '../components/Flag'
 import SchoolInfoForm from '../components/SchoolInfoForm'
 import {
-  REMOTE, createAdmin, createPassword, deleteAccount, getAllAccounts, missingParts, requestPasswordReset, sameSchool, setAccountEmail, setAdminActive, setSchoolInfo, setSchoolRights,
+  REMOTE, createAdmin, isDemoSchool, createPassword, deleteAccount, getAllAccounts, missingParts, requestPasswordReset, sameSchool, setAccountEmail, setAdminActive, setSchoolInfo, setSchoolRights,
   setVillageApproved,
   type AccountRow,
 } from '../lib/api'
@@ -21,7 +21,7 @@ const toApprove = ({ school: s, village }: AccountRow) =>
   REMOTE && !s.demo && s.active !== false && s.role === 'auteur' && !!village && !village.approved && !missingParts(village).length
 
 const typeLabel = ({ school: s }: AccountRow) =>
-  s.admin ? 'Admin OCCE' : s.demo ? 'École démo' : s.role === 'auteur' ? 'École auteur' : 'École lectrice'
+  s.admin ? 'Admin OCCE' : isDemoSchool(s) ? 'École démo' : s.role === 'auteur' ? 'École auteur' : 'École lectrice'
 
 /** Vue d'ensemble du super administrateur : tous les comptes, dans tous les espaces. */
 export default function AllAccountsPage() {
@@ -241,7 +241,7 @@ export default function AllAccountsPage() {
   /** Écoles d'un même espace portant le même nom dans la même commune (inscrites avant la règle d'unicité). */
   const twins = useMemo(() => {
     const set = new Set<string>()
-    const schools = (data ?? []).filter((r) => !r.school.admin && !r.school.demo)
+    const schools = (data ?? []).filter((r) => !r.school.admin && !isDemoSchool(r.school))
     for (const a of schools)
       for (const b of schools)
         if (a !== b && a.region.id === b.region.id && sameSchool(a.school, b.school)) set.add(`${a.region.id}:${a.school.login}`)
@@ -254,9 +254,9 @@ export default function AllAccountsPage() {
     tous: { label: 'Tous', test: () => true },
     'a-valider': { label: 'Fiches à valider', test: toApprove },
     admins: { label: 'Admins OCCE', test: (r) => !!r.school.admin },
-    auteurs: { label: 'Écoles auteurs', test: (r) => !r.school.admin && !r.school.demo && r.school.role === 'auteur' },
-    lectrices: { label: 'Écoles lectrices', test: (r) => !r.school.admin && !r.school.demo && r.school.role !== 'auteur' },
-    demo: { label: 'Écoles démo', test: (r) => !!r.school.demo },
+    auteurs: { label: 'Écoles auteurs', test: (r) => !r.school.admin && !isDemoSchool(r.school) && r.school.role === 'auteur' },
+    lectrices: { label: 'Écoles lectrices', test: (r) => !r.school.admin && !isDemoSchool(r.school) && r.school.role !== 'auteur' },
+    demo: { label: 'Écoles démo', test: (r) => isDemoSchool(r.school) },
     inactifs: { label: 'Inactifs', test: (r) => !isActive(r) },
     doublons: { label: 'Doublons possibles', test: (r) => twins.has(`${r.region.id}:${r.school.login}`) },
   }
@@ -367,7 +367,7 @@ export default function AllAccountsPage() {
                       <span className="sr-only">{region.name}</span>
                     </td>
                     <td className="fixed-col">
-                      <b>{s.name}</b> {s.demo && <span className="badge demo">Démo</span>}
+                      <b>{s.name}</b> {isDemoSchool(s) && <span className="badge demo">Démo</span>}
                       {!s.sample && !REMOTE && <><br /><code>{s.login}</code></>}
                       {twin && <><br /><span className="warn">⚠️ Même nom et même commune qu'une autre école</span></>}
                     </td>
