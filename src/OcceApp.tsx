@@ -2,7 +2,6 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { HashRouter, Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom'
 import { openOcceSpace } from './lib/api'
 import { GameProvider, useGame } from './lib/game'
-import { REGIONS, REGION_IDS } from './lib/regions'
 import OcceLogo from './components/OcceLogo'
 import AllAccountsPage from './pages/AllAccountsPage'
 import OcceLoginPage from './pages/OcceLoginPage'
@@ -27,9 +26,6 @@ function OcceHeader() {
         <nav>
           <NavLink to="/comptes">Tous les comptes</NavLink>
           <NavLink to="/parametres">Paramètres</NavLink>
-          {REGION_IDS.map((id) => (
-            <a key={id} href={`#/${id}/admin`} title={`Administration ${REGIONS[id].occe}`}>{REGIONS[id].name}</a>
-          ))}
           <span className="who">🛡️ {school.name}</span>
           <button className="btn ghost" onClick={() => { logout(); nav('/connexion') }}>Déconnexion</button>
         </nav>
