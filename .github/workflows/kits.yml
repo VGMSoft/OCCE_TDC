@@ -29,6 +29,7 @@ jobs:
         include:
           - { os: windows-latest, ext: bat }
           - { os: macos-latest, ext: command }
+          - { os: macos-15-intel, ext: command }
           - { os: ubuntu-latest, ext: sh }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
