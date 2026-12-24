@@ -1,20 +1,30 @@
 -- Le tour des écoles (OCCE) : 18 écoles démo (6 par espace), avec leur fiche complète et leur QCM.
 -- À exécuter dans Supabase → SQL Editor, après 1_mise_a_jour_base.sql. Relançable : une école démo déjà présente est laissée telle quelle.
 -- Pour tout retirer : 3_retirer_ecoles_demo.sql
+--
+-- Tout tient dans un seul bloc (sans table temporaire ni begin/commit) : l'éditeur SQL de Supabase
+-- n'exécute pas toujours les instructions d'un script dans la même session. Le bloc est atomique :
+-- en cas d'erreur, rien n'est créé.
 
-begin;
+do $$
+declare
+  -- Mot de passe commun aux 18 écoles démo. Vide : personne ne peut s'y connecter.
+  -- Pour s'y connecter (ex. ajaccio@demo.example), mettre ici un mot de passe d'au moins 12 caractères,
+  -- et ne pas enregistrer ce fichier ainsi modifié dans le dépôt, qui est public.
+  mdp text := '';
 
--- Mot de passe commun aux 18 écoles démo. Vide : personne ne peut s'y connecter.
--- Pour s'y connecter (ex. ajaccio@demo.example), mettre ici un mot de passe d'au moins 12 caractères,
--- et ne pas enregistrer ce fichier ainsi modifié dans le dépôt, qui est public.
-create temp table demo_options on commit drop as select ''::text as mot_de_passe;
+  e record;
+  hash text := '';
+  compte uuid;
+  adresse text;
+begin
+  if mdp <> '' then
+    if length(mdp) < 12 then raise exception 'Mot de passe démo trop court : 12 caractères au moins'; end if;
+    hash := extensions.crypt(mdp, extensions.gen_salt('bf', 10));
+  end if;
 
-create temp table demo_ecoles (
-  rang integer, espace text, cle text, ecole text, commune text, nom_regional text, code_insee text,
-  lng float8, lat float8, documents jsonb, quiz jsonb
-) on commit drop;
-
-insert into demo_ecoles values
+  for e in
+    select * from (values
 -- Ajaccio
 (1, 'corse', 'ajaccio', 'École d''Ajaccio (démo)', 'Ajaccio', 'Aiacciu', '2A004', 8.7386, 41.9192,
  $json$[{"id": "histoire", "kind": "histoire", "title": "Une ville fondée par les Génois", "lang": "fr", "paragraphs": ["La ville d'Ajaccio a été fondée en 1492 par les Génois, qui dirigeaient alors la Corse. Ils ont construit une citadelle pour protéger le port.", "Napoléon Bonaparte est né à Ajaccio le 15 août 1769. Sa maison natale, la Maison Bonaparte, est aujourd'hui un musée.", "Ajaccio est aujourd'hui la préfecture de la Corse-du-Sud."]}, {"id": "geographie", "kind": "geographie", "title": "Au bord du golfe", "lang": "fr", "paragraphs": ["Ajaccio est située sur la côte ouest de la Corse, au fond d'un grand golfe : le golfe d'Ajaccio.", "Au bout de la route des Sanguinaires, on aperçoit un petit archipel d'îles rouges au coucher du soleil : les îles Sanguinaires.", "C'est la ville la plus peuplée de Corse."]}, {"id": "ecole", "kind": "ecole", "title": "Notre école à Ajaccio", "lang": "fr", "paragraphs": ["Ce document sera écrit par les élèves de l'école auteur de Ajaccio.", "Ils y présenteront leur école : le nombre de classes et d'élèves, les bâtiments, la cour, la cantine, les projets de l'année, ce qu'ils aiment apprendre…", "Ajoutez des photos ou des dessins réalisés en classe !"]}, {"id": "particularite", "kind": "particularite", "title": "La Maison Bonaparte", "lang": "fr", "paragraphs": ["Au cœur de la vieille ville se trouve la maison où est né Napoléon Bonaparte.", "On peut y visiter les pièces où vivait la famille Bonaparte et découvrir des objets de l'époque."]}, {"id": "lingua", "kind": "langue-corse", "title": "Aiacciu, in lingua corsa", "lang": "co", "paragraphs": ["Écoute le document enregistré par les élèves, puis lis le texte."], "media": {"type": "audio", "transcript": "Aiacciu hè u capilocu di a Corsica di u Sudu. A cità hè nant'à u golfu. Napulione Bonaparte hè natu quì in u 1769.", "translation": "Ajaccio est le chef-lieu de la Corse-du-Sud. La ville est sur le golfe. Napoléon Bonaparte est né ici en 1769."}}]$json$,
@@ -86,22 +96,10 @@ insert into demo_ecoles values
 -- Carnac
 (18, 'bretagne', 'carnac', 'École de Carnac (démo)', 'Carnac', 'Karnag', '56034', -3.0786, 47.5843,
  $json$[{"id": "histoire", "kind": "histoire", "title": "Des milliers de menhirs", "lang": "fr", "paragraphs": ["À Carnac, près de 3 000 menhirs ont été dressés il y a plus de 6 000 ans, pendant le Néolithique.", "Ils forment de longues files de pierres appelées « alignements ». On ne sait pas encore exactement à quoi ils servaient."]}, {"id": "geographie", "kind": "geographie", "title": "Au bord de la baie de Quiberon", "lang": "fr", "paragraphs": ["Carnac se trouve dans le Morbihan, au sud de la Bretagne, au bord de l'océan Atlantique.", "La commune a un bourg à l'intérieur des terres et une station balnéaire avec de grandes plages, Carnac-Plage."]}, {"id": "ecole", "kind": "ecole", "title": "Notre école à Carnac", "lang": "fr", "paragraphs": ["Ce document sera écrit par les élèves de l'école auteur de Carnac.", "Ils y présenteront leur école : le nombre de classes et d'élèves, les bâtiments, la cour, la cantine, les projets de l'année, ce qu'ils aiment apprendre…", "Ajoutez des photos ou des dessins réalisés en classe !"]}, {"id": "particularite", "kind": "particularite", "title": "Le tumulus Saint-Michel", "lang": "fr", "paragraphs": ["Le tumulus Saint-Michel est une immense colline construite par les hommes de la Préhistoire pour abriter des tombes.", "Une petite chapelle a été bâtie à son sommet, d'où l'on voit toute la baie."]}, {"id": "lingua", "kind": "langue-corse", "title": "Karnag, e brezhoneg", "lang": "br", "paragraphs": ["Écoute le document enregistré par les élèves, puis lis le texte."], "media": {"type": "audio", "transcript": "E Karnag ez eus mil ha mil a vein-hir. Kozh-kozh int.", "translation": "À Carnac, il y a des milliers de menhirs. Ils sont très très vieux."}}]$json$,
- $json$[{"question": "Combien de menhirs environ ont été dressés à Carnac ?", "choices": ["30", "300", "3 000", "3 millions"], "answer": 2}, {"question": "Comment appelle-t-on les longues files de menhirs ?", "choices": ["Des alignements", "Des remparts", "Des allées couvertes", "Des cercles"], "answer": 0}, {"question": "Dans quel département se trouve Carnac ?", "choices": ["Le Finistère", "Le Morbihan", "Les Côtes-d'Armor", "L'Ille-et-Vilaine"], "answer": 1}, {"question": "Comment dit-on « menhirs » en breton ?", "choices": ["Mein-hir", "Kêr", "Mor", "Avel"], "answer": 0}]$json$);
-
-do $$
-declare
-  e record;
-  mdp text := (select mot_de_passe from demo_options);
-  hash text := '';
-  compte uuid;
-  adresse text;
-begin
-  if mdp <> '' then
-    if length(mdp) < 12 then raise exception 'Mot de passe démo trop court : 12 caractères au moins'; end if;
-    hash := extensions.crypt(mdp, extensions.gen_salt('bf', 10));
-  end if;
-
-  for e in select * from demo_ecoles order by rang loop
+ $json$[{"question": "Combien de menhirs environ ont été dressés à Carnac ?", "choices": ["30", "300", "3 000", "3 millions"], "answer": 2}, {"question": "Comment appelle-t-on les longues files de menhirs ?", "choices": ["Des alignements", "Des remparts", "Des allées couvertes", "Des cercles"], "answer": 0}, {"question": "Dans quel département se trouve Carnac ?", "choices": ["Le Finistère", "Le Morbihan", "Les Côtes-d'Armor", "L'Ille-et-Vilaine"], "answer": 1}, {"question": "Comment dit-on « menhirs » en breton ?", "choices": ["Mein-hir", "Kêr", "Mor", "Avel"], "answer": 0}]$json$)
+    ) as d(rang, espace, cle, ecole, commune, nom_regional, code_insee, lng, lat, documents, quiz)
+    order by rang
+  loop
     adresse := e.cle || '@demo.example';  -- domaine réservé : aucun e-mail ne peut partir vers une vraie personne
     continue when exists (select 1 from auth.users where email = adresse);
     compte := gen_random_uuid();
@@ -130,17 +128,15 @@ begin
     );
 
     update public.villages
-    set name_regional = e.nom_regional, documents = e.documents, quiz = e.quiz, approved = true
+    set name_regional = e.nom_regional, documents = e.documents::jsonb, quiz = e.quiz::jsonb, approved = true
     where school_id = compte;
   end loop;
+
+  -- Le site contient déjà ces 18 villages en exemples : on masque ces exemples,
+  -- sinon chaque village apparaîtrait deux fois sur la carte.
+  update public.regions set show_demo_schools = false;
 end;
 $$;
-
--- Le site contient déjà ces 18 villages en exemples : on masque ces exemples,
--- sinon chaque village apparaîtrait deux fois sur la carte.
-update public.regions set show_demo_schools = false;
-
-commit;
 
 -- Contrôle : 6 écoles et 6 fiches validées par espace.
 select s.region_id as espace, count(*) as ecoles, count(*) filter (where v.approved) as fiches_validees
