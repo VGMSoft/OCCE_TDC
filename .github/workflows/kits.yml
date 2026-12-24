@@ -47,7 +47,13 @@ jobs:
           name: kits
           path: zips
       # un dossier avec espace et accent, comme sur un vrai ordinateur
-      - run: mkdir "Mes écoles" && cd "Mes écoles" && unzip -q ../zips/kit-supabase.zip && unzip -q ../zips/kit-demo-locale.zip
+      - name: Décompresser
+        run: |
+          mkdir "Mes écoles" && cd "Mes écoles"
+          for zip in ../zips/*.zip; do
+            # Windows : pas de unzip, mais son propre tar lit les zips
+            if [ "$EXT" = bat ]; then /c/Windows/System32/tar.exe -xf "$zip"; else unzip -q "$zip"; fi
+          done
       - run: test -s "Mes écoles/kit-supabase/LISEZ-MOI.pdf" && test -s "Mes écoles/kit-demo-locale/LISEZ-MOI.pdf"
       - name: Kit Supabase
         run: |
