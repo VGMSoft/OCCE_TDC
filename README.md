@@ -207,7 +207,8 @@ Un seul projet Supabase sert tous les espaces.
 1. Créer un projet sur [supabase.com](https://supabase.com), dans une région de l'Union européenne.
 2. **SQL Editor** : coller et exécuter [`supabase/schema.sql`](supabase/schema.sql), en entier et une
    seule fois.
-3. **Authentication → SMTP** : configurer un serveur d'envoi. Le service intégré n'écrit qu'aux membres
+3. **Authentication → SMTP** : configurer un serveur d'envoi, **Brevo** (voir
+   [Envoi des e-mails](#envoi-des-e-mails-brevo)). Le service intégré n'écrit qu'aux membres
    du projet Supabase : sans SMTP, pas de lien de mot de passe, et il faut désactiver *Confirm email*
    (*Sign In / Providers → Email*) pour que les écoles puissent s'inscrire.
 4. **Authentication → URL Configuration** : mettre `https://vgmsoft.github.io/OCCE_TDC/` dans *Site URL*
@@ -226,6 +227,26 @@ Un seul projet Supabase sert tous les espaces.
 8. Vérifier avec deux écoles de test, sur deux appareils.
 
 Les comptes et fiches créés auparavant dans un navigateur ne sont pas transférés.
+
+### Envoi des e-mails (Brevo)
+
+Le serveur SMTP cible est [Brevo](https://www.brevo.com) (offre gratuite : 300 e-mails par jour). Il n'est
+pas encore configuré.
+
+**Prérequis : un compte Brevo ouvert avec une adresse organisationnelle de l'OCCE**, et non une adresse
+personnelle (Gmail, Orange, Outlook…). Cette adresse sert aussi d'expéditeur. La personne qui gère le nom de
+domaine de l'OCCE doit ajouter les enregistrements DNS fournis par Brevo, pour limiter le risque de spam.
+
+| Réglage SMTP dans Supabase | Valeur |
+| --- | --- |
+| Serveur | `smtp-relay.brevo.com` |
+| Port | `587` |
+| Identifiant | celui affiché par Brevo sur sa page SMTP |
+| Mot de passe | une clé SMTP créée dans Brevo |
+| Expéditeur | l'adresse de l'OCCE validée dans Brevo |
+
+La clé SMTP est secrète : elle se colle uniquement dans Supabase, jamais dans le dépôt ni dans les variables
+GitHub.
 
 ### Schéma de la base
 
