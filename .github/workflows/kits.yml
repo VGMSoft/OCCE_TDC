@@ -1,0 +1,67 @@
+name: Essai des kits (Windows, Mac, Linux)
+
+# Séparé du déploiement : le site part en ligne sans attendre ces essais.
+on:
+  push:
+    paths: ['kits/**', 'package*.json', 'vite.config.ts', '.github/workflows/kits.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  assembler:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: kits/construire.sh "$RUNNER_TEMP/kits"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kits
+          path: ${{ runner.temp }}/kits
+          retention-days: 1
+
+  essayer:
+    needs: assembler
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, ext: bat }
+          - { os: macos-latest, ext: command }
+          - { os: ubuntu-latest, ext: sh }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    env:
+      BROWSER: none
+      EXT: ${{ matrix.ext }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: kits
+          path: zips
+      # un dossier avec espace et accent, comme sur un vrai ordinateur
+      - run: mkdir "Mes écoles" && cd "Mes écoles" && unzip -q ../zips/kit-supabase.zip && unzip -q ../zips/kit-demo-locale.zip
+      - name: Kit Supabase
+        run: |
+          cd "Mes écoles/kit-supabase"
+          printf 'https://essai.supabase.co/\nsb_publishable_essai\n\n' > ../reponses
+          if [ "$EXT" = bat ]; then cmd //c construire.bat < ../reponses; else "./construire.$EXT" < ../reponses; fi
+          test -f site-a-publier/index.html
+          grep -rq 'https://essai.supabase.co' site-a-publier/assets
+      - name: Kit démo locale
+        run: |
+          cd "Mes écoles/kit-demo-locale"
+          echo > ../reponses
+          if [ "$EXT" = bat ]; then cmd //c demarrer.bat < ../reponses & else "./demarrer.$EXT" < ../reponses & fi
+          for _ in $(seq 60); do
+            if curl -fs http://localhost:4173/ | grep -q '<div id="root"'; then echo "Démo en ligne"; exit 0; fi
+            sleep 3
+          done
+          echo "La démo ne répond pas" >&2; exit 1

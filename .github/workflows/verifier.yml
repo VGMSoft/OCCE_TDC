@@ -22,7 +22,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - run: bash -n kits/*/*.command && kits/construire.sh "$RUNNER_TEMP/kits"
+      - run: bash -n kits/*/*.sh && kits/construire.sh "$RUNNER_TEMP/kits"
 
   base:
     runs-on: ubuntu-latest

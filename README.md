@@ -66,7 +66,7 @@ Comptes fournis en mode navigateur, avec un mot de passe identique à l'identifi
 
 ```bash
 npm install
-cp .env.example .env   # puis renseigner VITE_MAPTILER_KEY
+cp .env.example .env   # puis renseigner VITE_MAPTILER_KEY (Windows, invite de commandes : copy)
 npm run dev            # http://localhost:5173
 npm run build          # build statique dans dist/
 ```
@@ -96,6 +96,8 @@ des URL en `#/…`, aucune configuration serveur n'est nécessaire.
 
 Deux kits prêts à l'emploi, avec leur mode d'emploi (`LISEZ-MOI.txt`). Ils sont reconstruits à chaque
 déploiement par [`kits/construire.sh`](kits/construire.sh) : ils correspondent toujours au site en ligne.
+Ils fonctionnent sous **Windows** (`.bat`), **Mac** (`.command`) et **Linux** (`.sh`) : ces lanceurs appellent tous
+[`kits/kit.mjs`](kits/kit.mjs), le seul fichier à modifier. Le workflow `kits.yml` les essaie sur les trois systèmes.
 
 - **Démo locale** : le site sur un ordinateur, avec les villages d'exemple (JSON), sans serveur.
   Demande Node.js. **[Télécharger kit-demo-locale.zip](https://vgmsoft.github.io/OCCE_TDC/kits/kit-demo-locale.zip)**
