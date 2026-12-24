@@ -92,6 +92,18 @@ des URL en `#/…`, aucune configuration serveur n'est nécessaire.
 > carte). Pensez à la restreindre aux domaines autorisés dans
 > *MapTiler Cloud → Account → Keys → Allowed HTTP origins*.
 
+## Kits de déploiement
+
+Deux kits prêts à l'emploi, avec leur mode d'emploi (`LISEZ-MOI.txt`). Version du site : 24 décembre 2026.
+
+- **Démo locale** : le site sur un ordinateur, avec les villages d'exemple (JSON), sans serveur.
+  Demande Node.js. **[Télécharger kit-demo-locale.zip](https://github.com/VGMSoft/OCCE_TDC/raw/main/kits/kit-demo-locale.zip)**
+- **Supabase** : la mise en service partagée entre écoles, avec les scripts SQL (création, mise à jour,
+  contrôle, écoles démo en option) et le site à publier.
+  **[Télécharger kit-supabase.zip](https://github.com/VGMSoft/OCCE_TDC/raw/main/kits/kit-supabase.zip)**
+
+Les kits sont des copies figées : ils ne suivent pas les modifications suivantes du dépôt.
+
 ## La fiche d'une école auteur
 
 - À l'inscription, la commune est vérifiée dans le référentiel officiel
@@ -206,11 +218,15 @@ src/
   pages/              une page par écran
 public/data/<espace>/ villages fournis avec le site
 supabase/schema.sql   base du mode partagé : tables, droits, fichiers
+kits/                 kits de déploiement à télécharger (démo locale, Supabase)
 ```
 
 ## Installer le serveur partagé (Supabase)
 
 Un seul projet Supabase sert tous les espaces.
+
+Pour une base **déjà créée**, ne pas relancer `schema.sql` : utiliser les scripts de mise à jour du
+[kit Supabase](#kits-de-déploiement), dossier `sql/`.
 
 1. Créer un projet sur [supabase.com](https://supabase.com), dans une région de l'Union européenne.
 2. **SQL Editor** : coller et exécuter [`supabase/schema.sql`](supabase/schema.sql), en entier et une
