@@ -19,6 +19,8 @@ create table public.regions (
   north double precision not null,
   -- paramètre réglé par l'OCCE dans la page Administration
   show_demo_schools boolean not null default true,
+  -- villages d'exemple fournis avec le site que le super administrateur a retirés de cet espace
+  removed_demo_villages text[] not null default '{}',
   -- réglé par le super administrateur : espace proposé sur la page d'accueil
   visible boolean not null default true
 );
@@ -426,7 +428,7 @@ grant select on public.regions, public.admins, public.schools, public.villages, 
   public.quiz_attempts, public.school_results to authenticated;
 grant select (id, visible) on public.regions to anon;
 -- droits par colonne : une école ne peut ni valider sa fiche, ni dater elle-même ses résultats
-grant update (show_demo_schools) on public.regions to authenticated;
+grant update (show_demo_schools, removed_demo_villages) on public.regions to authenticated;
 grant update (name, name_regional, lng, lat, documents, quiz) on public.villages to authenticated;
 grant insert (school_id, village_id, document_id) on public.document_reads to authenticated;
 grant insert (school_id, village_id, score, total) on public.quiz_attempts to authenticated;

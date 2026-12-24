@@ -38,13 +38,13 @@ export function openOcceSpace() {
  * d'administration. Elles ne sont pas enregistrées et on ne peut pas s'y connecter.
  */
 async function sampleRows(r: Region = region()): Promise<{ school: School; village: Village }[]> {
-  const villages = await getStaticVillages(r).catch(() => [] as Village[])
+  const [villages, removed] = await Promise.all([getStaticVillages(r).catch(() => [] as Village[]), removedDemo(r)])
   return villages
-    .filter((v) => v.demo)
+    .filter((v) => v.demo && !removed.includes(v.id))
     .map((v) => ({
       village: v,
       school: {
-        login: `exemple-${v.id}`,
+        login: `${SAMPLE_PREFIX}${v.id}`,
         name: v.authorSchool.replace(/\s*\(contenu d'exemple\)\s*$/i, ''),
         commune: v.name,
         teacher: '',
@@ -120,6 +120,45 @@ export async function setShowDemo(showDemo: boolean, r?: Region): Promise<void> 
   write(K_SETTINGS(r), { ...localSettings(r), showDemo })
 }
 
+/* Écoles démo fournies avec le site, retirées d'un espace par le super administrateur. */
+
+const SAMPLE_PREFIX = 'exemple-'
+const K_REMOVED_DEMO = (r?: Region) => key('removed-demo-villages', r)
+
+/** Identifiants des villages d'exemple retirés de cet espace. */
+async function removedDemo(r: Region): Promise<string[]> {
+  if (REMOTE) return remote.getRemovedDemo(r).catch(() => [])
+  return read<string[]>(K_REMOVED_DEMO(r), [])
+}
+
+async function setRemovedDemo(r: Region, ids: string[]): Promise<void> {
+  if (REMOTE) return remote.setRemovedDemo(r, ids)
+  write(K_REMOVED_DEMO(r), ids)
+}
+
+/** Nombre d'écoles démo retirées de chaque espace (exemples du site, et en mode navigateur le compte « demo »). */
+export async function getRemovedDemoCounts(): Promise<Record<RegionId, number>> {
+  await requireSuperAdmin()
+  const counts = await Promise.all(
+    REGION_IDS.map(async (id) => {
+      const r = REGIONS[id]
+      const demoAccount = !REMOTE && read<string[]>(K_REMOVED(r), []).includes('demo') ? 1 : 0
+      return (await removedDemo(r)).length + demoAccount
+    }),
+  )
+  return Object.fromEntries(REGION_IDS.map((id, i) => [id, counts[i]])) as Record<RegionId, number>
+}
+
+/** Rétablit les écoles démo retirées d'un espace. */
+export async function restoreRemovedDemo(r: Region): Promise<void> {
+  await requireSuperAdmin()
+  await setRemovedDemo(r, [])
+  if (!REMOTE) {
+    write(K_REMOVED(r), read<string[]>(K_REMOVED(r), []).filter((x) => x !== 'demo'))
+    await ensureBuiltInAccounts(r)
+  }
+}
+
 /** Espaces qui affichent les écoles démo, pour les paramètres du super administrateur. */
 export async function getDemoRegions(): Promise<RegionId[]> {
   await requireSuperAdmin()
@@ -173,7 +212,8 @@ function getStaticVillages(r: Region = region()): Promise<Village[]> {
 /** Villages fournis avec le site + fiches créées par les écoles auteurs. */
 export async function getVillages(): Promise<Village[]> {
   const [schoolVillages, { showDemo }] = await Promise.all([REMOTE ? remote.getVillages(region()) : localVillages(), getSettings()])
-  const provided = (await getStaticVillages()).filter((v) => showDemo || !v.demo)
+  const removed = await removedDemo(region())
+  const provided = (await getStaticVillages()).filter((v) => (showDemo || !v.demo) && !removed.includes(v.id))
   return [...provided, ...schoolVillages].sort((a, b) => a.order - b.order)
 }
 
@@ -582,11 +622,20 @@ export async function setSchoolInfo(target: School, info: { name: string; teache
 /** Supprime définitivement un compte, avec sa fiche, ses fichiers et sa progression. Réservé au super administrateur. */
 export async function deleteAccount(target: School, r?: Region): Promise<void> {
   await requireSuperAdmin()
-  if (REMOTE) return remote.deleteAccount(target)
   const space = r ?? region()
+  // école démo fournie avec le site : ce n'est pas un compte, on la retire de l'espace (rétablissable dans Paramètres)
+  if (target.sample) {
+    const id = target.login.slice(SAMPLE_PREFIX.length)
+    const removed = await removedDemo(space)
+    if (!removed.includes(id)) await setRemovedDemo(space, [...removed, id])
+    return
+  }
+  if (REMOTE) return remote.deleteAccount(target)
   const schools = read<School[]>(K_SCHOOLS(space), [])
   if (!schools.some((s) => isTarget(s, target))) throw new Error('Compte introuvable.')
-  if (target.login === space.adminLogin) write(K_REMOVED(space), [...read<string[]>(K_REMOVED(space), []), space.adminLogin])
+  // un compte intégré supprimé ne doit pas être recréé au prochain chargement
+  if (target.login === space.adminLogin || (target.demo && target.login === 'demo'))
+    write(K_REMOVED(space), [...read<string[]>(K_REMOVED(space), []), target.login])
   write(K_SCHOOLS(space), schools.filter((s) => !isTarget(s, target)))
   write(K_VILLAGES(space), read<Village[]>(K_VILLAGES(space), []).filter((v) => v.ownerLogin !== target.login))
   localStorage.removeItem(kProgress(target.login, space))

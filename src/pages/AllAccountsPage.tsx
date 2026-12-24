@@ -99,7 +99,9 @@ export default function AllAccountsPage() {
   }
 
   /** Les actions du menu « … » groupé, limitées aux comptes concernés par chacune. */
-  const bulkActions = (rows: AccountRow[]) => {
+  const bulkActions = (all: AccountRow[]) => {
+    // les écoles démo fournies avec le site ne se modifient pas : seule la suppression les concerne
+    const rows = all.filter((r) => !r.school.demo)
     const schools = rows.filter((r) => !r.school.admin)
     const ask = (question: string) => window.confirm(question)
     const count = (list: AccountRow[]) => `${list.length} compte${list.length > 1 ? 's' : ''}`
@@ -159,12 +161,17 @@ export default function AllAccountsPage() {
           })
         },
       })
+    const demos = all.length - rows.length
     list.push({
-      label: `Supprimer (${rows.length})`,
+      label: `Supprimer (${all.length})`,
       danger: true,
       onSelect: () => {
-        if (!ask(`Supprimer définitivement ${count(rows)}, avec leur fiche et leur progression ? C'est irréversible : pour un retrait temporaire, désactivez-les plutôt.`)) return
-        runBulk(rows, 'Supprimés', ({ school: s, region: r }) => deleteAccount(s, r))
+        const parts = [
+          rows.length ? `${count(rows)} définitivement, avec ${rows.length > 1 ? 'leur fiche et leur progression' : 'sa fiche et sa progression'} (irréversible : pour un retrait temporaire, ${rows.length > 1 ? 'désactivez-les' : 'désactivez-le'} plutôt)` : '',
+          demos ? `${demos} école${demos > 1 ? 's' : ''} démo, rétablissable${demos > 1 ? 's' : ''} dans Paramètres` : '',
+        ].filter(Boolean)
+        if (!ask(`Supprimer ${parts.join(', et ')} ?`)) return
+        runBulk(all, 'Supprimés', ({ school: s, region: r }) => deleteAccount(s, r))
       },
     })
     return list
@@ -179,7 +186,18 @@ export default function AllAccountsPage() {
     const openSpace = { label: `Ouvrir l'espace ${r.name}`, onSelect: goTo('/admin') }
     // la fiche d'une école démo masquée n'est pas consultable dans son espace
     const sheet = row.village && !row.hidden ? [{ label: 'Voir la fiche', onSelect: goTo(`/village/${row.village.id}`) }] : []
-    if (s.demo) return sheet
+    if (s.demo)
+      return [...sheet, {
+        label: "Supprimer l'école démo",
+        danger: true,
+        onSelect: () => {
+          if (!window.confirm(`Supprimer l'école démo ${who} ? Son village disparaît de la carte de l'espace. Vous pourrez la rétablir dans Paramètres.`)) return
+          run(id, async () => {
+            await deleteAccount(s, r)
+            return `${s.name} supprimée.`
+          })
+        },
+      }]
     const password = {
       label: REMOTE ? 'Envoyer un lien de mot de passe' : 'Nouveau mot de passe',
       onSelect: () => {
@@ -267,10 +285,9 @@ export default function AllAccountsPage() {
     .filter((r) => plain(`${r.school.name} ${r.school.login} ${r.school.commune} ${r.school.teacher} ${r.school.email}`).includes(plain(search.trim())))
     .sort((a, b) => REGION_IDS.indexOf(a.region.id) - REGION_IDS.indexOf(b.region.id) || Number(!!b.school.admin) - Number(!!a.school.admin) || a.school.name.localeCompare(b.school.name, 'fr'))
 
-  /** Les écoles démo ne se modifient pas : elles ne se cochent pas. */
-  const selectable = (r: AccountRow) => !r.school.demo && !r.school.sample
   const rowId = (r: AccountRow) => `${r.region.id}:${r.school.login}`
-  const choosable = shown.filter(selectable)
+  // tous les comptes se cochent ; pour les écoles démo du site, seule la suppression s'applique
+  const choosable = shown
   // seuls les comptes cochés encore visibles avec les filtres en cours sont concernés
   const picked = choosable.filter((r) => selected.has(rowId(r)))
   const allPicked = choosable.length > 0 && picked.length === choosable.length
@@ -356,11 +373,9 @@ export default function AllAccountsPage() {
                 const actions = actionsFor(r, id)
                 return (
                   <Fragment key={id}>
-                  <tr className={`${isActive(r) ? '' : 'inactive'} ${open ? 'has-detail' : ''} ${selected.has(id) && selectable(r) ? 'picked' : ''}`}>
+                  <tr className={`${isActive(r) ? '' : 'inactive'} ${open ? 'has-detail' : ''} ${selected.has(id) ? 'picked' : ''}`}>
                     <td className="check-cell">
-                      {selectable(r) && (
-                        <input type="checkbox" aria-label={`Sélectionner ${s.name} (${region.name})`} checked={selected.has(id)} disabled={busy} onChange={(e) => toggle(id, e.target.checked)} />
-                      )}
+                      <input type="checkbox" aria-label={`Sélectionner ${s.name} (${region.name})`} checked={selected.has(id)} disabled={busy} onChange={(e) => toggle(id, e.target.checked)} />
                     </td>
                     <td className="space-cell" title={region.name}>
                       <Flag region={region.id} className="mini-flag" />

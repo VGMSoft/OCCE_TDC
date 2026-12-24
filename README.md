@@ -146,8 +146,12 @@ Il se connecte par le menu « Administration » de l'accueil et gère **tous les
 Des **cases à cocher** en tête de ligne permettent d'agir sur plusieurs comptes à la fois, par le menu
 « … » de la barre de sélection : réactiver, désactiver, passer en école auteur ou lectrice, valider les
 fiches, nouveaux mots de passe (ou liens de mot de passe avec Supabase), supprimer. Chaque action ne
-s'applique qu'aux comptes concernés, et un bilan s'affiche au-dessus du tableau. Les écoles démo ne se
-cochent pas.
+s'applique qu'aux comptes concernés, et un bilan s'affiche au-dessus du tableau.
+
+Les **écoles démo** fournies avec le site se suppriment aussi, une par une (menu « … ») ou en masse : leur
+village disparaît de la carte de l'espace. Elles se rétablissent dans **Paramètres → Écoles démo supprimées**.
+Avec Supabase, cette liste est enregistrée dans la base (colonne `regions.removed_demo_villages`, ajoutée
+par `1_mise_a_jour_base.sql`).
 
 L'onglet **Paramètres** réunit les réglages du site entier :
 

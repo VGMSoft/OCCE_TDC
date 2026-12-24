@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import Flag from '../components/Flag'
-import { REMOTE, getDemoRegions, getVisibleRegions, setRegionVisible, setShowDemo } from '../lib/api'
+import { REMOTE, getDemoRegions, getRemovedDemoCounts, getVisibleRegions, restoreRemovedDemo, setRegionVisible, setShowDemo } from '../lib/api'
 import { REGIONS, REGION_IDS, type RegionId } from '../lib/regions'
 
 /** Paramètres du site entier, réservés au super administrateur : une carte par paramètre. */
 export default function SettingsPage() {
   const [visible, setVisible] = useState<RegionId[] | null>(null)
   const [demo, setDemo] = useState<RegionId[] | null>(null)
+  /** Écoles démo supprimées, par espace. */
+  const [removed, setRemoved] = useState<Record<RegionId, number> | null>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
 
@@ -14,6 +16,7 @@ export default function SettingsPage() {
     const fail = (e: Error) => setErr(e.message)
     getVisibleRegions().then(setVisible).catch(fail)
     getDemoRegions().then(setDemo).catch(fail)
+    getRemovedDemoCounts().then(setRemoved).catch(fail)
   }, [])
 
   /** Applique un réglage, puis relit l'état réel. */
@@ -24,6 +27,7 @@ export default function SettingsPage() {
       await action()
       setVisible(await getVisibleRegions())
       setDemo(await getDemoRegions())
+      setRemoved(await getRemovedDemoCounts())
     } catch (e) {
       setErr((e as Error).message)
     }
@@ -69,6 +73,19 @@ export default function SettingsPage() {
             Villages d'exemple fournis avec le site. Laissez ces cases décochées si les écoles démo ont été ajoutées dans la base : chaque
             village apparaîtrait deux fois.
           </p>
+          {removed && REGION_IDS.some((id) => removed[id] > 0) && (
+            <div className="restore-demo">
+              <h3>Écoles démo supprimées</h3>
+              <ul>
+                {REGION_IDS.filter((id) => removed[id] > 0).map((id) => (
+                  <li key={id}>
+                    <Flag region={id} className="mini-flag" /> {REGIONS[id].name} : {removed[id]} école{removed[id] > 1 ? 's' : ''}{' '}
+                    <button type="button" className="btn secondary small" disabled={busy} onClick={() => run(() => restoreRemovedDemo(REGIONS[id]))}>Rétablir</button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </section>
       )}
     </div>
