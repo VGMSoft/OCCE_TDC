@@ -218,6 +218,7 @@ src/
   pages/              une page par écran
 public/data/<espace>/ villages fournis avec le site
 supabase/schema.sql   base du mode partagé : tables, droits, fichiers
+supabase/mises-a-jour/ scripts pour une base déjà créée
 kits/                 kits de déploiement à télécharger (démo locale, Supabase)
 ```
 
@@ -225,8 +226,12 @@ kits/                 kits de déploiement à télécharger (démo locale, Supab
 
 Un seul projet Supabase sert tous les espaces.
 
-Pour une base **déjà créée**, ne pas relancer `schema.sql` : utiliser les scripts de mise à jour du
-[kit Supabase](#kits-de-déploiement), dossier `sql/`.
+Pour une base **déjà créée**, ne pas relancer `schema.sql` : exécuter dans *SQL Editor* les scripts de
+[`supabase/mises-a-jour/`](supabase/mises-a-jour) :
+
+1. [`1_mise_a_jour_base.sql`](supabase/mises-a-jour/1_mise_a_jour_base.sql) : réglage des espaces affichés, puis contrôle de la base ;
+2. [`2_ajouter_ecoles_demo.sql`](supabase/mises-a-jour/2_ajouter_ecoles_demo.sql) (facultatif) : 18 écoles démo, qui remplacent les exemples du site ;
+3. [`3_retirer_ecoles_demo.sql`](supabase/mises-a-jour/3_retirer_ecoles_demo.sql) : annule le script 2.
 
 1. Créer un projet sur [supabase.com](https://supabase.com), dans une région de l'Union européenne.
 2. **SQL Editor** : coller et exécuter [`supabase/schema.sql`](supabase/schema.sql), en entier et une
