@@ -121,6 +121,17 @@ export async function getShowDemo(r: Region): Promise<boolean | undefined> {
   return (await sb.select<{ show_demo_schools: boolean }>('regions', eq('id', r.id)))[0]?.show_demo_schools
 }
 
+/** Villages d'exemple retirés de l'espace (identifiants des villages fournis avec le site). */
+export async function getRemovedDemo(r: Region): Promise<string[]> {
+  if (!(await sb.getSession())) return []
+  return (await sb.select<{ removed_demo_villages: string[] | null }>('regions', eq('id', r.id)))[0]?.removed_demo_villages ?? []
+}
+
+export async function setRemovedDemo(r: Region, removed_demo_villages: string[]): Promise<void> {
+  const rows = await sb.update('regions', eq('id', r.id), { removed_demo_villages })
+  if (!rows.length) throw new Error("Réservé à l'OCCE de cet espace.")
+}
+
 export async function setShowDemo(r: Region, show_demo_schools: boolean): Promise<void> {
   const rows = await sb.update('regions', eq('id', r.id), { show_demo_schools })
   if (!rows.length) throw new Error("Réservé à l'OCCE de cet espace.")

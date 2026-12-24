@@ -110,7 +110,10 @@ export default function AdminPage() {
   }
 
   const remove = (s: School) => {
-    if (window.confirm(`Supprimer définitivement ${s.name}, sa fiche, ses fichiers et sa progression ? Pour un retrait temporaire, désactivez plutôt le compte.`))
+    const question = s.demo
+      ? `Supprimer l'école démo ${s.name} ? Son village disparaît de la carte. Le super administrateur peut la rétablir dans Paramètres.`
+      : `Supprimer définitivement ${s.name}, sa fiche, ses fichiers et sa progression ? Pour un retrait temporaire, désactivez plutôt le compte.`
+    if (window.confirm(question))
       run(() => deleteAccount(s))
   }
 
@@ -170,7 +173,7 @@ export default function AdminPage() {
               { label: 'Modifier le nom et le référent', onSelect: () => setEditingInfo(s.login) },
             ]),
             ...(s.sample ? [] : [{ label: isActive(s) ? 'Désactiver le compte' : 'Réactiver le compte', onSelect: () => toggleActive(s) }]),
-            ...(!s.demo && me?.superAdmin ? [{ label: "Supprimer l'école", danger: true, onSelect: () => remove(s) }] : []),
+            ...(me?.superAdmin ? [{ label: s.demo ? "Supprimer l'école démo" : "Supprimer l'école", danger: true, onSelect: () => remove(s) }] : []),
           ]
           return (
             <li key={s.login} className={`card ${isActive(s) ? '' : 'inactive'}`}>
