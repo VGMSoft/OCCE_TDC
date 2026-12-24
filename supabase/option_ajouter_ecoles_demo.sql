@@ -1,6 +1,6 @@
 -- Le tour des écoles (OCCE) : 18 écoles démo (6 par espace), avec leur fiche complète et leur QCM.
--- À exécuter dans Supabase → SQL Editor, après 1_mise_a_jour_base.sql. Relançable : une école démo déjà présente est laissée telle quelle.
--- Pour tout retirer : 3_retirer_ecoles_demo.sql
+-- À exécuter dans Supabase → SQL Editor, après 1_schema.sql. Relançable : une école démo déjà présente est laissée telle quelle.
+-- Pour tout retirer : option_retirer_ecoles_demo.sql
 --
 -- Tout tient dans un seul bloc (sans table temporaire ni begin/commit) : l'éditeur SQL de Supabase
 -- n'exécute pas toujours les instructions d'un script dans la même session. Le bloc est atomique :

@@ -1,7 +1,7 @@
 /**
  * Lecture prudente d'une fiche reçue du serveur : ce qui est mal formé est ignoré, pour qu'une
  * seule fiche ne puisse pas bloquer l'affichage des autres. La base fait le même contrôle à
- * l'enregistrement (private.check_content, supabase/schema.sql).
+ * l'enregistrement (private.check_content, supabase/1_schema.sql).
  */
 import type { DocKind, QuizQuestion, VillageDocument } from './types'
 

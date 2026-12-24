@@ -1,4 +1,4 @@
-/** Mode partagé : requêtes vers Supabase. Les droits sont appliqués par la base (supabase/schema.sql). */
+/** Mode partagé : requêtes vers Supabase. Les droits sont appliqués par la base (supabase/1_schema.sql). */
 import * as sb from './supabase'
 import { safeDocuments, safeQuiz } from './content'
 import type { Region, RegionId } from './regions'

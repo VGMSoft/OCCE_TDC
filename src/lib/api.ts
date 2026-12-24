@@ -19,7 +19,7 @@ export { canSetPassword, linkExpired, requestPasswordReset, setNewPassword } fro
 /** Ouvre un espace : à appeler avant d'afficher ses pages. */
 /**
  * École démo : un exemple fourni avec le site (`demo`), ou une école créée par le script SQL
- * 2_ajouter_ecoles_demo.sql (adresse en @demo.example). Ces dernières sont de vrais comptes, qui
+ * option_ajouter_ecoles_demo.sql (adresse en @demo.example). Ces dernières sont de vrais comptes, qui
  * restent modifiables : ce repère ne sert qu'à l'affichage et aux filtres.
  */
 export const isDemoSchool = (s: Pick<School, 'demo' | 'email'>) => !!s.demo || /@demo\.example$/i.test(s.email ?? '')

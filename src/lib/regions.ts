@@ -4,7 +4,7 @@
  * Chaque espace est cloisonné : écoles, fiches, progression et comptes de l'OCCE
  * sont rangés à part (préfixe de stockage dans le navigateur, colonne region_id
  * sur le serveur), avec ses propres villages fournis (public/data/<id>/villages.json).
- * Un nouvel espace est aussi à ajouter dans la table regions (supabase/schema.sql).
+ * Un nouvel espace est aussi à ajouter dans la table regions (supabase/1_schema.sql).
  */
 
 export type RegionId = 'corse' | 'pays-basque' | 'bretagne'

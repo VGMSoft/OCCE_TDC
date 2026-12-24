@@ -1,20 +1,23 @@
 LE TOUR DES ÉCOLES – KIT DE DÉPLOIEMENT SUPABASE
 
 Contenu :
-   sql/                  base de données
+   sql/                  base de données : création et mise à jour
    site/                 code du site
    construire.command    prépare le site pour un hébergement (Mac)
 
-VOTRE BASE EXISTE DÉJÀ ? Ne relancez pas 1_schema.sql. Exécutez
-sql/mise_a_jour_base.sql : il garde vos données, peut être relancé et finit par
-un tableau de contrôle.
+VOTRE BASE EXISTE DÉJÀ ? Le même script sert à la mettre à jour :
+1. SQL Editor : coller et exécuter sql/1_schema.sql, en entier. Il ajoute ce qui
+   manque et garde vos comptes, vos fiches et vos réglages.
+2. SQL Editor : exécuter sql/3_verification.sql. Tout doit être « OK ».
+3. Publier ensuite la nouvelle version du site (partie C).
+À refaire à chaque nouvelle version du kit.
 
 
 A. CRÉER LA BASE
 
 1. Créer un projet sur https://supabase.com, dans une région de l'Union
    européenne.
-2. SQL Editor : coller et exécuter sql/1_schema.sql, en entier, une seule fois.
+2. SQL Editor : coller et exécuter sql/1_schema.sql, en entier.
 3. Authentication > Users > Add user : créer votre compte, avec un mot de passe
    solide.
 4. SQL Editor : mettre l'adresse de ce compte dans sql/2_super_admin.sql, puis
@@ -64,10 +67,34 @@ D. VÉRIFIER
   une fiche.
 
 
-FACULTATIF : ÉCOLES DÉMO DANS LA BASE
+E. GÉRER LES COMPTES
 
-sql/option_ajouter_ecoles_demo.sql ajoute 18 écoles démo avec leurs fiches validées et
-masque les exemples déjà fournis avec le site, pour éviter les doublons.
+Administrateur OCCE, page Administration de son espace :
+- chaque école affiche l'état de son compte (actif ou inactif) et de sa fiche
+  (validée ou non) ;
+- le menu « ... » de l'école sert à valider la fiche ou retirer la validation,
+  désactiver ou réactiver le compte, envoyer un lien de mot de passe, modifier
+  l'e-mail, le nom ou le référent.
+
+Super administrateur, page Tous les comptes :
+- les mêmes actions pour tous les espaces, plus la suppression ;
+- cocher plusieurs lignes, puis ouvrir le menu « ... » de la barre de sélection
+  pour agir sur plusieurs comptes à la fois.
+
+Super administrateur, page Paramètres : espaces affichés sur l'accueil, écoles
+démo affichées, écoles démo supprimées à rétablir.
+
+
+ÉCOLES DÉMO
+
+Le site est fourni avec 18 villages d'exemple, sans compte. Le super
+administrateur peut les masquer (Paramètres) ou les supprimer (Tous les
+comptes) ; une école démo supprimée se rétablit dans Paramètres.
+
+Facultatif, pour avoir de vrais comptes démo dans la base :
+sql/option_ajouter_ecoles_demo.sql ajoute 18 écoles démo avec
+leurs fiches validées et masque les exemples fournis avec le site, pour éviter
+les doublons.
 Personne ne peut s'y connecter, sauf si vous mettez un mot de passe en haut du
 fichier. sql/option_retirer_ecoles_demo.sql les retire. À retirer avant
 l'ouverture aux vraies écoles.

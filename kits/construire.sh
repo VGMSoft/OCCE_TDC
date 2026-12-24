@@ -13,11 +13,7 @@ cp kits/demo-locale/* "$demo/"
 
 cp -R "${site[@]}" .env.example .github README.md docs kits supabase tests "$base/site/"
 cp kits/supabase/LISEZ-MOI.txt kits/supabase/construire.command "$base/"
-cp supabase/schema.sql "$base/sql/1_schema.sql"
-cp kits/supabase/2_super_admin.sql kits/supabase/3_verification.sql "$base/sql/"
-cp supabase/mises-a-jour/1_mise_a_jour_base.sql "$base/sql/mise_a_jour_base.sql"
-cp supabase/mises-a-jour/2_ajouter_ecoles_demo.sql "$base/sql/option_ajouter_ecoles_demo.sql"
-cp supabase/mises-a-jour/3_retirer_ecoles_demo.sql "$base/sql/option_retirer_ecoles_demo.sql"
+cp supabase/*.sql "$base/sql/"
 
 chmod +x "$demo/demarrer.command" "$base/construire.command"
 for kit in kit-demo-locale kit-supabase; do

@@ -1,4 +1,4 @@
--- Retire les écoles démo créées par 2_ajouter_ecoles_demo.sql (comptes, fiches et progression), et rien d'autre.
+-- Retire les écoles démo créées par option_ajouter_ecoles_demo.sql (comptes, fiches et progression), et rien d'autre.
 -- Les villages d'exemple fournis avec le site sont de nouveau affichés dans tous les espaces.
 
 begin;

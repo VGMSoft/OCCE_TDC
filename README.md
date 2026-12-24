@@ -99,8 +99,8 @@ déploiement par [`kits/construire.sh`](kits/construire.sh) : ils correspondent 
 
 - **Démo locale** : le site sur un ordinateur, avec les villages d'exemple (JSON), sans serveur.
   Demande Node.js. **[Télécharger kit-demo-locale.zip](https://vgmsoft.github.io/OCCE_TDC/kits/kit-demo-locale.zip)**
-- **Supabase** : la mise en service partagée entre écoles, avec les scripts SQL (création, mise à jour,
-  contrôle, écoles démo en option) et le site à publier.
+- **Supabase** : la mise en service partagée entre écoles, avec les scripts SQL (création et mise
+  à jour, contrôle, écoles démo en option) et le site à publier.
   **[Télécharger kit-supabase.zip](https://vgmsoft.github.io/OCCE_TDC/kits/kit-supabase.zip)**
 
 ## La fiche d'une école auteur
@@ -129,9 +129,10 @@ filtres, et permet de :
 
 - changer les **droits** d'une école (lectrice ou auteur) ; une école à qui l'OCCE a retiré le droit
   auteur ne peut pas le reprendre seule ;
-- rendre un compte **actif ou inactif** : un compte inactif ne peut plus se connecter ;
-- relire une fiche et la **valider** (mode partagé) ; elle repasse à valider si l'école la modifie ;
-- par le menu « … » : voir la fiche, dépanner un **mot de passe**, modifier l'**e-mail**, le **nom** ou le
+- voir d'un coup d'œil, à côté du nom, si le compte est **actif ou inactif** et si la fiche est **validée** ;
+- par le menu « … » : voir la fiche, la **valider** ou retirer la validation (mode partagé ; elle repasse à
+  valider si l'école la modifie), **désactiver ou réactiver** le compte (un compte inactif ne peut plus se
+  connecter), dépanner un **mot de passe**, modifier l'**e-mail**, le **nom** ou le
   **référent** ;
 - **afficher ou masquer les écoles démo** et leurs villages dans tout l'espace. Rien n'est supprimé.
 
@@ -150,8 +151,7 @@ s'applique qu'aux comptes concernés, et un bilan s'affiche au-dessus du tableau
 
 Les **écoles démo** fournies avec le site se suppriment aussi, une par une (menu « … ») ou en masse : leur
 village disparaît de la carte de l'espace. Elles se rétablissent dans **Paramètres → Écoles démo supprimées**.
-Avec Supabase, cette liste est enregistrée dans la base (colonne `regions.removed_demo_villages`, ajoutée
-par `1_mise_a_jour_base.sql`).
+Avec Supabase, cette liste est enregistrée dans la base (colonne `regions.removed_demo_villages`).
 
 L'onglet **Paramètres** réunit les réglages du site entier :
 
@@ -229,8 +229,11 @@ src/
   components/         carte, drapeaux, choix de commune, QCM, documents, éditeurs, menus, en-tête
   pages/              une page par écran
 public/data/<espace>/ villages fournis avec le site
-supabase/schema.sql   base du mode partagé : tables, droits, fichiers
-supabase/mises-a-jour/ scripts pour une base déjà créée
+supabase/             base du mode partagé, dans l'ordre d'exécution :
+  1_schema.sql        tables, droits, fichiers ; crée la base ou la met à jour
+  2_super_admin.sql   premier compte super administrateur
+  3_verification.sql  contrôle de l'installation
+  option_*.sql        ajouter ou retirer 18 écoles démo dans la base
 kits/                 sources des kits de déploiement (démo locale, Supabase)
 tests/                tests du contenu (npm test) et des règles de la base (tests/sql/lancer.sh)
 ```
@@ -239,17 +242,10 @@ tests/                tests du contenu (npm test) et des règles de la base (tes
 
 Un seul projet Supabase sert tous les espaces.
 
-Pour une base **déjà créée**, ne pas relancer `schema.sql` : exécuter dans *SQL Editor* les scripts de
-[`supabase/mises-a-jour/`](supabase/mises-a-jour) :
-
-1. [`1_mise_a_jour_base.sql`](supabase/mises-a-jour/1_mise_a_jour_base.sql) : espaces affichés, contrôle des fiches,
-   nouvelle validation après modification, limite de stockage, puis contrôle de la base. Relançable ;
-2. [`2_ajouter_ecoles_demo.sql`](supabase/mises-a-jour/2_ajouter_ecoles_demo.sql) (facultatif) : 18 écoles démo, qui remplacent les exemples du site ;
-3. [`3_retirer_ecoles_demo.sql`](supabase/mises-a-jour/3_retirer_ecoles_demo.sql) : annule le script 2.
+### Créer la base
 
 1. Créer un projet sur [supabase.com](https://supabase.com), dans une région de l'Union européenne.
-2. **SQL Editor** : coller et exécuter [`supabase/schema.sql`](supabase/schema.sql), en entier et une
-   seule fois.
+2. **SQL Editor** : coller et exécuter [`1_schema.sql`](supabase/1_schema.sql), en entier.
 3. **Authentication → SMTP** : configurer un serveur d'envoi, **Brevo** (voir
    [Envoi des e-mails](#envoi-des-e-mails-brevo)). Le service intégré n'écrit qu'aux membres
    du projet Supabase : sans SMTP, pas de lien de mot de passe, et il faut désactiver *Confirm email*
@@ -257,12 +253,8 @@ Pour une base **déjà créée**, ne pas relancer `schema.sql` : exécuter dans 
 4. **Authentication → URL Configuration** : mettre `https://vgmsoft.github.io/OCCE_TDC/` dans *Site URL*
    et dans *Redirect URLs*.
 5. **Créer le super administrateur** : *Authentication → Users → Add user*, avec un mot de passe solide,
-   puis dans *SQL Editor* :
-
-   ```sql
-   insert into public.admins (id, name, email)
-   select id, 'Super administrateur', email from auth.users where email = 'adresse@exemple.fr';
-   ```
+   puis mettre son adresse dans [`2_super_admin.sql`](supabase/2_super_admin.sql) et l'exécuter dans *SQL Editor*.
+   Exécuter ensuite [`3_verification.sql`](supabase/3_verification.sql) : chaque ligne doit afficher « OK ».
 
 6. **GitHub → Settings → Secrets and variables → Actions → Variables** : ajouter `SUPABASE_URL` et
    `SUPABASE_PUBLISHABLE_KEY` (clé *publishable*, jamais la clé secrète), puis relancer le déploiement.
@@ -270,6 +262,22 @@ Pour une base **déjà créée**, ne pas relancer `schema.sql` : exécuter dans 
 8. Vérifier avec deux écoles de test, sur deux appareils.
 
 Les comptes et fiches créés auparavant dans un navigateur ne sont pas transférés.
+
+### Mettre à jour la base
+
+Le même script sert à la création et aux mises à jour. À chaque nouvelle version du site, **avant de publier** :
+exécuter `1_schema.sql` en entier dans *SQL Editor*, puis `3_verification.sql`. Le script ajoute ce qui manque,
+remplace les fonctions, les règles et les droits, et garde les comptes, les fiches et les réglages. En cas
+d'erreur, rien n'est modifié.
+
+Pour faire évoluer la base, modifier `1_schema.sql` seulement : une nouvelle colonne va dans `create table` et,
+pour les bases existantes, dans un `alter table … add column if not exists` juste après.
+`tests/sql/lancer.sh` vérifie qu'une base ancienne devient identique à une base neuve.
+
+### Écoles démo dans la base (facultatif)
+
+[`option_ajouter_ecoles_demo.sql`](supabase/option_ajouter_ecoles_demo.sql) ajoute 18 écoles démo, qui remplacent
+les exemples du site ; [`option_retirer_ecoles_demo.sql`](supabase/option_retirer_ecoles_demo.sql) les retire.
 
 ### Envoi des e-mails (Brevo)
 
@@ -314,6 +322,7 @@ erDiagram
     float east
     float north
     boolean show_demo_schools
+    text_array removed_demo_villages "exemples retirés"
     boolean visible "affiché sur l'accueil"
   }
   ADMINS["admins"] {

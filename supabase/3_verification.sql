@@ -2,8 +2,9 @@
 with c (ordre, controle, ok) as (
   select 1, '3 espaces (corse, pays-basque, bretagne)',
     (select count(*) = 3 from public.regions where id in ('corse', 'pays-basque', 'bretagne'))
-  union all select 2, 'Réglage des espaces affichés',
-    exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'regions' and column_name = 'visible')
+  union all select 2, 'Réglage des espaces affichés et des écoles démo retirées',
+    (select count(*) = 2 from information_schema.columns where table_schema = 'public' and table_name = 'regions'
+      and column_name in ('visible', 'removed_demo_villages'))
   union all select 3, '9 actions du site',
     (select count(*) = 9 from pg_proc where pronamespace = 'public'::regnamespace and proname in (
       'create_my_village', 'admin_set_school', 'admin_set_school_info', 'admin_set_approved', 'admin_set_email',
