@@ -131,6 +131,14 @@ Il se connecte par le menu « Administration » de l'accueil et gère **tous les
 **Tous les comptes** : mêmes actions que les administrateurs OCCE, plus la **suppression** d'un compte et
 la création des **administrateurs OCCE** de chaque espace.
 
+L'onglet **Paramètres** réunit les réglages du site entier :
+
+- **Espaces affichés** : un espace décoché disparaît de la page d'accueil et de son menu
+  « Administration ». Rien n'est supprimé, ses comptes restent actifs et son adresse directe
+  (`#/bretagne`…) fonctionne toujours. En mode navigateur, le réglage ne vaut que sur l'appareil.
+
+Pour ajouter un paramètre : une carte de plus dans `src/pages/SettingsPage.tsx`.
+
 ### Écoles démo
 
 Ce sont le compte `demo` et les autrices des villages fournis avec le site, signalées par un badge
@@ -271,6 +279,7 @@ erDiagram
     float east
     float north
     boolean show_demo_schools
+    boolean visible "affiché sur l'accueil"
   }
   ADMINS["admins"] {
     uuid id PK, FK
@@ -331,7 +340,8 @@ erDiagram
 
 ### Qui voit quoi
 
-- Sans compte : aucune donnée des écoles. Seuls les villages fournis avec le site sont publics.
+- Sans compte : aucune donnée des écoles. Seuls les villages fournis avec le site et la liste des
+  espaces (affichés ou masqués) sont publics.
 - Une école : les écoles actives de **son espace** (nom, référent et e-mail, pour l'entraide), leurs
   résultats et les fiches validées. Elle ne modifie que sa fiche.
 - Un administrateur OCCE : toutes les écoles et les fiches de **son espace**.

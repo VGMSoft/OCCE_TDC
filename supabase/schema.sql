@@ -18,7 +18,9 @@ create table public.regions (
   east double precision not null,
   north double precision not null,
   -- paramètre réglé par l'OCCE dans la page Administration
-  show_demo_schools boolean not null default true
+  show_demo_schools boolean not null default true,
+  -- réglé par le super administrateur : espace proposé sur la page d'accueil
+  visible boolean not null default true
 );
 
 insert into public.regions (id, name, west, south, east, north) values
@@ -298,6 +300,16 @@ begin
 end;
 $$;
 
+-- Affiche ou masque un espace sur la page d'accueil.
+create function public.super_set_region_visible(region text, value boolean) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform private.require_super();
+  update public.regions set visible = value where id = region;
+  if not found then raise exception 'Espace introuvable'; end if;
+end;
+$$;
+
 -- Supprime une école ou un administrateur ; fiche et progression suivent en cascade.
 -- Le site efface les fichiers juste avant (le stockage ne se vide pas en SQL).
 create function public.super_delete_account(account uuid) returns void
@@ -313,7 +325,7 @@ end;
 $$;
 
 -- ==================================================================== droits
--- Rien n'est lisible sans compte, et tout est cloisonné par espace.
+-- Sans compte, on ne lit que la liste des espaces, affichés ou masqués. Tout le reste est cloisonné par espace.
 
 revoke execute on all functions in schema public, private from public, anon, authenticated;
 grant usage on schema private to authenticated;
@@ -321,7 +333,7 @@ grant execute on function private.school, private.author, private.is_super, priv
   private.visible_regions to authenticated;
 grant execute on function public.create_my_village, public.admin_set_school, public.admin_set_school_info,
   public.admin_set_approved, public.admin_set_email, public.super_add_admin, public.super_set_admin_active,
-  public.super_delete_account to authenticated;
+  public.super_set_region_visible, public.super_delete_account to authenticated;
 
 alter table public.regions enable row level security;
 alter table public.admins enable row level security;
@@ -334,13 +346,14 @@ revoke all on public.regions, public.admins, public.schools, public.villages, pu
   public.quiz_attempts, public.school_results from anon, authenticated;
 grant select on public.regions, public.admins, public.schools, public.villages, public.document_reads,
   public.quiz_attempts, public.school_results to authenticated;
+grant select (id, visible) on public.regions to anon;
 -- droits par colonne : une école ne peut ni valider sa fiche, ni dater elle-même ses résultats
 grant update (show_demo_schools) on public.regions to authenticated;
 grant update (name, name_regional, lng, lat, documents, quiz) on public.villages to authenticated;
 grant insert (school_id, village_id, document_id) on public.document_reads to authenticated;
 grant insert (school_id, village_id, score, total) on public.quiz_attempts to authenticated;
 
-create policy "espaces visibles" on public.regions for select to authenticated using (true);
+create policy "liste des espaces" on public.regions for select to anon, authenticated using (true);
 create policy "l'OCCE règle son espace" on public.regions for update to authenticated
   using (id in (select private.managed_regions())) with check (id in (select private.managed_regions()));
 

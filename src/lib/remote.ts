@@ -123,6 +123,13 @@ export async function setShowDemo(r: Region, show_demo_schools: boolean): Promis
   if (!rows.length) throw new Error("Réservé à l'OCCE de cet espace.")
 }
 
+/** Lu par la page d'accueil, donc sans compte. */
+export const getHiddenRegions = async (): Promise<RegionId[]> =>
+  (await sb.selectPublic<{ id: RegionId }>('regions', 'select=id&visible=is.false')).map((r) => r.id)
+
+export const setRegionVisible = (region: RegionId, value: boolean): Promise<unknown> =>
+  sb.rpc('super_set_region_visible', { region, value })
+
 /* -------------------------------------------------------------------- fiches */
 
 /** Fiches d'un espace, ou de tous (super administrateur). */

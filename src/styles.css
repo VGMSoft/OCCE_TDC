@@ -310,6 +310,9 @@ button.remove:hover, button.remove:focus-visible { background: #fdecee; }
 .settings .check { display: flex; align-items: center; gap: .6rem; font-weight: 600; }
 .settings .check input { width: 1.2rem; height: 1.2rem; flex: none; }
 .settings .hint { margin-top: .4rem; }
+.settings .check-list { display: grid; gap: .3rem; }
+.settings .check-list .check { min-height: 44px; }
+.settings .check-list .mini-flag { margin-right: 0; flex: none; }
 
 /* page de connexion */
 .btn.outline { background: #fff; color: var(--mer); border: 2px solid var(--mer); }

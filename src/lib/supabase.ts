@@ -208,6 +208,9 @@ export async function setNewPassword(password: string): Promise<string> {
 
 export const select = <T,>(table: string, query = 'select=*') => authed<T[]>(`/rest/v1/${table}?${query}`)
 
+/** Lecture sans compte : seulement ce que la base ouvre au public. */
+export const selectPublic = <T,>(table: string, query: string) => call<T[]>(`/rest/v1/${table}?${query}`)
+
 /** Le serveur ne renvoie pas plus de 1 000 lignes à la fois. */
 const PAGE = 1000
 

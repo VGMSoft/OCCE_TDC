@@ -6,6 +6,7 @@ import { REGIONS, REGION_IDS } from './lib/regions'
 import OcceLogo from './components/OcceLogo'
 import AllAccountsPage from './pages/AllAccountsPage'
 import OcceLoginPage from './pages/OcceLoginPage'
+import SettingsPage from './pages/SettingsPage'
 
 /** En-tête neutre de l'espace OCCE : ni drapeau ni couleurs d'un espace. */
 function OcceHeader() {
@@ -25,6 +26,7 @@ function OcceHeader() {
       {school?.superAdmin && (
         <nav>
           <NavLink to="/comptes">Tous les comptes</NavLink>
+          <NavLink to="/parametres">Paramètres</NavLink>
           {REGION_IDS.map((id) => (
             <a key={id} href={`#/${id}/admin`} title={`Administration ${REGIONS[id].occe}`}>{REGIONS[id].name}</a>
           ))}
@@ -65,6 +67,7 @@ export default function OcceApp() {
           <Routes>
             <Route path="/connexion" element={<OcceLoginPage />} />
             <Route path="/comptes" element={<SuperAdminOnly><AllAccountsPage /></SuperAdminOnly>} />
+            <Route path="/parametres" element={<SuperAdminOnly><SettingsPage /></SuperAdminOnly>} />
             <Route path="*" element={<Navigate to="/comptes" replace />} />
           </Routes>
         </main>

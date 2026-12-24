@@ -14,7 +14,7 @@ export default function Header() {
   return (
     <header className="topbar">
       <div className="brand-wrap">
-        <a href="#/" className="brand-home" title="Tous les espaces (Corse, Pays basque, Bretagne)">
+        <a href="#/" className="brand-home" title="Page d'accueil (tous les espaces)">
           <Flag region={r.id} className="brand-flag" />
         </a>
         <NavLink to="/" className="brand">

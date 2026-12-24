@@ -11,7 +11,7 @@ import type { Commune, Progress, QuizAttempt, School, Village, VillageContent, V
 import { DOC_LABELS, REQUIRED_DOCS } from './types'
 import * as remote from './remote'
 import { REMOTE, signIn, signOut, signUp } from './supabase'
-import { REGIONS, REGION_IDS, region, setActiveRegion, type Region } from './regions'
+import { REGIONS, REGION_IDS, region, setActiveRegion, type Region, type RegionId } from './regions'
 
 export { REMOTE }
 export { canSetPassword, linkExpired, requestPasswordReset, setNewPassword } from './supabase'
@@ -62,6 +62,7 @@ const kProgress = (login: string, r?: Region) => key(`progress:${login}`, r)
 /** Super administrateur commun à tous les espaces (mode navigateur) et sa session. */
 const K_SUPER = 'occe-tdc:global:super-admin'
 const K_SUPER_SESSION = 'occe-tdc:global:session'
+const K_GLOBAL_SETTINGS = 'occe-tdc:global:settings'
 /** Identifiants provisoires de l'OCCE (mot de passe identique), en mode navigateur uniquement. */
 const SUPER_ADMIN = 'super_admin'
 /** Ancien identifiant de l'administrateur de Corse, remplacé par admin_occe2A. */
@@ -109,6 +110,32 @@ export async function setShowDemo(showDemo: boolean): Promise<void> {
   await requireAdmin()
   if (REMOTE) return remote.setShowDemo(region(), showDemo)
   write(K_SETTINGS(), { ...localSettings(), showDemo })
+}
+
+/** Paramètres du site entier, réglés par le super administrateur. */
+interface GlobalSettings {
+  /** Espaces masqués : on garde ceux-là pour qu'un nouvel espace soit affiché d'office. */
+  hiddenRegions: RegionId[]
+}
+
+const globalSettings = (): GlobalSettings => ({ hiddenRegions: [], ...read<Partial<GlobalSettings>>(K_GLOBAL_SETTINGS, {}) })
+
+/** Espaces proposés sur la page d'accueil et dans son menu Administration. Lisible sans compte. */
+export async function getVisibleRegions(): Promise<RegionId[]> {
+  const hidden = REMOTE ? await remote.getHiddenRegions() : globalSettings().hiddenRegions
+  return REGION_IDS.filter((id) => !hidden.includes(id))
+}
+
+/** Affiche ou masque un espace. Ses comptes, ses fiches et son adresse directe ne changent pas. */
+export async function setRegionVisible(id: RegionId, visible: boolean): Promise<void> {
+  await requireSuperAdmin()
+  if (REMOTE) {
+    await remote.setRegionVisible(id, visible)
+    return
+  }
+  const s = globalSettings()
+  const others = s.hiddenRegions.filter((x) => x !== id)
+  write(K_GLOBAL_SETTINGS, { ...s, hiddenRegions: visible ? others : [...others, id] })
 }
 
 /* ------------------------------------------------------------------ villages */

@@ -3,12 +3,14 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import OcceLogo from '../components/OcceLogo'
 import { REMOTE } from '../lib/api'
 import { useGame } from '../lib/game'
-import { REGIONS, REGION_IDS } from '../lib/regions'
+import { REGIONS } from '../lib/regions'
+import { useVisibleRegions } from '../lib/useVisibleRegions'
 
 /** Connexion à l'espace OCCE : seulement pour le super administrateur. */
 export default function OcceLoginPage() {
   const { login, logout, ready, school } = useGame()
   const nav = useNavigate()
+  const spaces = useVisibleRegions()
   const [l, setL] = useState('')
   const [p, setP] = useState('')
   const [err, setErr] = useState('')
@@ -51,8 +53,8 @@ export default function OcceLoginPage() {
         <button className="btn big">Entrer</button>
       </form>
       <p className="muted">
-        Les écoles et les admins OCCE se connectent dans leur espace :{' '}
-        {REGION_IDS.map((id, i) => <span key={id}>{i > 0 && ' · '}<a href={`#/${id}/connexion`}>{REGIONS[id].name}</a></span>)}.
+        Les écoles et les admins OCCE se connectent dans leur espace{!!spaces?.length && ' : '}
+        {spaces?.map((id, i) => <span key={id}>{i > 0 && ' · '}<a href={`#/${id}/connexion`}>{REGIONS[id].name}</a></span>)}.
       </p>
     </div>
   )
