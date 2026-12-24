@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import ActionMenu from '../components/ActionMenu'
 import EmailForm from '../components/EmailForm'
 import SchoolInfoForm from '../components/SchoolInfoForm'
-import { REMOTE, createPassword, deleteAccount, getAdminRows, missingParts, requestPasswordReset, setAccountEmail, setSchoolInfo, setSchoolRights, setShowDemo, setVillageApproved, type AdminRow } from '../lib/api'
+import { isDemoSchool, REMOTE, createPassword, deleteAccount, getAdminRows, missingParts, requestPasswordReset, setAccountEmail, setSchoolInfo, setSchoolRights, setShowDemo, setVillageApproved, type AdminRow } from '../lib/api'
 import { useGame } from '../lib/game'
 import type { School } from '../lib/types'
 import { region } from '../lib/regions'
@@ -16,9 +16,9 @@ const toApprove = ({ school, village }: AdminRow) =>
 
 const FILTERS: Record<Filter, { label: string; test: (r: AdminRow) => boolean }> = {
   toutes: { label: 'Toutes', test: () => true },
-  auteur: { label: 'Auteurs', test: (r) => r.school.role === 'auteur' && !r.school.demo },
-  lectrice: { label: 'Lectrices', test: (r) => r.school.role === 'lectrice' && !r.school.demo },
-  demo: { label: 'Écoles démo', test: (r) => !!r.school.demo },
+  auteur: { label: 'Auteurs', test: (r) => r.school.role === 'auteur' && !isDemoSchool(r.school) },
+  lectrice: { label: 'Lectrices', test: (r) => r.school.role === 'lectrice' && !isDemoSchool(r.school) },
+  demo: { label: 'Écoles démo', test: (r) => isDemoSchool(r.school) },
   inactive: { label: 'Inactives', test: (r) => !isActive(r.school) },
   'a-valider': { label: 'Fiches à valider', test: toApprove },
 }
@@ -177,7 +177,7 @@ export default function AdminPage() {
               <div>
                 <h2>
                   {s.name}
-                  {s.demo && <> <span className="badge demo">Démo</span></>}
+                  {isDemoSchool(s) && <> <span className="badge demo">Démo</span></>}
                   {!s.sample && <> <span className={`badge ${isActive(s) ? 'ok' : 'off'}`}>{isActive(s) ? 'Compte actif' : 'Compte inactif'}</span></>}
                   {REMOTE && village && !s.sample && <> <span className={`badge ${village.approved ? 'ok' : 'todo'}`}>{village.approved ? 'Fiche validée' : 'Fiche non validée'}</span></>}
                 </h2>
