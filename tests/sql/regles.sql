@@ -22,7 +22,7 @@ end $$;
 
 set role anon;
 select pg_temp.verifie(pg_temp.refuse('select * from public.schools'), 'sans compte, les écoles sont illisibles');
-select pg_temp.verifie((select count(*) = 3 from (select id, visible from public.regions) r), 'sans compte, la liste des espaces est lisible');
+select pg_temp.verifie((select count(*) = 5 from (select id, visible from public.regions) r), 'sans compte, la liste des espaces est lisible');
 
 reset role; set role authenticated;
 set request.jwt.sub = '00000000-0000-0000-0000-000000000002';

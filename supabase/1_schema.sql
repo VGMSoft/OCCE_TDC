@@ -47,7 +47,9 @@ alter table public.regions add column if not exists visible boolean not null def
 insert into public.regions (id, name, west, south, east, north) values
   ('corse', 'Corse', 6.5, 40.5, 11.5, 43.9),
   ('pays-basque', 'Pays basque', -3.6, 42.2, 1.0, 44.4),
-  ('bretagne', 'Bretagne', -7.5, 46.3, 1.2, 49.8)
+  ('bretagne', 'Bretagne', -7.5, 46.3, 1.2, 49.8),
+  ('alsace', 'Alsace', 4.8, 46.4, 10.4, 50.1),
+  ('occitanie', 'Occitanie', -2.8, 41.0, 7.3, 46.4)
 on conflict (id) do nothing;
 
 -- Comptes de l'OCCE. Sans espace (region_id vide) : super administrateur, qui gère tout.

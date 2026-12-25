@@ -65,7 +65,7 @@ export default function RegionMap({ villages, stateOf, onOpen, isMine, onEdit }:
     const m = new maplibregl.Map({
       container: box.current,
       style: STYLE,
-      // emprise et limites propres à l'espace (Corse, Pays basque, Bretagne)
+      // emprise et limites propres à l'espace (voir src/lib/regions.ts)
       bounds: region().bounds,
       fitBoundsOptions: { padding: 30 },
       maxBounds: region().maxBounds,

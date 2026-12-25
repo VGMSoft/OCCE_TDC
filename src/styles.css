@@ -242,7 +242,7 @@ button.remove:hover, button.remove:focus-visible { background: #fdecee; }
 .login-head p { margin: .2rem 0 0; }
 .login-flag { width: 84px; height: auto; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,.25); flex: none; }
 
-.home { max-width: 680px; margin: 0 auto; padding: 3rem 1.2rem; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }
+.home { max-width: 680px; margin: 0 auto; padding: 4.5rem 1.2rem 3rem; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }
 .home-head { text-align: center; margin-bottom: 2.2rem; }
 .home-kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .78rem; font-weight: 600; color: var(--terre); margin: 0 0 .6rem; }
 .home-head h1 { font-size: 2.2rem; margin: 0 0 .7rem; color: var(--encre); }

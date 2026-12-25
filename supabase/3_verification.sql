@@ -1,7 +1,7 @@
 -- Contrôle de l'installation. Ne modifie rien. Chaque ligne doit afficher « OK ».
 with c (ordre, controle, ok) as (
-  select 1, '3 espaces (corse, pays-basque, bretagne)',
-    (select count(*) = 3 from public.regions where id in ('corse', 'pays-basque', 'bretagne'))
+  select 1, '5 espaces (corse, pays-basque, bretagne, alsace, occitanie)',
+    (select count(*) = 5 from public.regions where id in ('corse', 'pays-basque', 'bretagne', 'alsace', 'occitanie'))
   union all select 2, 'Réglage des espaces affichés et des écoles démo retirées',
     (select count(*) = 2 from information_schema.columns where table_schema = 'public' and table_name = 'regions'
       and column_name in ('visible', 'removed_demo_villages'))

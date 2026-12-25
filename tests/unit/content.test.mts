@@ -10,7 +10,7 @@ test('une fiche mal formée ne fait pas planter la lecture', () => {
   assert.deepEqual(safeQuiz([null, { question: 'q' }]), [{ question: 'q', choices: [], answer: -1 }])
 })
 
-for (const espace of ['corse', 'pays-basque', 'bretagne'])
+for (const espace of ['corse', 'pays-basque', 'bretagne', 'alsace', 'occitanie'])
   test(`villages fournis (${espace}) : lus sans perte et complets`, () => {
     const villages = JSON.parse(readFileSync(new URL(`../../public/data/${espace}/villages.json`, import.meta.url), 'utf8'))
     for (const v of villages) {

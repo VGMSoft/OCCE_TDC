@@ -1,0 +1,668 @@
+[
+  {
+    "id": "strasbourg",
+    "name": "Strasbourg",
+    "nameCo": "Strossburi",
+    "coords": [
+      7.752,
+      48.5734
+    ],
+    "order": 1,
+    "authorSchool": "École de Strasbourg (contenu d'exemple)",
+    "demo": true,
+    "documents": [
+      {
+        "id": "histoire",
+        "kind": "histoire",
+        "title": "Du camp romain à la cathédrale",
+        "lang": "fr",
+        "paragraphs": [
+          "Il y a plus de 2 000 ans, les Romains ont installé ici un camp militaire appelé Argentoratum.",
+          "Au Moyen Âge, les habitants ont construit une immense cathédrale en grès rose. Sa flèche, haute de 142 mètres, a longtemps fait d'elle le plus haut édifice du monde."
+        ]
+      },
+      {
+        "id": "geographie",
+        "kind": "geographie",
+        "title": "Une ville au bord du Rhin",
+        "lang": "fr",
+        "paragraphs": [
+          "Strasbourg est la préfecture du Bas-Rhin et la plus grande ville d'Alsace.",
+          "Elle est au bord du Rhin, le fleuve qui sépare la France de l'Allemagne. Une rivière, l'Ill, entoure le centre ancien : on l'appelle la Grande Île."
+        ]
+      },
+      {
+        "id": "ecole",
+        "kind": "ecole",
+        "title": "Notre école à Strasbourg",
+        "lang": "fr",
+        "paragraphs": [
+          "Ce document sera écrit par les élèves de l'école auteur de Strasbourg.",
+          "Ils y présenteront leur école : le nombre de classes et d'élèves, les bâtiments, la cour, la cantine, les projets de l'année, ce qu'ils aiment apprendre…",
+          "Ajoutez des photos ou des dessins réalisés en classe !"
+        ]
+      },
+      {
+        "id": "particularite",
+        "kind": "particularite",
+        "title": "Le Parlement européen",
+        "lang": "fr",
+        "paragraphs": [
+          "Strasbourg est le siège du Parlement européen : des députés de tous les pays de l'Union européenne s'y réunissent.",
+          "C'est pourquoi on la surnomme souvent « capitale européenne »."
+        ]
+      },
+      {
+        "id": "lingua",
+        "kind": "langue-corse",
+        "title": "Strossburi, uf Elsässisch",
+        "lang": "gsw",
+        "paragraphs": [
+          "Écoute le document enregistré par les élèves, puis lis le texte."
+        ],
+        "media": {
+          "type": "audio",
+          "transcript": "Strossburi isch d'greescht Stàdt vum Elsàss. D'Ill fliesst durich d'Stàdt.",
+          "translation": "Strasbourg est la plus grande ville d'Alsace. L'Ill coule à travers la ville."
+        }
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Comment les Romains appelaient-ils leur camp ?",
+        "choices": [
+          "Lutèce",
+          "Argentoratum",
+          "Massalia",
+          "Lugdunum"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Quel fleuve sépare Strasbourg de l'Allemagne ?",
+        "choices": [
+          "La Loire",
+          "Le Rhône",
+          "Le Rhin",
+          "La Seine"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "Quelle assemblée siège à Strasbourg ?",
+        "choices": [
+          "Le Parlement européen",
+          "Le Sénat",
+          "L'Assemblée nationale",
+          "L'ONU"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "Comment dit-on « Strasbourg » en alsacien ?",
+        "choices": [
+          "Milhüsa",
+          "Schlettstàdt",
+          "Owernah",
+          "Strossburi"
+        ],
+        "answer": 3
+      }
+    ]
+  },
+  {
+    "id": "wissembourg",
+    "name": "Wissembourg",
+    "nameCo": "Wisseburi",
+    "coords": [
+      7.9445,
+      49.0369
+    ],
+    "order": 2,
+    "authorSchool": "École de Wissembourg (contenu d'exemple)",
+    "demo": true,
+    "documents": [
+      {
+        "id": "histoire",
+        "kind": "histoire",
+        "title": "Une ville née autour d'une abbaye",
+        "lang": "fr",
+        "paragraphs": [
+          "Wissembourg s'est développée autour d'une abbaye fondée au VIIe siècle.",
+          "Au IXe siècle, le moine Otfried y a écrit un grand poème en langue germanique. C'est l'un des plus anciens textes de ce genre."
+        ]
+      },
+      {
+        "id": "geographie",
+        "kind": "geographie",
+        "title": "Tout au nord de l'Alsace",
+        "lang": "fr",
+        "paragraphs": [
+          "Wissembourg se trouve à l'extrême nord de l'Alsace, juste à côté de l'Allemagne.",
+          "Une rivière, la Lauter, traverse la ville."
+        ]
+      },
+      {
+        "id": "ecole",
+        "kind": "ecole",
+        "title": "Notre école à Wissembourg",
+        "lang": "fr",
+        "paragraphs": [
+          "Ce document sera écrit par les élèves de l'école auteur de Wissembourg.",
+          "Ils y présenteront leur école : le nombre de classes et d'élèves, les bâtiments, la cour, la cantine, les projets de l'année, ce qu'ils aiment apprendre…",
+          "Ajoutez des photos ou des dessins réalisés en classe !"
+        ]
+      },
+      {
+        "id": "particularite",
+        "kind": "particularite",
+        "title": "La Maison du Sel",
+        "lang": "fr",
+        "paragraphs": [
+          "La Maison du Sel a été construite au XVe siècle, au bord de la Lauter. Elle a servi d'entrepôt pour le sel.",
+          "On la reconnaît à son immense toit percé de plusieurs rangées d'ouvertures."
+        ]
+      },
+      {
+        "id": "lingua",
+        "kind": "langue-corse",
+        "title": "Wisseburi, uf Elsässisch",
+        "lang": "gsw",
+        "paragraphs": [
+          "Écoute le document enregistré par les élèves, puis lis le texte."
+        ],
+        "media": {
+          "type": "audio",
+          "transcript": "Wisseburi isch e kleini Stàdt ìm Norde vum Elsàss. D'Lauter fliesst durich d'Stàdt.",
+          "translation": "Wissembourg est une petite ville du nord de l'Alsace. La Lauter coule à travers la ville."
+        }
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Autour de quoi la ville s'est-elle développée ?",
+        "choices": [
+          "Un port",
+          "Une abbaye",
+          "Une mine",
+          "Une gare"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Quelle rivière traverse Wissembourg ?",
+        "choices": [
+          "La Lauter",
+          "La Garonne",
+          "La Doller",
+          "La Moselle"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "À quoi reconnaît-on la Maison du Sel ?",
+        "choices": [
+          "À sa porte dorée",
+          "À son phare",
+          "À son immense toit",
+          "À ses murs bleus"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "Où se trouve Wissembourg ?",
+        "choices": [
+          "Au sud de l'Alsace",
+          "Au bord de la mer",
+          "Au sommet des Vosges",
+          "Au nord de l'Alsace"
+        ],
+        "answer": 3
+      }
+    ]
+  },
+  {
+    "id": "obernai",
+    "name": "Obernai",
+    "nameCo": "Owernah",
+    "coords": [
+      7.4816,
+      48.4622
+    ],
+    "order": 3,
+    "authorSchool": "École d'Obernai (contenu d'exemple)",
+    "demo": true,
+    "documents": [
+      {
+        "id": "histoire",
+        "kind": "histoire",
+        "title": "Une ville de la Décapole",
+        "lang": "fr",
+        "paragraphs": [
+          "Au XIVe siècle, dix villes d'Alsace se sont alliées pour se protéger et défendre leurs libertés. Cette alliance s'appelle la Décapole, et Obernai en faisait partie.",
+          "Selon la tradition, sainte Odile, la patronne de l'Alsace, est née à Obernai au VIIe siècle."
+        ]
+      },
+      {
+        "id": "geographie",
+        "kind": "geographie",
+        "title": "Au pied du mont Sainte-Odile",
+        "lang": "fr",
+        "paragraphs": [
+          "Obernai est dans le Bas-Rhin, entre la plaine d'Alsace et le massif des Vosges.",
+          "La ville est entourée de vignes, au pied du mont Sainte-Odile. Une rivière, l'Ehn, la traverse."
+        ]
+      },
+      {
+        "id": "ecole",
+        "kind": "ecole",
+        "title": "Notre école à Obernai",
+        "lang": "fr",
+        "paragraphs": [
+          "Ce document sera écrit par les élèves de l'école auteur d'Obernai.",
+          "Ils y présenteront leur école : le nombre de classes et d'élèves, les bâtiments, la cour, la cantine, les projets de l'année, ce qu'ils aiment apprendre…",
+          "Ajoutez des photos ou des dessins réalisés en classe !"
+        ]
+      },
+      {
+        "id": "particularite",
+        "kind": "particularite",
+        "title": "Le puits à six seaux",
+        "lang": "fr",
+        "paragraphs": [
+          "Près de l'hôtel de ville, un beau puits en pierre date de 1579.",
+          "Il a trois poulies, qui portent chacune deux seaux : c'est le puits à six seaux."
+        ]
+      },
+      {
+        "id": "lingua",
+        "kind": "langue-corse",
+        "title": "Owernah, uf Elsässisch",
+        "lang": "gsw",
+        "paragraphs": [
+          "Écoute le document enregistré par les élèves, puis lis le texte."
+        ],
+        "media": {
+          "type": "audio",
+          "transcript": "Owernah isch e scheeni Stàdt. Rund um d'Stàdt gìbt's viel Räwe.",
+          "translation": "Obernai est une belle ville. Autour de la ville, il y a beaucoup de vignes."
+        }
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Comment s'appelle l'alliance des dix villes d'Alsace ?",
+        "choices": [
+          "La Décapole",
+          "La Hanse",
+          "La Ligue du Rhin",
+          "La Fronde"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "Au pied de quel mont se trouve Obernai ?",
+        "choices": [
+          "Le mont Blanc",
+          "Le mont Ventoux",
+          "Le mont Sainte-Odile",
+          "Le mont Lozère"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "Combien de seaux le puits de 1579 a-t-il ?",
+        "choices": [
+          "Deux",
+          "Quatre",
+          "Cinq",
+          "Six"
+        ],
+        "answer": 3
+      },
+      {
+        "question": "Comment dit-on « Obernai » en alsacien ?",
+        "choices": [
+          "Strossburi",
+          "Owernah",
+          "Wisseburi",
+          "Milhüsa"
+        ],
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "selestat",
+    "name": "Sélestat",
+    "nameCo": "Schlettstàdt",
+    "coords": [
+      7.4541,
+      48.2592
+    ],
+    "order": 4,
+    "authorSchool": "École de Sélestat (contenu d'exemple)",
+    "demo": true,
+    "documents": [
+      {
+        "id": "histoire",
+        "kind": "histoire",
+        "title": "La ville des savants",
+        "lang": "fr",
+        "paragraphs": [
+          "Au XVe siècle, Sélestat avait une école très réputée, où venaient étudier des élèves de toute la région.",
+          "Le savant Beatus Rhenanus, né à Sélestat, a légué ses livres à sa ville en 1547. On peut encore les voir à la Bibliothèque humaniste."
+        ]
+      },
+      {
+        "id": "geographie",
+        "kind": "geographie",
+        "title": "Au centre de l'Alsace",
+        "lang": "fr",
+        "paragraphs": [
+          "Sélestat est dans le Bas-Rhin, à peu près à mi-chemin entre Strasbourg et Colmar.",
+          "L'Ill passe à côté de la ville. À l'est s'étend le Ried, une plaine humide. À l'ouest, on aperçoit le château du Haut-Koenigsbourg."
+        ]
+      },
+      {
+        "id": "ecole",
+        "kind": "ecole",
+        "title": "Notre école à Sélestat",
+        "lang": "fr",
+        "paragraphs": [
+          "Ce document sera écrit par les élèves de l'école auteur de Sélestat.",
+          "Ils y présenteront leur école : le nombre de classes et d'élèves, les bâtiments, la cour, la cantine, les projets de l'année, ce qu'ils aiment apprendre…",
+          "Ajoutez des photos ou des dessins réalisés en classe !"
+        ]
+      },
+      {
+        "id": "particularite",
+        "kind": "particularite",
+        "title": "Le sapin de Noël",
+        "lang": "fr",
+        "paragraphs": [
+          "Un livre de comptes de la ville, daté de 1521, parle déjà des arbres de Noël : il fallait payer les gardes qui surveillaient la forêt.",
+          "C'est l'une des plus anciennes traces écrites du sapin de Noël."
+        ]
+      },
+      {
+        "id": "lingua",
+        "kind": "langue-corse",
+        "title": "Schlettstàdt, uf Elsässisch",
+        "lang": "gsw",
+        "paragraphs": [
+          "Écoute le document enregistré par les élèves, puis lis le texte."
+        ],
+        "media": {
+          "type": "audio",
+          "transcript": "Schlettstàdt lejt zwìsche Strossburi un Colmer. Do gìbt's e grossi Bibliothek.",
+          "translation": "Sélestat se trouve entre Strasbourg et Colmar. Il y a là une grande bibliothèque."
+        }
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Qu'a légué Beatus Rhenanus à sa ville ?",
+        "choices": [
+          "Son château",
+          "Ses livres",
+          "Son cheval",
+          "Ses vignes"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Quel château aperçoit-on depuis Sélestat ?",
+        "choices": [
+          "Chambord",
+          "Versailles",
+          "Le château d'If",
+          "Le Haut-Koenigsbourg"
+        ],
+        "answer": 3
+      },
+      {
+        "question": "De quoi parle le livre de comptes de 1521 ?",
+        "choices": [
+          "Des arbres de Noël",
+          "Des œufs de Pâques",
+          "Des cigognes",
+          "Des bretzels"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "Entre quelles villes se trouve Sélestat ?",
+        "choices": [
+          "Paris et Lyon",
+          "Mulhouse et Bâle",
+          "Strasbourg et Colmar",
+          "Nancy et Metz"
+        ],
+        "answer": 2
+      }
+    ]
+  },
+  {
+    "id": "riquewihr",
+    "name": "Riquewihr",
+    "nameCo": "Richewihr",
+    "coords": [
+      7.2997,
+      48.1663
+    ],
+    "order": 5,
+    "authorSchool": "École de Riquewihr (contenu d'exemple)",
+    "demo": true,
+    "documents": [
+      {
+        "id": "histoire",
+        "kind": "histoire",
+        "title": "Un village de vignerons",
+        "lang": "fr",
+        "paragraphs": [
+          "Au Moyen Âge, Riquewihr a été entouré de remparts pour protéger ses habitants.",
+          "Pendant plusieurs siècles, le village a appartenu à la famille de Wurtemberg, venue de l'actuelle Allemagne. Il s'est enrichi grâce au commerce du vin."
+        ]
+      },
+      {
+        "id": "geographie",
+        "kind": "geographie",
+        "title": "Entre vignes et montagne",
+        "lang": "fr",
+        "paragraphs": [
+          "Riquewihr est dans le Haut-Rhin, au pied du massif des Vosges.",
+          "Le village est entouré de vignes. Il se trouve sur la route des vins d'Alsace."
+        ]
+      },
+      {
+        "id": "ecole",
+        "kind": "ecole",
+        "title": "Notre école à Riquewihr",
+        "lang": "fr",
+        "paragraphs": [
+          "Ce document sera écrit par les élèves de l'école auteur de Riquewihr.",
+          "Ils y présenteront leur école : le nombre de classes et d'élèves, les bâtiments, la cour, la cantine, les projets de l'année, ce qu'ils aiment apprendre…",
+          "Ajoutez des photos ou des dessins réalisés en classe !"
+        ]
+      },
+      {
+        "id": "particularite",
+        "kind": "particularite",
+        "title": "Le Dolder",
+        "lang": "fr",
+        "paragraphs": [
+          "Le Dolder est une haute tour construite au XIIIe siècle pour surveiller et défendre l'entrée du village.",
+          "Côté village, elle ressemble à une maison à colombages. Côté extérieur, c'est un mur de pierre."
+        ]
+      },
+      {
+        "id": "lingua",
+        "kind": "langue-corse",
+        "title": "Richewihr, uf Elsässisch",
+        "lang": "gsw",
+        "paragraphs": [
+          "Écoute le document enregistré par les élèves, puis lis le texte."
+        ],
+        "media": {
+          "type": "audio",
+          "transcript": "Richewihr isch e Dorf mìtte ìn de Räwe. De Dolder isch e hocher Turm.",
+          "translation": "Riquewihr est un village au milieu des vignes. Le Dolder est une haute tour."
+        }
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Grâce à quoi Riquewihr s'est-il enrichi ?",
+        "choices": [
+          "La pêche",
+          "L'or",
+          "Le vin",
+          "Le charbon"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "Au pied de quel massif se trouve Riquewihr ?",
+        "choices": [
+          "Les Vosges",
+          "Les Alpes",
+          "Les Pyrénées",
+          "Le Jura"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "Qu'est-ce que le Dolder ?",
+        "choices": [
+          "Un gâteau",
+          "Une tour",
+          "Une rivière",
+          "Un oiseau"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Quelle route passe à Riquewihr ?",
+        "choices": [
+          "La route du sel",
+          "La route des crêtes de Corse",
+          "La route de la soie",
+          "La route des vins d'Alsace"
+        ],
+        "answer": 3
+      }
+    ]
+  },
+  {
+    "id": "mulhouse",
+    "name": "Mulhouse",
+    "nameCo": "Milhüsa",
+    "coords": [
+      7.336,
+      47.7505
+    ],
+    "order": 6,
+    "authorSchool": "École de Mulhouse (contenu d'exemple)",
+    "demo": true,
+    "documents": [
+      {
+        "id": "histoire",
+        "kind": "histoire",
+        "title": "Une ancienne république",
+        "lang": "fr",
+        "paragraphs": [
+          "Mulhouse a longtemps été une petite république indépendante, alliée aux cantons suisses.",
+          "Elle est devenue française en 1798. Ses usines de tissus imprimés l'ont ensuite rendue célèbre."
+        ]
+      },
+      {
+        "id": "geographie",
+        "kind": "geographie",
+        "title": "Près de deux frontières",
+        "lang": "fr",
+        "paragraphs": [
+          "Mulhouse est la plus grande ville du Haut-Rhin, dans le sud de l'Alsace.",
+          "Elle est proche de l'Allemagne et de la Suisse. Deux rivières s'y rencontrent : l'Ill et la Doller."
+        ]
+      },
+      {
+        "id": "ecole",
+        "kind": "ecole",
+        "title": "Notre école à Mulhouse",
+        "lang": "fr",
+        "paragraphs": [
+          "Ce document sera écrit par les élèves de l'école auteur de Mulhouse.",
+          "Ils y présenteront leur école : le nombre de classes et d'élèves, les bâtiments, la cour, la cantine, les projets de l'année, ce qu'ils aiment apprendre…",
+          "Ajoutez des photos ou des dessins réalisés en classe !"
+        ]
+      },
+      {
+        "id": "particularite",
+        "kind": "particularite",
+        "title": "La Cité de l'Automobile",
+        "lang": "fr",
+        "paragraphs": [
+          "Mulhouse possède l'un des plus grands musées de l'automobile du monde.",
+          "On y voit des centaines de voitures anciennes, dont de nombreuses Bugatti, une marque née en Alsace."
+        ]
+      },
+      {
+        "id": "lingua",
+        "kind": "langue-corse",
+        "title": "Milhüsa, uf Elsässisch",
+        "lang": "gsw",
+        "paragraphs": [
+          "Écoute le document enregistré par les élèves, puis lis le texte."
+        ],
+        "media": {
+          "type": "audio",
+          "transcript": "Milhüsa isch a grossi Stàdt ìm Sìda vum Elsàss. D'Schwiz isch nìt wit.",
+          "translation": "Mulhouse est une grande ville du sud de l'Alsace. La Suisse n'est pas loin."
+        }
+      }
+    ],
+    "quiz": [
+      {
+        "question": "En quelle année Mulhouse est-elle devenue française ?",
+        "choices": [
+          "1492",
+          "1798",
+          "1918",
+          "1969"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "De quels pays Mulhouse est-elle proche ?",
+        "choices": [
+          "L'Espagne et le Portugal",
+          "L'Italie et la Grèce",
+          "La Belgique et les Pays-Bas",
+          "L'Allemagne et la Suisse"
+        ],
+        "answer": 3
+      },
+      {
+        "question": "Que peut-on voir à la Cité de l'Automobile ?",
+        "choices": [
+          "Des voitures anciennes",
+          "Des bateaux",
+          "Des fusées",
+          "Des dinosaures"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "Comment dit-on « Mulhouse » en alsacien ?",
+        "choices": [
+          "Strossburi",
+          "Richewihr",
+          "Milhüsa",
+          "Wisseburi"
+        ],
+        "answer": 2
+      }
+    ]
+  }
+]

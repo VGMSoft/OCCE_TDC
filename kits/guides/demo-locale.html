@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="style.css">
 <header>
   <h1>Kit de démo locale</h1>
-  <p>Montrer le site sur un ordinateur, sans serveur, avec les 18 villages d'exemple.</p>
+  <p>Montrer le site sur un ordinateur, sans serveur, avec les 30 villages d'exemple.</p>
 </header>
 
 <h2>Démarrer</h2>
@@ -28,10 +28,12 @@
 <p>Le mot de passe est identique à l'identifiant.</p>
 <table>
   <tr><th>Identifiant</th><th>Accès</th><th style="width:52%">À montrer</th></tr>
-  <tr><td><code>demo</code></td><td>École, dans les trois espaces</td><td>La carte, les documents, le QCM et le tableau de bord. Pour la page <i>Ma fiche</i>, inscrire une école auteur depuis le site.</td></tr>
-  <tr><td><code>admin_occe2A</code></td><td>Administration Corse</td><td rowspan="3">La page <i>Administration</i> : l'état de chaque compte à côté du nom, et le menu «&nbsp;…&nbsp;» pour désactiver ou réactiver un compte et dépanner un mot de passe.</td></tr>
+  <tr><td><code>demo</code></td><td>École, dans les cinq espaces</td><td>La carte, les documents, le QCM et le tableau de bord. Pour la page <i>Ma fiche</i>, inscrire une école auteur depuis le site.</td></tr>
+  <tr><td><code>admin_occe2A</code></td><td>Administration Corse</td><td rowspan="5">La page <i>Administration</i> : l'état de chaque compte à côté du nom, et le menu «&nbsp;…&nbsp;» pour désactiver ou réactiver un compte et dépanner un mot de passe.</td></tr>
   <tr><td><code>admin_occe64</code></td><td>Administration Pays basque</td></tr>
   <tr><td><code>admin_occebzh</code></td><td>Administration Bretagne</td></tr>
+  <tr><td><code>admin_occealsace</code></td><td>Administration Alsace</td></tr>
+  <tr><td><code>admin_occeoccitanie</code></td><td>Administration Occitanie</td></tr>
   <tr><td><code>super_admin</code></td><td>Administration globale (menu <i>Administration</i> de l'accueil)</td><td><i>Tous les comptes</i> : cocher plusieurs lignes pour agir sur tous ces comptes à la fois. <i>Paramètres</i> : espaces affichés, écoles démo affichées ou à rétablir après suppression.</td></tr>
 </table>
 <div class="note"><p>Ces mots de passe sont publics : le kit sert à montrer le site, pas à enregistrer de vraies écoles.</p></div>
@@ -41,5 +43,5 @@
 <p>Les comptes, fiches, progressions et réglages restent dans le navigateur utilisé. Pour une démo propre, ouvrir <a href="http://localhost:4173">http://localhost:4173</a> dans une fenêtre de navigation privée, ou effacer les données du site <code>localhost</code>.</p>
 
 <h2>Modifier les villages</h2>
-<p>Les villages d'exemple sont dans les fichiers <code>villages.json</code> de <code>site/public/data/corse</code>, <code>pays-basque</code> et <code>bretagne</code>. Les éditer, puis relancer : le site est préparé de nouveau.</p>
+<p>Les villages d'exemple sont dans les fichiers <code>villages.json</code> de <code>site/public/data/corse</code>, <code>pays-basque</code>, <code>bretagne</code>, <code>alsace</code> et <code>occitanie</code>. Les éditer, puis relancer : le site est préparé de nouveau.</p>
 </html>

@@ -2,7 +2,7 @@ import { region } from './regions'
 
 /**
  * Les 5 types de documents demandés par le cahier des charges (+ documents libres).
- * « langue-corse » désigne le document dans la langue régionale de l'espace (corse, basque, breton).
+ * « langue-corse » désigne le document dans la langue régionale de l'espace (corse, basque, breton, alsacien, occitan).
  */
 export type DocKind = 'histoire' | 'geographie' | 'ecole' | 'particularite' | 'langue-corse' | 'autre'
 
