@@ -1,0 +1,668 @@
+[
+  {
+    "id": "toulouse",
+    "name": "Toulouse",
+    "nameCo": "Tolosa",
+    "coords": [
+      1.4442,
+      43.6046
+    ],
+    "order": 1,
+    "authorSchool": "École de Toulouse (contenu d'exemple)",
+    "demo": true,
+    "documents": [
+      {
+        "id": "histoire",
+        "kind": "histoire",
+        "title": "La ville des comtes et des capitouls",
+        "lang": "fr",
+        "paragraphs": [
+          "Au Moyen Âge, Toulouse était la capitale des puissants comtes de Toulouse.",
+          "Les habitants élisaient des capitouls pour diriger la ville. Leur maison commune est devenue le Capitole, l'hôtel de ville d'aujourd'hui."
+        ]
+      },
+      {
+        "id": "geographie",
+        "kind": "geographie",
+        "title": "Au bord de la Garonne",
+        "lang": "fr",
+        "paragraphs": [
+          "Toulouse est la préfecture de la Haute-Garonne et la plus grande ville d'Occitanie.",
+          "Elle est traversée par la Garonne. Le canal du Midi, creusé au XVIIe siècle, la relie à la mer Méditerranée."
+        ]
+      },
+      {
+        "id": "ecole",
+        "kind": "ecole",
+        "title": "Notre école à Toulouse",
+        "lang": "fr",
+        "paragraphs": [
+          "Ce document sera écrit par les élèves de l'école auteur de Toulouse.",
+          "Ils y présenteront leur école : le nombre de classes et d'élèves, les bâtiments, la cour, la cantine, les projets de l'année, ce qu'ils aiment apprendre…",
+          "Ajoutez des photos ou des dessins réalisés en classe !"
+        ]
+      },
+      {
+        "id": "particularite",
+        "kind": "particularite",
+        "title": "La Ville rose",
+        "lang": "fr",
+        "paragraphs": [
+          "On surnomme Toulouse « la Ville rose », à cause de la couleur de ses briques.",
+          "C'est aussi une grande ville de l'aéronautique : on y assemble des avions."
+        ]
+      },
+      {
+        "id": "lingua",
+        "kind": "langue-corse",
+        "title": "Tolosa, en occitan",
+        "lang": "oc",
+        "paragraphs": [
+          "Écoute le document enregistré par les élèves, puis lis le texte."
+        ],
+        "media": {
+          "type": "audio",
+          "transcript": "Tolosa es una granda vila. Garona travèrsa la vila. Las maisons son de bricas.",
+          "translation": "Toulouse est une grande ville. La Garonne traverse la ville. Les maisons sont en briques."
+        }
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Comment s'appelaient les habitants élus pour diriger la ville ?",
+        "choices": [
+          "Les capitouls",
+          "Les consuls de Rome",
+          "Les corsaires",
+          "Les druides"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "Quel fleuve traverse Toulouse ?",
+        "choices": [
+          "Le Rhin",
+          "La Loire",
+          "La Garonne",
+          "La Seine"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "Pourquoi l'appelle-t-on « la Ville rose » ?",
+        "choices": [
+          "À cause de ses fleurs",
+          "À cause de ses briques",
+          "À cause de ses flamants",
+          "À cause de ses bonbons"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Comment dit-on « Toulouse » en occitan ?",
+        "choices": [
+          "Milhau",
+          "Nimes",
+          "Fois",
+          "Tolosa"
+        ],
+        "answer": 3
+      }
+    ]
+  },
+  {
+    "id": "albi",
+    "name": "Albi",
+    "nameCo": "Albi",
+    "coords": [
+      2.1464,
+      43.9273
+    ],
+    "order": 2,
+    "authorSchool": "École d'Albi (contenu d'exemple)",
+    "demo": true,
+    "documents": [
+      {
+        "id": "histoire",
+        "kind": "histoire",
+        "title": "Une cathédrale comme une forteresse",
+        "lang": "fr",
+        "paragraphs": [
+          "La construction de la cathédrale Sainte-Cécile a commencé à la fin du XIIIe siècle.",
+          "Avec ses hauts murs, elle ressemble à une forteresse. C'est l'une des plus grandes cathédrales en brique du monde."
+        ]
+      },
+      {
+        "id": "geographie",
+        "kind": "geographie",
+        "title": "Au bord du Tarn",
+        "lang": "fr",
+        "paragraphs": [
+          "Albi est la préfecture du département du Tarn, au nord-est de Toulouse.",
+          "La rivière, qui s'appelle aussi le Tarn, coule au pied de la ville. Le Pont-Vieux la traverse depuis le Moyen Âge."
+        ]
+      },
+      {
+        "id": "ecole",
+        "kind": "ecole",
+        "title": "Notre école à Albi",
+        "lang": "fr",
+        "paragraphs": [
+          "Ce document sera écrit par les élèves de l'école auteur d'Albi.",
+          "Ils y présenteront leur école : le nombre de classes et d'élèves, les bâtiments, la cour, la cantine, les projets de l'année, ce qu'ils aiment apprendre…",
+          "Ajoutez des photos ou des dessins réalisés en classe !"
+        ]
+      },
+      {
+        "id": "particularite",
+        "kind": "particularite",
+        "title": "Le peintre Toulouse-Lautrec",
+        "lang": "fr",
+        "paragraphs": [
+          "Le peintre Henri de Toulouse-Lautrec est né à Albi en 1864. Il est célèbre pour ses affiches.",
+          "Un musée lui est consacré dans l'ancien palais des évêques, à côté de la cathédrale."
+        ]
+      },
+      {
+        "id": "lingua",
+        "kind": "langue-corse",
+        "title": "Albi, en occitan",
+        "lang": "oc",
+        "paragraphs": [
+          "Écoute le document enregistré par les élèves, puis lis le texte."
+        ],
+        "media": {
+          "type": "audio",
+          "transcript": "Albi es una vila de bricas rojas. La catedrala es fòrça nauta.",
+          "translation": "Albi est une ville de briques rouges. La cathédrale est très haute."
+        }
+      }
+    ],
+    "quiz": [
+      {
+        "question": "À quoi ressemble la cathédrale d'Albi ?",
+        "choices": [
+          "À un bateau",
+          "À une pyramide",
+          "À une grotte",
+          "À une forteresse"
+        ],
+        "answer": 3
+      },
+      {
+        "question": "Avec quel matériau la cathédrale est-elle construite ?",
+        "choices": [
+          "Du bois",
+          "De la brique",
+          "Du verre",
+          "Du marbre blanc"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Quelle rivière coule à Albi ?",
+        "choices": [
+          "Le Tarn",
+          "L'Ill",
+          "L'Adour",
+          "La Vilaine"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "Quel peintre est né à Albi ?",
+        "choices": [
+          "Claude Monet",
+          "Pablo Picasso",
+          "Henri de Toulouse-Lautrec",
+          "Vincent van Gogh"
+        ],
+        "answer": 2
+      }
+    ]
+  },
+  {
+    "id": "millau",
+    "name": "Millau",
+    "nameCo": "Milhau",
+    "coords": [
+      3.0776,
+      44.1006
+    ],
+    "order": 3,
+    "authorSchool": "École de Millau (contenu d'exemple)",
+    "demo": true,
+    "documents": [
+      {
+        "id": "histoire",
+        "kind": "histoire",
+        "title": "Les potiers romains",
+        "lang": "fr",
+        "paragraphs": [
+          "Il y a environ 2 000 ans, des centaines de potiers travaillaient à La Graufesenque, tout près de Millau.",
+          "Leurs vases rouges étaient vendus dans tout l'Empire romain."
+        ]
+      },
+      {
+        "id": "geographie",
+        "kind": "geographie",
+        "title": "Entre rivières et causses",
+        "lang": "fr",
+        "paragraphs": [
+          "Millau est dans l'Aveyron, à l'endroit où le Tarn et la Dourbie se rejoignent.",
+          "La ville est entourée de causses, de grands plateaux calcaires. Le plus connu est le Larzac, où l'on élève des brebis."
+        ]
+      },
+      {
+        "id": "ecole",
+        "kind": "ecole",
+        "title": "Notre école à Millau",
+        "lang": "fr",
+        "paragraphs": [
+          "Ce document sera écrit par les élèves de l'école auteur de Millau.",
+          "Ils y présenteront leur école : le nombre de classes et d'élèves, les bâtiments, la cour, la cantine, les projets de l'année, ce qu'ils aiment apprendre…",
+          "Ajoutez des photos ou des dessins réalisés en classe !"
+        ]
+      },
+      {
+        "id": "particularite",
+        "kind": "particularite",
+        "title": "Le viaduc de Millau",
+        "lang": "fr",
+        "paragraphs": [
+          "Le viaduc de Millau a été ouvert en décembre 2004. Il fait passer l'autoroute au-dessus de la vallée du Tarn.",
+          "Avec ses 343 mètres, il est plus haut que la tour Eiffel !"
+        ]
+      },
+      {
+        "id": "lingua",
+        "kind": "langue-corse",
+        "title": "Milhau, en occitan",
+        "lang": "oc",
+        "paragraphs": [
+          "Écoute le document enregistré par les élèves, puis lis le texte."
+        ],
+        "media": {
+          "type": "audio",
+          "transcript": "Milhau es dins la val de Tarn. Lo viaducte es fòrça naut.",
+          "translation": "Millau est dans la vallée du Tarn. Le viaduc est très haut."
+        }
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Que fabriquait-on à La Graufesenque ?",
+        "choices": [
+          "Des épées",
+          "Des vases",
+          "Des bateaux",
+          "Des tapis"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Comment appelle-t-on les plateaux calcaires autour de Millau ?",
+        "choices": [
+          "Les causses",
+          "Les dunes",
+          "Les volcans",
+          "Les fjords"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "Quand le viaduc a-t-il été ouvert ?",
+        "choices": [
+          "En 1889",
+          "En 1950",
+          "En 2004",
+          "En 2020"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "Comment dit-on « Millau » en occitan ?",
+        "choices": [
+          "Tolosa",
+          "Carcassona",
+          "Fois",
+          "Milhau"
+        ],
+        "answer": 3
+      }
+    ]
+  },
+  {
+    "id": "nimes",
+    "name": "Nîmes",
+    "nameCo": "Nimes",
+    "coords": [
+      4.3602,
+      43.8367
+    ],
+    "order": 4,
+    "authorSchool": "École de Nîmes (contenu d'exemple)",
+    "demo": true,
+    "documents": [
+      {
+        "id": "histoire",
+        "kind": "histoire",
+        "title": "Une grande ville romaine",
+        "lang": "fr",
+        "paragraphs": [
+          "Il y a 2 000 ans, Nîmes était une importante ville romaine.",
+          "On y voit encore les Arènes, où se déroulaient des spectacles, et la Maison Carrée, un temple très bien conservé."
+        ]
+      },
+      {
+        "id": "geographie",
+        "kind": "geographie",
+        "title": "Entre garrigue et Méditerranée",
+        "lang": "fr",
+        "paragraphs": [
+          "Nîmes est la préfecture du Gard, dans l'est de l'Occitanie.",
+          "Elle se trouve entre les Cévennes et la Camargue. Autour de la ville pousse la garrigue, avec du thym et des chênes verts."
+        ]
+      },
+      {
+        "id": "ecole",
+        "kind": "ecole",
+        "title": "Notre école à Nîmes",
+        "lang": "fr",
+        "paragraphs": [
+          "Ce document sera écrit par les élèves de l'école auteur de Nîmes.",
+          "Ils y présenteront leur école : le nombre de classes et d'élèves, les bâtiments, la cour, la cantine, les projets de l'année, ce qu'ils aiment apprendre…",
+          "Ajoutez des photos ou des dessins réalisés en classe !"
+        ]
+      },
+      {
+        "id": "particularite",
+        "kind": "particularite",
+        "title": "Le crocodile et le palmier",
+        "lang": "fr",
+        "paragraphs": [
+          "L'emblème de Nîmes est un crocodile attaché à un palmier. Il vient d'une monnaie romaine frappée dans la ville.",
+          "Le mot « denim », la toile des jeans, viendrait de « serge de Nîmes »."
+        ]
+      },
+      {
+        "id": "lingua",
+        "kind": "langue-corse",
+        "title": "Nimes, en occitan",
+        "lang": "oc",
+        "paragraphs": [
+          "Écoute le document enregistré par les élèves, puis lis le texte."
+        ],
+        "media": {
+          "type": "audio",
+          "transcript": "Nimes es una vila romana. Las Arenas an gaireben dos mila ans.",
+          "translation": "Nîmes est une ville romaine. Les Arènes ont presque deux mille ans."
+        }
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Qui a construit les Arènes de Nîmes ?",
+        "choices": [
+          "Les Vikings",
+          "Les Génois",
+          "Les Romains",
+          "Les Anglais"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "Quel animal est sur l'emblème de Nîmes ?",
+        "choices": [
+          "Un crocodile",
+          "Un lion",
+          "Une cigogne",
+          "Un ours"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "Quel tissu tirerait son nom de Nîmes ?",
+        "choices": [
+          "La soie",
+          "Le velours",
+          "La dentelle",
+          "Le denim"
+        ],
+        "answer": 3
+      },
+      {
+        "question": "Comment s'appelle la végétation autour de Nîmes ?",
+        "choices": [
+          "La toundra",
+          "La garrigue",
+          "La savane",
+          "La lande"
+        ],
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "carcassonne",
+    "name": "Carcassonne",
+    "nameCo": "Carcassona",
+    "coords": [
+      2.3529,
+      43.2121
+    ],
+    "order": 5,
+    "authorSchool": "École de Carcassonne (contenu d'exemple)",
+    "demo": true,
+    "documents": [
+      {
+        "id": "histoire",
+        "kind": "histoire",
+        "title": "La Cité fortifiée",
+        "lang": "fr",
+        "paragraphs": [
+          "La Cité de Carcassonne est une ville fortifiée du Moyen Âge. Elle a deux enceintes de remparts et 52 tours.",
+          "Au XIXe siècle, elle tombait en ruine. L'architecte Eugène Viollet-le-Duc a dirigé sa restauration."
+        ]
+      },
+      {
+        "id": "geographie",
+        "kind": "geographie",
+        "title": "Entre deux montagnes",
+        "lang": "fr",
+        "paragraphs": [
+          "Carcassonne est la préfecture de l'Aude, au bord du fleuve Aude.",
+          "Elle se trouve sur le passage entre l'Atlantique et la Méditerranée, avec la Montagne Noire au nord et les Pyrénées au sud. Le canal du Midi y passe."
+        ]
+      },
+      {
+        "id": "ecole",
+        "kind": "ecole",
+        "title": "Notre école à Carcassonne",
+        "lang": "fr",
+        "paragraphs": [
+          "Ce document sera écrit par les élèves de l'école auteur de Carcassonne.",
+          "Ils y présenteront leur école : le nombre de classes et d'élèves, les bâtiments, la cour, la cantine, les projets de l'année, ce qu'ils aiment apprendre…",
+          "Ajoutez des photos ou des dessins réalisés en classe !"
+        ]
+      },
+      {
+        "id": "particularite",
+        "kind": "particularite",
+        "title": "La légende de Dame Carcas",
+        "lang": "fr",
+        "paragraphs": [
+          "Selon la légende, la Cité était assiégée et n'avait presque plus rien à manger. Dame Carcas fit jeter un cochon gavé de blé par-dessus les remparts.",
+          "Les ennemis crurent que la ville avait encore beaucoup de nourriture, et ils partirent !"
+        ]
+      },
+      {
+        "id": "lingua",
+        "kind": "langue-corse",
+        "title": "Carcassona, en occitan",
+        "lang": "oc",
+        "paragraphs": [
+          "Écoute le document enregistré par les élèves, puis lis le texte."
+        ],
+        "media": {
+          "type": "audio",
+          "transcript": "Carcassona a una ciutat vièlha amb de torres. Aude passa al pè de la Ciutat.",
+          "translation": "Carcassonne a une vieille cité avec des tours. L'Aude passe au pied de la Cité."
+        }
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Combien de tours la Cité a-t-elle ?",
+        "choices": [
+          "3",
+          "12",
+          "52",
+          "500"
+        ],
+        "answer": 2
+      },
+      {
+        "question": "Quel architecte a restauré la Cité ?",
+        "choices": [
+          "Viollet-le-Duc",
+          "Gustave Eiffel",
+          "Vauban",
+          "Le Corbusier"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "Dans la légende, que fait jeter Dame Carcas ?",
+        "choices": [
+          "Un trésor",
+          "Une clé",
+          "Un dragon",
+          "Un cochon"
+        ],
+        "answer": 3
+      },
+      {
+        "question": "Quel canal passe à Carcassonne ?",
+        "choices": [
+          "Le canal de Suez",
+          "Le canal du Midi",
+          "Le canal de Nantes à Brest",
+          "Le canal de Panama"
+        ],
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "id": "foix",
+    "name": "Foix",
+    "nameCo": "Fois",
+    "coords": [
+      1.6054,
+      42.9641
+    ],
+    "order": 6,
+    "authorSchool": "École de Foix (contenu d'exemple)",
+    "demo": true,
+    "documents": [
+      {
+        "id": "histoire",
+        "kind": "histoire",
+        "title": "Le château des comtes",
+        "lang": "fr",
+        "paragraphs": [
+          "Le château de Foix est construit sur un rocher, au-dessus de la ville. On le reconnaît à ses trois tours.",
+          "C'était la demeure des comtes de Foix. Le plus célèbre est Gaston Fébus, qui vivait au XIVe siècle et aimait la chasse."
+        ]
+      },
+      {
+        "id": "geographie",
+        "kind": "geographie",
+        "title": "Au pied des Pyrénées",
+        "lang": "fr",
+        "paragraphs": [
+          "Foix est la préfecture de l'Ariège, au pied des Pyrénées.",
+          "La rivière Ariège traverse la ville. L'Arget, une autre rivière, la rejoint à Foix."
+        ]
+      },
+      {
+        "id": "ecole",
+        "kind": "ecole",
+        "title": "Notre école à Foix",
+        "lang": "fr",
+        "paragraphs": [
+          "Ce document sera écrit par les élèves de l'école auteur de Foix.",
+          "Ils y présenteront leur école : le nombre de classes et d'élèves, les bâtiments, la cour, la cantine, les projets de l'année, ce qu'ils aiment apprendre…",
+          "Ajoutez des photos ou des dessins réalisés en classe !"
+        ]
+      },
+      {
+        "id": "particularite",
+        "kind": "particularite",
+        "title": "Une rivière sous la terre",
+        "lang": "fr",
+        "paragraphs": [
+          "Près de Foix, à Labouiche, une rivière coule sous la terre.",
+          "On la visite en barque, au milieu des stalactites et des stalagmites."
+        ]
+      },
+      {
+        "id": "lingua",
+        "kind": "langue-corse",
+        "title": "Fois, en occitan",
+        "lang": "oc",
+        "paragraphs": [
+          "Écoute le document enregistré par les élèves, puis lis le texte."
+        ],
+        "media": {
+          "type": "audio",
+          "transcript": "Fois es una vila al pè dels Pirenèus. Lo castèl a tres torres.",
+          "translation": "Foix est une ville au pied des Pyrénées. Le château a trois tours."
+        }
+      }
+    ],
+    "quiz": [
+      {
+        "question": "Combien de tours le château de Foix a-t-il ?",
+        "choices": [
+          "Une",
+          "Trois",
+          "Dix",
+          "Vingt"
+        ],
+        "answer": 1
+      },
+      {
+        "question": "Quel comte de Foix aimait la chasse ?",
+        "choices": [
+          "Gaston Fébus",
+          "Robert Surcouf",
+          "Jacques Cartier",
+          "Sampiero Corso"
+        ],
+        "answer": 0
+      },
+      {
+        "question": "Au pied de quelles montagnes se trouve Foix ?",
+        "choices": [
+          "Les Alpes",
+          "Les Vosges",
+          "Le Jura",
+          "Les Pyrénées"
+        ],
+        "answer": 3
+      },
+      {
+        "question": "Comment visite-t-on la rivière souterraine de Labouiche ?",
+        "choices": [
+          "En train",
+          "À cheval",
+          "En barque",
+          "En avion"
+        ],
+        "answer": 2
+      }
+    ]
+  }
+]

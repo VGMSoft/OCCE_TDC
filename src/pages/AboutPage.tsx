@@ -1,12 +1,15 @@
 import { useRegion } from '../lib/regions'
 
+/** « La carte d'Alsace » → « la carte d'Alsace » : seule la première lettre change, pas le nom propre. */
+const inSentence = (s: string) => s[0].toLowerCase() + s.slice(1)
+
 export default function AboutPage() {
   const r = useRegion()
   return (
     <div className="page narrow">
       <h1>Le jeu</h1>
       <p>
-        <b lang={r.language.code}>{r.gameTitle}</b> ({r.subtitle.toLowerCase()}) est un jeu sérieux participatif et
+        <b lang={r.language.code}>{r.gameTitle}</b> ({inSentence(r.subtitle)}) est un jeu sérieux participatif et
         coopératif de découverte du territoire et de sa langue, proposé par l'{r.occe}.
       </p>
       <h2>Les écoles auteurs</h2>
@@ -22,7 +25,7 @@ export default function AboutPage() {
       <h2>Les écoles lectrices</h2>
       <ol>
         <li>Inscrivez votre école : vous obtenez un identifiant et un mot de passe.</li>
-        <li>Sur {r.mapTitle.toLowerCase()}, cliquez sur la punaise du village accessible.</li>
+        <li>Sur {inSentence(r.mapTitle)}, cliquez sur la punaise du village accessible.</li>
         <li>Consultez tous les documents pour activer le QCM.</li>
         <li>Le QCM est auto-correctif : il donne le nombre de bonnes réponses puis se réinitialise.</li>
         <li>Toutes les réponses sont justes ? Un nouveau village apparaît sur votre carte !</li>

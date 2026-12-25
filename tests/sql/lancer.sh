@@ -36,7 +36,7 @@ egal "$(fiches)" "$avant" "les fiches sont conservées"
 egal "$(p -At -f supabase/3_verification.sql | grep -vc '|OK$' || true)" 0 "lignes à corriger dans le contrôle"
 
 p -f supabase/option_ajouter_ecoles_demo.sql > /dev/null
-egal "$(p -At -c "select count(*) from public.villages v join public.schools s on s.id = v.school_id where s.email like '%@demo.example' and v.approved")" 18 "écoles démo ajoutées"
+egal "$(p -At -c "select count(*) from public.villages v join public.schools s on s.id = v.school_id where s.email like '%@demo.example' and v.approved")" 30 "écoles démo ajoutées"
 p -f supabase/option_retirer_ecoles_demo.sql > /dev/null
 egal "$(p -At -c "select count(*) from public.schools where email like '%@demo.example'")" 0 "écoles démo restantes"
 echo "Base : tout est conforme."

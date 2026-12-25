@@ -5,7 +5,7 @@ import { openRegion } from './lib/api'
 import type { Region } from './lib/regions'
 
 /**
- * Un espace (Corse, Pays basque, Bretagne) : son propre routeur sous #/<id>/…
+ * Un espace (Corse, Pays basque, Bretagne, Alsace, Occitanie) : son propre routeur sous #/<id>/…
  * Il est remonté à chaque changement d'espace (key), ce qui recharge
  * entièrement l'état : rien ne passe d'un espace à l'autre.
  */

@@ -7,7 +7,7 @@
  * Un nouvel espace est aussi à ajouter dans la table regions (supabase/1_schema.sql).
  */
 
-export type RegionId = 'corse' | 'pays-basque' | 'bretagne'
+export type RegionId = 'corse' | 'pays-basque' | 'bretagne' | 'alsace' | 'occitanie'
 type Bounds = [[number, number], [number, number]]
 
 export interface Region {
@@ -29,7 +29,7 @@ export interface Region {
   language: {
     /** Code BCP 47 (attribut lang). */
     code: string
-    /** « corse », « basque », « breton ». */
+    /** « corse », « basque », « breton », « alsacien », « occitan ». */
     name: string
     /** « en langue corse », « en basque »… */
     inLanguage: string
@@ -47,7 +47,7 @@ export interface Region {
   /** Limite de déplacement de la carte. */
   maxBounds: Bounds
   /** Filtre du référentiel des communes (geo.api.gouv.fr). */
-  communes: { codeRegion?: string; codeDepartement?: string; label: string }
+  communes: { codeRegion?: string; codesDepartement?: string[]; label: string }
   /** Couleurs de l'espace (variables CSS). */
   colors: { primary: string; accent: string }
 }
@@ -86,7 +86,7 @@ export const REGIONS: Record<RegionId, Region> = {
     dataUrl: 'data/pays-basque/villages.json',
     bounds: [[-1.82, 42.95], [-0.72, 43.6]],
     maxBounds: [[-3.6, 42.2], [1.0, 44.4]],
-    communes: { codeDepartement: '64', label: 'des Pyrénées-Atlantiques' },
+    communes: { codesDepartement: ['64'], label: 'des Pyrénées-Atlantiques' },
     colors: { primary: '#0f6b3a', accent: '#c8102e' },
   },
   bretagne: {
@@ -106,6 +106,43 @@ export const REGIONS: Record<RegionId, Region> = {
     maxBounds: [[-7.5, 46.3], [1.2, 49.8]],
     communes: { codeRegion: '53', label: 'de Bretagne' },
     colors: { primary: '#1f2933', accent: '#2a6fb0' },
+  },
+  alsace: {
+    id: 'alsace',
+    name: 'Alsace',
+    mapTitle: "La carte d'Alsace",
+    gameTitle: "D'Rundreis vun de Schuele",
+    subtitle: "Le tour d'Alsace des écoles",
+    occe: 'OCCE Alsace',
+    adminLogin: 'admin_occealsace',
+    seat: 'Alsace',
+    language: { code: 'gsw', name: 'alsacien', inLanguage: 'en alsacien (Elsässisch)', docLabel: 'Uf Elsässisch' },
+    passwordWords: ['storich', 'berri', 'wald', 'wasser', 'sunn', 'mond', 'blueme', 'vogel', 'matt', 'stern'],
+    storagePrefix: 'occe-tdc:alsace:',
+    dataUrl: 'data/alsace/villages.json',
+    bounds: [[6.84, 47.42], [8.24, 49.08]],
+    maxBounds: [[4.8, 46.4], [10.4, 50.1]],
+    // l'Alsace n'est plus une région administrative : Bas-Rhin et Haut-Rhin
+    communes: { codesDepartement: ['67', '68'], label: "d'Alsace" },
+    colors: { primary: '#a3142a', accent: '#2f6b4a' },
+  },
+  occitanie: {
+    id: 'occitanie',
+    name: 'Occitanie',
+    mapTitle: "La carte d'Occitanie",
+    gameTitle: 'Lo torn de las escòlas',
+    subtitle: "Le tour d'Occitanie des écoles",
+    occe: 'OCCE Occitanie',
+    adminLogin: 'admin_occeoccitanie',
+    seat: 'Occitanie',
+    language: { code: 'oc', name: 'occitan', inLanguage: "en occitan (lenga d'òc)", docLabel: 'En occitan' },
+    passwordWords: ['solelh', 'montanha', 'riu', 'vent', 'flor', 'ostal', 'camin', 'pont', 'cigala', 'castel'],
+    storagePrefix: 'occe-tdc:occitanie:',
+    dataUrl: 'data/occitanie/villages.json',
+    bounds: [[-0.33, 42.33], [4.85, 45.05]],
+    maxBounds: [[-2.8, 41.0], [7.3, 46.4]],
+    communes: { codeRegion: '76', label: "d'Occitanie" },
+    colors: { primary: '#6b2150', accent: '#b45309' },
   },
 }
 

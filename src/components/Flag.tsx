@@ -40,6 +40,36 @@ export default function Flag({ region, className }: { region: RegionId; classNam
       </svg>
     )
   }
+  if (region === 'alsace')
+    // Rot un Wiss : rouge et blanc
+    return (
+      <svg {...common} viewBox="0 0 45 30" aria-label="Drapeau alsacien (Rot un Wiss)">
+        <rect width="45" height="30" fill="#fff" />
+        <rect width="45" height="15" fill="#E2001A" />
+      </svg>
+    )
+  if (region === 'occitanie') {
+    // Croix occitane : vidée (on voit le rouge au centre), avec trois boules d'or au bout de chaque branche
+    const turns = [0, 90, 180, 270]
+    return (
+      <svg {...common} viewBox="0 0 150 100" aria-label="Drapeau occitan (croix occitane)">
+        <rect width="150" height="100" fill="#C8102E" />
+        <g transform="translate(75 50)" fill="#FCD116">
+          <path
+            fill="none" stroke="#FCD116" strokeWidth="4.2" strokeLinejoin="round"
+            d="M-5 -5Q-7 -18 -15 -25Q-5 -27 0 -36Q5 -27 15 -25Q7 -18 5 -5Q18 -7 25 -15Q27 -5 36 0Q27 5 25 15Q18 7 5 5Q7 18 15 25Q5 27 0 36Q-5 27 -15 25Q-7 18 -5 5Q-18 7 -25 15Q-27 5 -36 0Q-27 -5 -25 -15Q-18 -7 -5 -5Z"
+          />
+          {turns.map((a) => (
+            <g key={a} transform={`rotate(${a})`}>
+              <circle cx="0" cy="-39" r="4" />
+              <circle cx="-17" cy="-27" r="4" />
+              <circle cx="17" cy="-27" r="4" />
+            </g>
+          ))}
+        </g>
+      </svg>
+    )
+  }
   // Bandera corse : tête de Maure de profil, cheveux crépus, bandeau blanc sur le front noué à la nuque
   return (
     <svg {...common} viewBox="0 0 300 200" aria-label="Drapeau corse (tête de Maure)">

@@ -1,4 +1,4 @@
-# Le tour des écoles (OCCE) – Corse, Pays basque, Bretagne
+# Le tour des écoles (OCCE) – Corse, Pays basque, Bretagne, Alsace, Occitanie
 
 Jeu sérieux participatif et coopératif de découverte d'un territoire et de sa langue
 régionale, d'après le [cahier des charges](docs/cahier-des-charges.md) de l'OCCE de
@@ -11,13 +11,15 @@ Application web monopage : **Vite + React + TypeScript**, carte **MapLibre GL** 
 
 ## Les espaces
 
-La page d'accueil présente trois drapeaux. Chacun mène à un **espace** cloisonné :
+La page d'accueil présente cinq drapeaux. Chacun mène à un **espace** cloisonné :
 
 | Espace | Adresse | Jeu | Langue |
 |---|---|---|---|
 | Corse | `#/corse/…` | *U giru di e scole* | corse (`co`) |
 | Pays basque | `#/pays-basque/…` | *Eskolen itzulia* | basque (`eu`) |
 | Bretagne | `#/bretagne/…` | *Tro ar skolioù* | breton (`br`) |
+| Alsace | `#/alsace/…` | *D'Rundreis vun de Schuele* | alsacien (`gsw`) |
+| Occitanie | `#/occitanie/…` | *Lo torn de las escòlas* | occitan (`oc`) |
 
 Chaque espace a sa carte, ses villages fournis, ses écoles, ses fiches, sa progression, son tableau
 de bord et ses administrateurs OCCE. Rien ne passe d'un espace à l'autre ; seul le super
@@ -25,7 +27,8 @@ administrateur est commun à tous.
 
 **Ajouter un espace** : une entrée dans [`src/lib/regions.ts`](src/lib/regions.ts) (titres, langue,
 carte, communes autorisées, couleurs), un fichier de villages, un drapeau
-(`src/components/Flag.tsx`) et, en mode partagé, une ligne dans la table `regions`.
+(`src/components/Flag.tsx`) et, pour le mode partagé, une ligne dans la table `regions`
+([`1_schema.sql`](supabase/1_schema.sql), à exécuter **avant** de publier le site).
 
 ## Mode navigateur ou mode partagé
 
@@ -43,7 +46,8 @@ Le mode est choisi au moment du build et vaut pour tous les espaces :
 | PDF et enregistrement audio | 1 Mo maximum | 10 Mo maximum |
 
 Comptes fournis en mode navigateur, avec un mot de passe identique à l'identifiant : `demo`,
-`admin_occe2A` (Corse), `admin_occe64` (Pays basque), `admin_occebzh` (Bretagne) et `super_admin`.
+`admin_occe2A` (Corse), `admin_occe64` (Pays basque), `admin_occebzh` (Bretagne),
+`admin_occealsace` (Alsace), `admin_occeoccitanie` (Occitanie) et `super_admin`.
 
 > Ces mots de passe sont publics (ils sont dans ce dépôt). Ils ne donnent accès qu'aux données de
 > l'appareil et n'existent pas en mode partagé.
@@ -110,7 +114,7 @@ Ils fonctionnent sous **Windows** (`.bat`), **Mac** (`.command`) et **Linux** (`
 
 - À l'inscription, la commune est vérifiée dans le référentiel officiel
   ([geo.api.gouv.fr](https://geo.api.gouv.fr), codes Insee, sans clé), limité au territoire de l'espace
-  (Corse ; Pyrénées-Atlantiques pour le Pays basque ; Bretagne).
+  (Corse ; Pyrénées-Atlantiques pour le Pays basque ; Bretagne ; Bas-Rhin et Haut-Rhin pour l'Alsace ; Occitanie).
   Pour une **école auteur**, le village est ajouté à la carte à la position de la mairie.
 - La page **Ma fiche** permet à l'école de remplir ses documents, ses
   photos, son enregistrement et son QCM. Seul le compte de l'école peut la modifier.
@@ -175,14 +179,15 @@ Ce sont le compte `demo` et les autrices des villages fournis avec le site, sign
 
 Le contenu de chaque espace est dans `public/data/<espace>/villages.json`
 ([Corse](public/data/corse/villages.json), [Pays basque](public/data/pays-basque/villages.json),
-[Bretagne](public/data/bretagne/villages.json)), sans code à modifier. Les photos, dessins et
+[Bretagne](public/data/bretagne/villages.json), [Alsace](public/data/alsace/villages.json),
+[Occitanie](public/data/occitanie/villages.json)), sans code à modifier. Les photos, dessins et
 enregistrements vont dans `public/media/<village>/`.
 
 ```jsonc
 {
   "id": "ajaccio",                 // identifiant unique, sans espace
   "name": "Ajaccio",
-  "nameCo": "Aiacciu",             // nom dans la langue régionale (corse, basque, breton)
+  "nameCo": "Aiacciu",             // nom dans la langue régionale (corse, basque, breton, alsacien, occitan)
   "coords": [8.7386, 41.9192],     // [longitude, latitude]
   "order": 1,                      // ordre de déblocage sur la carte
   "authorSchool": "École … d'Ajaccio",
@@ -193,7 +198,7 @@ enregistrements vont dans `public/media/<village>/`.
       "kind": "histoire",          // histoire | geographie | ecole | particularite | langue-corse | autre
                                    // (« langue-corse » = document dans la langue régionale de l'espace)
       "title": "…",
-      "lang": "fr",                // "co", "eu" ou "br" pour un écrit dans la langue régionale
+      "lang": "fr",                // "co", "eu", "br", "gsw" ou "oc" pour un écrit dans la langue régionale
       "paragraphs": ["…", "…"],
       "images": [{ "src": "media/ajaccio/citadelle.jpg", "caption": "Dessin de Lisa, CM1" }],
       "media": { "type": "audio", "src": "media/ajaccio/lingua.mp3", "transcript": "…", "translation": "…" }
@@ -210,9 +215,11 @@ productions des écoles auteurs :
 
 - Corse : Ajaccio, Cargèse, Bastelica, Sartène, Zonza, Bonifacio ;
 - Pays basque : Bayonne, Saint-Jean-de-Luz, Ainhoa, Espelette, Saint-Jean-Pied-de-Port, Mauléon-Licharre ;
-- Bretagne : Rennes, Saint-Malo, Perros-Guirec, Locronan, Quimper, Carnac.
+- Bretagne : Rennes, Saint-Malo, Perros-Guirec, Locronan, Quimper, Carnac ;
+- Alsace : Strasbourg, Wissembourg, Obernai, Sélestat, Riquewihr, Mulhouse ;
+- Occitanie : Toulouse, Albi, Millau, Nîmes, Carcassonne, Foix.
 
-Les textes en corse, en basque et en breton sont à faire relire par un enseignant de la langue.
+Les textes en corse, en basque, en breton, en alsacien et en occitan (titres du jeu compris) sont à faire relire par un enseignant de la langue.
 
 ## Architecture
 
@@ -236,7 +243,7 @@ supabase/             base du mode partagé, dans l'ordre d'exécution :
   1_schema.sql        tables, droits, fichiers ; crée la base ou la met à jour
   2_super_admin.sql   premier compte super administrateur
   3_verification.sql  contrôle de l'installation
-  option_*.sql        ajouter ou retirer 18 écoles démo dans la base
+  option_*.sql        ajouter ou retirer 30 écoles démo dans la base
 kits/                 sources des kits de déploiement (démo locale, Supabase)
 tests/                tests du contenu (npm test) et des règles de la base (tests/sql/lancer.sh)
 ```
@@ -279,7 +286,7 @@ pour les bases existantes, dans un `alter table … add column if not exists` ju
 
 ### Écoles démo dans la base (facultatif)
 
-[`option_ajouter_ecoles_demo.sql`](supabase/option_ajouter_ecoles_demo.sql) ajoute 18 écoles démo, qui remplacent
+[`option_ajouter_ecoles_demo.sql`](supabase/option_ajouter_ecoles_demo.sql) ajoute 30 écoles démo, qui remplacent
 les exemples du site ; [`option_retirer_ecoles_demo.sql`](supabase/option_retirer_ecoles_demo.sql) les retire.
 
 ### Envoi des e-mails (Brevo)
@@ -318,7 +325,7 @@ erDiagram
     text email
   }
   REGIONS["regions"] {
-    text id PK "corse, pays-basque, bretagne"
+    text id PK "corse, pays-basque, bretagne, alsace, occitanie"
     text name
     float west "limites de la carte"
     float south

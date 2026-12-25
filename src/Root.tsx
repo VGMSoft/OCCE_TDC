@@ -10,7 +10,7 @@ const LEGACY = ['connexion', 'inscription', 'village', 'ma-fiche', 'admin', 'sup
 
 const firstSegment = () => window.location.hash.replace(/^#\/?/, '').split(/[/?]/)[0]
 
-/** Aiguillage : page d'accueil commune (#/), espace (#/corse/…, #/pays-basque/…, #/bretagne/…) ou espace OCCE (#/occe/…). */
+/** Aiguillage : page d'accueil commune (#/), espace (#/corse/…, #/bretagne/…, etc.) ou espace OCCE (#/occe/…). */
 export default function Root() {
   const [segment, setSegment] = useState(firstSegment)
 

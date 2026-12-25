@@ -4,7 +4,7 @@
  * Si Supabase est configuré (REMOTE), tout passe par remote.ts. Sinon, version autonome : comptes, fiches et progression restent
  * dans le localStorage de ce navigateur.
  *
- * Dans les deux modes, les espaces (Corse, Pays basque, Bretagne) sont cloisonnés :
+ * Dans les deux modes, les espaces (voir regions.ts) sont cloisonnés :
  * écoles, fiches, progression et comptes de l'OCCE ne se mélangent pas.
  */
 import type { Commune, Progress, QuizAttempt, School, Village, VillageContent, VillageDocument } from './types'

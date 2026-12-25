@@ -1,5 +1,6 @@
 -- Ramène la base de test à la première version du schéma, pour vérifier que 1_schema.sql la met à jour.
 -- Pour les tests seulement : ne jamais exécuter sur la vraie base.
+delete from public.regions where id in ('alsace', 'occitanie');
 alter table public.regions drop column visible, drop column removed_demo_villages;
 drop policy "liste des espaces" on public.regions;
 create policy "espaces visibles" on public.regions for select to authenticated using (true);
